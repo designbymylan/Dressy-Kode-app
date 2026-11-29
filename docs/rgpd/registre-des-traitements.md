@@ -30,6 +30,7 @@ jamais dans l'app ni dans le code ; jeton revalidé côté serveur par
 | Stripe | Paiement, factures | États-Unis et Union européenne |
 | Expo (EAS Update) | Distribution des mises à jour de l'app, sans donnée de compte | États-Unis |
 | Expo (Push) et Apple (APNs) | Acheminement des notifications « tes pièces sont prêtes » : jeton d'appareil, titre et texte du message (18/11) | États-Unis |
+| Resend (Resend Inc.) | Envoi des e-mails de la liste d'attente du site (bienvenue, puis messages groupés) : l'adresse e-mail seulement, contact du segment « Waitlist Dresskode » (29/11). Domaine d'envoi `mail.dresskode.online`, région d'envoi `eu-west-1` | États-Unis (société), envoi depuis l'Union européenne |
 
 Les transferts vers les États-Unis reposent sur le cadre de protection des
 données entre l'UE et les États-Unis quand le prestataire y adhère, sinon
@@ -324,6 +325,28 @@ sur les clauses contractuelles types de son contrat (à vérifier, voir
   décision automatisée produisant des effets juridiques ou significatifs
   (art. 22 non applicable). Les goûts se limitent au vêtement : aucune
   inférence sur la santé, la religion, l'origine ou l'orientation.
+
+## 12. Liste d'attente du site (29/11)
+
+- **Finalité** : prévenir de l'ouverture des places de l'app et envoyer les
+  nouvelles de Dresskode aux personnes qui ont laissé leur adresse sur le
+  site (prospection par e-mail, art. L34-5 du CPCE).
+- **Personnes concernées** : visiteurs du site, sans compte.
+- **Base** : consentement (art. 6.1.a), donné en remplissant le formulaire,
+  à côté d'une phrase d'information (version `liste-1`) ; preuve : date et
+  version gardées avec l'adresse (`consented_at`, `consent_version`).
+- **Données** : l'adresse e-mail, le formulaire d'origine (« hero »,
+  « final »), le jeton du lien de désinscription, l'identifiant du contact
+  chez Resend, les dates d'inscription et d'envoi de la bienvenue. Ni prénom,
+  ni compte, ni suivi d'ouverture ou de clic (désactivés sur le domaine).
+- **Où** : table `public.waitlist` (fermée au client, migration
+  `liste_attente`), fonction `liste-attente` (seule à y écrire).
+- **Destinataires** : Resend (contact du segment, envoi des e-mails).
+- **Durée** : jusqu'à la désinscription (lien dans chaque e-mail, ou
+  « en un clic » depuis la messagerie) ; au plus 3 ans après l'inscription
+  (durée recommandée par la CNIL pour les prospects). Le réveil de la nuit
+  (pg_cron `liste-attente-menage`, 3 h 53) retire de Resend puis efface.
+- **Droits** : désinscription en un clic ; le reste par écrit à l'éditeur.
 
 ## Sans compte
 

@@ -38,7 +38,7 @@ export const HEBERGEURS = [
   'Comptes, dressing et photos : Supabase, serveurs situés dans l’Union européenne (Irlande).',
 ];
 
-export const POLITIQUE_VERSION = 'Version 1.6 du 20 novembre 2026';
+export const POLITIQUE_VERSION = 'Version 1.7 du 29 novembre 2026';
 
 /**
  * Prévenir d'un changement (12/11) : les conditions le promettent (« Nous te
@@ -133,6 +133,7 @@ export const DUREES = {
   coeurs: 'tant que tu les gardes',
   demandes: '90 jours',
   factures: '10 ans, chez le prestataire de paiement (code de commerce)',
+  liste: 'jusqu’à ta désinscription, au plus 3 ans après ton inscription',
 };
 
 export type Section = { titre: string; texte?: string[]; liste?: { titre: string; texte: string }[] };
@@ -169,6 +170,7 @@ export const POLITIQUE: Section[] = [
       { titre: 'La sécurité', texte: 'Des journaux techniques (erreurs, connexions) gardés quelques jours chez notre hébergeur. Pour faire fonctionner et protéger le service. Base : notre intérêt légitime.' },
       // Mesure de l'usage (12/11, vue `usage_funnel`) : des totaux sur des dates déjà gardées, rien de collecté en plus.
       { titre: 'Des chiffres d’ensemble', texte: 'Pour savoir si Dresskode tient sa promesse, nous comptons combien de comptes portent une première tenue, reviennent le lendemain ou dans la semaine, et posent une question à Kodi. Ces chiffres se calculent sur nos serveurs, à partir de dates déjà gardées : création du compte, pièce ajoutée, port noté, question posée. Il n’en sort que des totaux, jamais ton nom, ton e-mail ni le contenu de ton dressing. Rien de nouveau n’est collecté, rien n’est gardé en plus, et rien ne part chez un prestataire de mesure. Base : notre intérêt légitime à améliorer le service. Tu peux t’y opposer en nous écrivant : ton compte sort alors du calcul.' },
+      { titre: 'La liste d’attente', texte: 'Si tu laisses ton adresse e-mail sur notre site, nous la gardons pour te prévenir de l’ouverture de ta place et t’envoyer nos nouvelles, rien d’autre : ni prénom, ni compte, ni suivi de ce que tu lis. Base : ton consentement, donné en t’inscrivant, que tu retires en un clic par le lien présent dans chaque e-mail : ton adresse est alors effacée. Les e-mails partent par Resend, notre service d’envoi.' },
     ],
   },
   {
@@ -191,7 +193,7 @@ export const POLITIQUE: Section[] = [
   {
     titre: 'Qui reçoit tes données',
     texte: [
-      'Seulement les prestataires qui font tourner Dresskode, liés par contrat et tenus à la confidentialité : Supabase (base de données et fichiers, Union européenne, Irlande), Vercel (site, États-Unis), Anthropic (intelligence artificielle de Kodi, États-Unis), Google (repérage des pièces sur tes photos et dessin des pièces, États-Unis), fal (découpe des pièces dans tes photos et transmission à Google pour leur dessin, États-Unis), Stripe (paiement), Expo (distribution des mises à jour de l’app, sans aucune donnée de ton compte, et, si tu acceptes les notifications, acheminement du message « tes pièces sont prêtes », États-Unis) et Apple (service de notifications de ton iPhone, États-Unis).',
+      'Seulement les prestataires qui font tourner Dresskode, liés par contrat et tenus à la confidentialité : Supabase (base de données et fichiers, Union européenne, Irlande), Vercel (site, États-Unis), Anthropic (intelligence artificielle de Kodi, États-Unis), Google (repérage des pièces sur tes photos et dessin des pièces, États-Unis), fal (découpe des pièces dans tes photos et transmission à Google pour leur dessin, États-Unis), Stripe (paiement), Resend (envoi des e-mails de la liste d’attente : ton adresse seulement, États-Unis), Expo (distribution des mises à jour de l’app, sans aucune donnée de ton compte, et, si tu acceptes les notifications, acheminement du message « tes pièces sont prêtes », États-Unis) et Apple (service de notifications de ton iPhone, États-Unis).',
       'Les données du jour (météo, lieux, jours fériés, vacances scolaires) viennent de services publics et ouverts, dont la liste et les licences sont dans Réglages › Sources des données. Nos serveurs leur envoient la position de la ville de ton compte, ou celle d’un voyage, jamais ton nom ni ton e-mail.',
       'La liste nominative de nos prestataires t’est envoyée sur simple demande. Personne d’autre : aucune vente, aucun partage publicitaire.',
     ],
@@ -199,7 +201,7 @@ export const POLITIQUE: Section[] = [
   {
     titre: 'Hors de l’Union européenne',
     texte: [
-      'Anthropic, Google, fal, Stripe, Vercel, Expo et Apple traitent des données aux États-Unis : l’intelligence artificielle de Kodi, le repérage et la découpe des pièces sur tes photos, le paiement, l’hébergement du site (Vercel ne garde que des journaux techniques), la distribution des mises à jour de l’app (Expo, sans donnée de ton compte ni de ton dressing) et l’acheminement des notifications (Expo et Apple : l’identifiant de ton téléphone et le texte du message).',
+      'Anthropic, Google, fal, Stripe, Vercel, Resend, Expo et Apple traitent des données aux États-Unis : l’intelligence artificielle de Kodi, le repérage et la découpe des pièces sur tes photos, le paiement, l’hébergement du site (Vercel ne garde que des journaux techniques), l’envoi des e-mails de la liste d’attente (Resend : ton adresse e-mail), la distribution des mises à jour de l’app (Expo, sans donnée de ton compte ni de ton dressing) et l’acheminement des notifications (Expo et Apple : l’identifiant de ton téléphone et le texte du message).',
       'Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne et, quand le prestataire y adhère, par le cadre de protection des données entre l’Union européenne et les États-Unis.',
     ],
   },
@@ -213,6 +215,7 @@ export const POLITIQUE: Section[] = [
       { titre: 'Les souvenirs de Kodi', texte: '12 mois, ou jusqu’à ce que tu les effaces ou retires ton accord.' },
       { titre: 'Les demandes de dessin', texte: '90 jours (la pièce dessinée reste dans ton dressing).' },
       { titre: 'L’identifiant de ton téléphone (notifications)', texte: '6 mois sans que ton téléphone se connecte, ou jusqu’à ce que tu coupes les notifications ou te déconnectes.' },
+      { titre: 'Ton adresse sur la liste d’attente', texte: 'Jusqu’à ta désinscription, au plus 3 ans après ton inscription.' },
       { titre: 'Les factures', texte: '10 ans, chez le prestataire de paiement, comme le code de commerce l’exige.' },
     ],
   },
