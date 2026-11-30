@@ -37,7 +37,11 @@ const RESEND = 'https://api.resend.com';
 /** Le segment « Waitlist Dresskode » créé dans Resend le 29/11. */
 const SEGMENT = () => secret('RESEND_SEGMENT_ID') ?? '388ff26b-4b86-4a12-be81-f85d1215e60b';
 const FROM = () => secret('RESEND_FROM') ?? 'Dresskode <bonjour@mail.dresskode.online>';
-const SITE = () => (secret('SITE_URL') ?? 'https://dresskode.online').replace(/\/+$/, '');
+// « dresskode.online » posé sans https:// donnait des liens relatifs (e-mail et redirection cassés, 30/11)
+const SITE = () => {
+  const brut = (secret('SITE_URL') ?? 'https://dresskode.online').trim().replace(/\/+$/, '');
+  return /^https?:\/\//i.test(brut) ? brut : `https://${brut}`;
+};
 const SELF = `${Deno.env.get('SUPABASE_URL')}/functions/v1/liste-attente`;
 const CONSENT = 'liste-1';
 /** Plus d'inscriptions que ça en 10 minutes : on dit d'attendre (un robot, sans doute). */
