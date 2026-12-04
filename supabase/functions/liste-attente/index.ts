@@ -23,7 +23,13 @@
  *
  * Secrets : RESEND_API_KEY (obligatoire pour envoyer ; sans elle, les
  * adresses sont gardées et partiront au premier passage qui l'a), puis,
- * facultatifs, RESEND_SEGMENT_ID, RESEND_FROM, SITE_URL.
+ * facultatifs, RESEND_SEGMENT_ID, RESEND_FROM, RESEND_TEMPLATE, SITE_URL.
+ *
+ * E-mail de bienvenue (04/12) : le modèle Resend « Waitlist Confirmation »
+ * (alias `waitlist-confirmation`, variable UNSUBSCRIBE_URL) part à l'inscription,
+ * depuis cette fonction et non depuis une Automation Resend : l'envoi est ainsi
+ * relancé la nuit s'il échoue (`welcome_sent_at`) et jamais doublé. Si le modèle
+ * est refusé, l'e-mail de `composer.ts` part à la place.
  */
 import { createClient } from '@supabase/supabase-js';
 import { envKey, secret } from '../_shared/env.ts';
@@ -37,6 +43,8 @@ const RESEND = 'https://api.resend.com';
 /** Le segment « Waitlist Dresskode » créé dans Resend le 29/11. */
 const SEGMENT = () => secret('RESEND_SEGMENT_ID') ?? '388ff26b-4b86-4a12-be81-f85d1215e60b';
 const FROM = () => secret('RESEND_FROM') ?? 'Dresskode <bonjour@mail.dresskode.online>';
+/** Le modèle Resend « Waitlist Confirmation » (alias), variable UNSUBSCRIBE_URL (04/12). */
+const MODELE = () => secret('RESEND_TEMPLATE') ?? 'waitlist-confirmation';
 // « dresskode.online » posé sans https:// donnait des liens relatifs (e-mail et redirection cassés, 30/11)
 const SITE = () => {
   const brut = (secret('SITE_URL') ?? 'https://dresskode.online').trim().replace(/\/+$/, '');
@@ -94,12 +102,22 @@ async function accueillir(l: Ligne): Promise<boolean> {
   const id = await contact(l);
   if (!id) return false;
   const lien = `${SELF}?desinscrire=${l.token}`;
-  const m = bienvenue({ site: SITE(), desinscrire: lien });
-  const envoi = await resend('/emails', {
+  const commun = { from: FROM(), to: [l.email], headers: { 'List-Unsubscribe': `<${lien}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }, tags: [{ name: 'type', value: 'liste_bienvenue' }] };
+  // Le modèle publié dans Resend (« Waitlist Confirmation ») d'abord ; s'il est refusé (modèle pas publié,
+  // variable inconnue), l'e-mail du code part à la place : une inscription ne reste jamais sans réponse.
+  let envoi = await resend('/emails', {
     method: 'POST',
     idem: `liste-bienvenue-${l.id}`,
-    body: { from: FROM(), to: [l.email], subject: m.subject, html: m.html, text: m.text, headers: { 'List-Unsubscribe': `<${lien}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }, tags: [{ name: 'type', value: 'liste_bienvenue' }] },
+    body: { ...commun, template: { id: MODELE(), variables: { UNSUBSCRIBE_URL: lien } } },
   });
+  if (!envoi.ok && envoi.status >= 400 && envoi.status < 500 && envoi.status !== 429 && envoi.status !== 401 && envoi.status !== 403) {
+    const m = bienvenue({ site: SITE(), desinscrire: lien });
+    envoi = await resend('/emails', {
+      method: 'POST',
+      idem: `liste-bienvenue-${l.id}-code`,
+      body: { ...commun, subject: m.subject, html: m.html, text: m.text },
+    });
+  }
   await admin.from('waitlist').update({ resend_contact_id: id, ...(envoi.ok ? { welcome_sent_at: new Date().toISOString() } : {}) }).eq('id', l.id);
   return envoi.ok;
 }
