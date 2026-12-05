@@ -451,7 +451,6 @@ footer{padding-block:44px 34px}
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 .wl-msg{font-size:13.5px;font-weight:500;margin-top:10px} .wl-msg:empty{display:none}
 .wl-note a{text-decoration:underline;text-underline-offset:2px}
-.wl-alt{font-size:13.5px;margin-top:6px} .wl-alt a{font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .wl .btn[disabled]{opacity:.6;cursor:progress}
 .unsub{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:rise .35s var(--ease)}
 .unsub>div{max-width:440px;width:100%;background:var(--ground);border-radius:32px;padding:32px 28px;box-shadow:var(--shadow-phone);display:grid;gap:14px}
@@ -552,7 +551,6 @@ footer{padding-block:44px 34px}
           </form>
           <p class="wl-msg" aria-live="polite"></p>
           <p class="wl-note">En t'inscrivant, tu acceptes de recevoir nos e-mails sur l'ouverture de ta place et nos nouvelles, sans publicité. Désinscription en un clic · <a href="https://dresskode-app.vercel.app/confidentialite">Confidentialité</a></p>
-          <p class="wl-alt"><a href="https://dresskode-app.vercel.app/bienvenue">Ou essaie dès maintenant la version web</a></p>
         </div>
       </div>
 
@@ -826,7 +824,7 @@ footer{padding-block:44px 34px}
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>4 générations offertes<small>Pour voir Kodi dessiner tes pièces.</small></span></li>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>5 questions à Kodi par mois<small>Une tenue quand tu hésites.</small></span></li>
           </ul>
-          <a class="btn soft" href="https://dresskode-app.vercel.app/bienvenue" style="background:var(--ground)">Commencer</a>
+          <a class="btn soft" href="#liste" style="background:var(--ground)">Rejoindre la liste</a>
         </article>
         <article class="plan blue" data-r style="--d:1">
           <span class="lab">Ton dressing rangé, et enfin porté</span>
@@ -839,7 +837,7 @@ footer{padding-block:44px 34px}
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>30 questions à Kodi par mois<small>Pour les jours où tu hésites.</small></span></li>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>Tenue du jour et agenda<small>Kodi prépare ta semaine avec la météo.</small></span></li>
           </ul>
-          <a class="btn" href="https://dresskode-app.vercel.app/bienvenue">Choisir Fashion</a>
+          <a class="btn" href="#liste">Rejoindre la liste</a>
         </article>
         <article class="plan night" data-r style="--d:2">
           <span class="lab">Kodi devient ton styliste personnel</span>
@@ -853,7 +851,7 @@ footer{padding-block:44px 34px}
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>Tenues d'occasion et valise de voyage<small>Kodi prépare la tenue et la valise.</small></span></li>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>Audit de garde-robe chaque trimestre<em>Bientôt</em><small>Doublons, oublis et manques.</small></span></li>
           </ul>
-          <a class="btn" href="https://dresskode-app.vercel.app/bienvenue">Choisir Sapologue</a>
+          <a class="btn" href="#liste">Rejoindre la liste</a>
         </article>
       </div>
       <div class="offers-foot" data-r>
@@ -887,7 +885,7 @@ footer{padding-block:44px 34px}
           <figure data-r><img src="assets/img/vitrine.webp" alt="Une veste et un short crème suspendus à un portant, devant un mur blanc" loading="lazy" width="1100" height="1600"></figure>
         </div>
         <div id="faq">
-          <div class="qa open" data-r><button type="button" aria-expanded="true">Où est-ce que je peux l'utiliser ?<i><svg class="ic"><use href="#i-plus"/></svg></i></button><div><p>L'app iPhone ouvre ses places par petits groupes : inscris-toi sur la liste d'attente, on t'écrit dès que ta place est prête. En attendant, la version web s'ouvre dès aujourd'hui dans le navigateur de ton téléphone.</p></div></div>
+          <div class="qa open" data-r><button type="button" aria-expanded="true">Où est-ce que je peux l'utiliser ?<i><svg class="ic"><use href="#i-plus"/></svg></i></button><div><p>L'app iPhone ouvre ses places par petits groupes : inscris-toi sur la liste d'attente, on t'écrit dès que ta place est prête.</p></div></div>
           <div class="qa" data-r><button type="button" aria-expanded="false">C'est payant ?<i><svg class="ic"><use href="#i-plus"/></svg></i></button><div><p>L'offre Découverte est gratuite et sans carte : 15 pièces, 4 générations offertes, 5 questions à Kodi par mois. Fashion coûte 8,99 € par mois ou 75 € par an, Sapologue 18,99 € par mois ou 159 € par an. Dans tous les cas, aucune publicité.</p></div></div>
           <div class="qa" data-r><button type="button" aria-expanded="false">Combien de temps pour ajouter mes vêtements ?<i><svg class="ic"><use href="#i-plus"/></svg></i></button><div><p>Une photo peut contenir plusieurs pièces, et tu peux en prendre jusqu'à dix à la suite : l'étiquette se remplit toute seule. Trois pièces suffisent pour recevoir une première tenue, et tu complètes ensuite quand tu veux.</p></div></div>
           <div class="qa" data-r><button type="button" aria-expanded="false">Y a-t-il un essayage virtuel en 3D ?<i><svg class="ic"><use href="#i-plus"/></svg></i></button><div><p>Non. Aujourd'hui, aucune app ne sait montrer fidèlement comment un vêtement tombe sur un corps. On préfère des recommandations justes, fondées sur ce que tu possèdes, à une promesse qu'on ne tiendrait pas.</p></div></div>
