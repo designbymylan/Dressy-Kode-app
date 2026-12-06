@@ -3,17 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Dresskode range ton dressing dans ta poche, prépare ta tenue du jour avec la météo et ton agenda, et te présente Kodi, le styliste qui part de ce que tu possèdes déjà.">
+<meta name="description" content="Dresskode, l'app de dressing virtuel : range tes vêtements en photo, reçois ta tenue du jour selon la météo et demande conseil à Kodi, ton styliste IA.">
+<link rel="canonical" href="https://dresskode.online/">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#EAF0F4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Dresskode">
+<meta property="og:url" content="https://dresskode.online/">
 <meta property="og:title" content="Dresskode · Porte mieux ce que tu as.">
 <meta property="og:description" content="Ton dressing numérique, ta tenue du jour et Kodi, ton styliste. Gratuit pour commencer.">
 <meta property="og:locale" content="fr_FR">
-<link rel="icon" type="image/svg+xml" href="assets/img/orbe.svg">
+<meta property="og:image" content="https://dresskode.online/assets/img/og-dresskode.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dresskode : porte mieux ce que tu as. L'accueil de l'app avec la tenue du jour.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dresskode · Porte mieux ce que tu as.">
+<meta name="twitter:description" content="Ton dressing numérique, ta tenue du jour et Kodi, ton styliste IA. Gratuit pour commencer.">
+<meta name="twitter:image" content="https://dresskode.online/assets/img/og-dresskode.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/img/orbe.svg">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="assets/fonts/Gambarino-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Satoshi-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<title>Dresskode · Porte mieux ce que tu as</title>
+<title>Dresskode · App dressing virtuel et styliste IA</title>
 <style>
 @font-face{font-family:'Gambarino';src:url('assets/fonts/Gambarino-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Satoshi';src:url('assets/fonts/Satoshi-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
@@ -76,7 +91,7 @@ img{max-width:100%;display:block}
 .wrap{max-width:1200px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 section[id]{scroll-margin-top:96px}
 .sec{padding-block:clamp(56px,8vw,112px)}
-.lab{font:500 11px/1.2 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.lab{font:500 12px/1.2 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .lead{font-size:clamp(1rem,1.25vw,1.125rem);color:var(--muted);max-width:56ch}
 .ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .g{width:76px;height:76px;display:block;object-fit:contain;filter:drop-shadow(0 5px 7px rgba(13,13,14,.14));-webkit-user-drag:none;user-select:none}
@@ -94,7 +109,7 @@ section[id]{scroll-margin-top:96px}
 /* liste d'attente */
 .wl{display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--tile);border:1px solid var(--line);width:100%;max-width:470px;transition:border-color .25s,box-shadow .25s}
 .wl:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px var(--hair)}
-.wl input{flex:1;min-width:0;height:48px;padding:0 18px;border:0;background:transparent;outline:0;font-size:15px}
+.wl input{flex:1;min-width:0;height:48px;padding:0 18px;border:0;background:transparent;outline:0;font-size:16px}
 .wl input::placeholder{color:var(--muted)}
 .wl .btn{height:48px;padding:0 20px}
 .wl-note{font-size:13px;color:var(--muted);min-height:20px;margin-top:12px}
@@ -123,9 +138,9 @@ section[id]{scroll-margin-top:96px}
 .eyebrow i{width:7px;height:7px;border-radius:999px;background:var(--lilac-strong);animation:pulse 1.6s ease-in-out infinite}
 .hero h1{font-size:var(--t-hero);letter-spacing:-.035em;line-height:.98;max-width:13.5em}
 .hero .lead{max-width:50ch}
-.hero-copy>*{animation:rise .9s var(--ease) both} .hero-copy>:nth-child(2){animation-delay:.08s} .hero-copy>:nth-child(3){animation-delay:.16s} .hero-copy>:nth-child(4){animation-delay:.24s}
+/* le titre et le formulaire s'affichent sans fondu : rien d'écran vide au chargement sur mobile */
 .hero-form{width:100%;display:flex;flex-direction:column;align-items:center}
-.stage{position:relative;margin-top:clamp(28px,4vw,48px);height:716px;animation:rise 1.1s var(--ease) .3s both}
+.stage{position:relative;margin-top:clamp(28px,4vw,48px);height:716px;animation:rise .6s var(--ease) .1s both}
 .stage-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stage-lines path{fill:none;stroke:var(--tile-2);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s var(--ease) .7s forwards}
 .stage-lines circle{fill:var(--hi)}
@@ -167,10 +182,10 @@ section[id]{scroll-margin-top:96px}
 .ava{width:44px;height:44px;border-radius:999px;background:var(--lilac);color:var(--lilac-mid);display:grid;place-items:center;font-weight:500;flex:none}
 .card{background:var(--ground);border-radius:30px;padding:18px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:14px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.tag{height:22px;padding:0 9px;border-radius:999px;font-size:10.5px;font-weight:500;display:inline-flex;align-items:center;gap:5px;background:var(--lilac);color:var(--lilac-mid);white-space:nowrap}
+.tag{height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:5px;background:var(--lilac);color:var(--lilac-mid);white-space:nowrap}
 .tag.sand{background:var(--sand);color:var(--sand-mid)} .tag.plain{background:var(--tile);color:var(--muted)}
 .trio{display:flex;gap:10px}
-.gt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:11.5px;text-align:center}
+.gt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;text-align:center}
 .gt i{width:100%;height:92px;border-radius:20px;background:var(--t,var(--tint-a));display:grid;place-items:center}
 .gt em{font-style:normal}
 .why{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
@@ -180,8 +195,8 @@ section[id]{scroll-margin-top:96px}
 .entry{display:flex;align-items:center;gap:12px;padding:12px;border-radius:24px;background:var(--ground);box-shadow:var(--shadow-soft)}
 .entry .ei{width:40px;height:40px;border-radius:999px;background:var(--tint-b);color:var(--lilac-strong);display:grid;place-items:center;flex:none}
 .entry .ei.pl{background:var(--tile);color:var(--muted)}
-.entry div{flex:1;min-width:0} .entry b{display:block;font-size:13px;font-weight:500} .entry span{font-size:11.5px;color:var(--muted)}
-.entry u{text-decoration:none;height:30px;padding:0 12px;border-radius:999px;background:var(--ink);color:var(--ink-inv);font-size:11.5px;font-weight:500;display:inline-flex;align-items:center;flex:none}
+.entry div{flex:1;min-width:0} .entry b{display:block;font-size:13px;font-weight:500} .entry span{font-size:12.5px;color:var(--muted)}
+.entry u{text-decoration:none;height:30px;padding:0 12px;border-radius:999px;background:var(--ink);color:var(--ink-inv);font-size:12px;font-weight:500;display:inline-flex;align-items:center;flex:none}
 .entry.lil{background:var(--lilac);box-shadow:none} .entry.lil b{color:var(--lilac-ink)} .entry.lil span{color:var(--lilac-mid)} .entry.lil .ei{background:var(--on-tint);color:var(--lilac-mid)} .entry.lil u,.entry.snd u{background:var(--ground);color:var(--ink)}
 .entry.snd{background:var(--sand);box-shadow:none} .entry.snd b{color:var(--sand-ink)} .entry.snd span{color:var(--sand-mid)} .entry.snd .ei{background:var(--on-tint);color:var(--sand-mid)}
 .tab{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow-card);border:1px solid var(--hair)}
@@ -191,7 +206,7 @@ section[id]{scroll-margin-top:96px}
 button.chip:hover{transform:translateY(-1px)} button.chip:active{transform:scale(.96)}
 .chip.on,.chip[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink)}
 .prail{background:var(--vitrine);color:var(--vitrine-ink);border-radius:24px;padding:12px 14px 12px;position:relative}
-.prail small{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.prail small{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
 .prail div{display:flex;justify-content:space-between;margin-top:8px;padding-top:14px;position:relative}
 .prail div::before{content:"";position:absolute;left:-14px;right:-14px;top:0;height:1.5px;background:currentColor}
 .prail .g{width:62px;height:66px;object-position:50% 0;position:relative;transform-origin:50% -14px;animation:sway 5s ease-in-out infinite alternate}
@@ -321,13 +336,13 @@ button.chip:hover{transform:translateY(-1px)} button.chip:active{transform:scale
 .c-profil .chips .chip{box-shadow:none;background:var(--ground)}
 .cal{background:var(--ground);border-radius:26px;padding:16px 14px;box-shadow:var(--shadow-soft);display:flex;flex-direction:column;gap:10px}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.cal-grid>span{text-align:center;font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding-bottom:4px}
+.cal-grid>span{text-align:center;font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding-bottom:4px}
 .cal-grid button{all:unset;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;cursor:pointer;border-radius:12px}
 .cal-grid button:focus-visible{outline:2px solid var(--ink)}
 .cal-grid button b{width:34px;height:34px;max-width:100%;border-radius:999px;display:grid;place-items:center;font-size:13.5px;font-weight:400;border:1.5px solid transparent;transition:all .25s var(--ease)}
 .cal-grid button:hover b{background:var(--tile)} .cal-grid button.today b{border-color:var(--ink);font-weight:700} .cal-grid button.on b{background:var(--ink);color:var(--ink-inv);font-weight:700}
 .cal-grid button i{height:5px;display:flex;gap:3px} .cal-grid button i s{width:5px;height:5px;border-radius:999px;background:var(--c)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)} .legend span{display:flex;align-items:center;gap:6px} .legend s{width:6px;height:6px;border-radius:999px;background:var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)} .legend span{display:flex;align-items:center;gap:6px} .legend s{width:6px;height:6px;border-radius:999px;background:var(--c)}
 .cal-day{display:flex;flex-direction:column;gap:8px;min-height:150px}
 .cal-day>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 4px}
 .cal-day strong{font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:-.02em} .cal-day small{font-size:12px;color:var(--muted);text-align:right}
@@ -375,7 +390,7 @@ button.chip:hover{transform:translateY(-1px)} button.chip:active{transform:scale
 .finder .g{width:226px;height:226px;transform:rotate(-7deg)}
 .finder::before,.finder::after{content:"";position:absolute;width:44px;height:44px;border:2.5px solid #0D0D0E;opacity:.75}
 .finder::before{left:22px;top:22px;border-right:0;border-bottom:0;border-radius:12px 0 0 0} .finder::after{right:22px;bottom:22px;border-left:0;border-top:0;border-radius:0 0 12px 0}
-.finder .tag{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(13,13,14,.7);color:#fff;height:28px;padding:0 12px;font-size:11.5px} .finder .tag s{width:6px;height:6px;border-radius:999px;background:#fff;animation:pulse 1.2s ease-in-out infinite}
+.finder .tag{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(13,13,14,.7);color:#fff;height:28px;padding:0 12px;font-size:12px} .finder .tag s{width:6px;height:6px;border-radius:999px;background:#fff;animation:pulse 1.2s ease-in-out infinite}
 .rows{display:flex;flex-direction:column;background:var(--ground);border-radius:26px;box-shadow:var(--shadow-card);padding:4px 16px}
 .rows div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13.5px} .rows div:last-child{border:0}
 .rows span{color:var(--muted);display:flex;align-items:center;gap:6px} .rows b{font-weight:500}
@@ -475,18 +490,161 @@ footer{padding-block:44px 34px}
 .price{display:flex;align-items:baseline;gap:8px;margin-top:10px;min-height:48px}
 .price b{font-family:var(--display);font-weight:400;font-size:2.5rem;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .price span,.price s{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-.price.flip b,.price.flip s{animation:rise .4s var(--ease)}
+.price.flip b{animation:rise .4s var(--ease)}
 .bill{font-size:13px;color:var(--muted);min-height:20px}
 .plan ul{display:grid;gap:13px;margin:16px 0 22px;padding-top:18px;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
 .plan li{display:grid;grid-template-columns:22px 1fr;gap:11px;font-size:14.5px;font-weight:500;line-height:1.35}
 .plan li i{width:22px;height:22px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);display:grid;place-items:center;margin-top:1px} .plan li i .ic{width:12px;height:12px;stroke-width:2.6}
 .plan li small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
-.plan li em{font-style:normal;font-size:11px;font-weight:700;background:var(--sand);color:var(--sand-ink);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.plan li em{font-style:normal;font-size:12px;font-weight:700;background:var(--sand);color:var(--sand-ink);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
 .plan .btn{margin-top:auto} .plan.blue .btn{background:var(--ground);color:var(--ink);box-shadow:none} .plan.night .btn{background:var(--btn);color:var(--btn-ink)}
 .offers-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
 .offers-foot p{border-radius:26px;border:1px solid var(--line);padding:18px 20px;font-size:13.5px;color:var(--muted);line-height:1.5} .offers-foot b{display:block;color:var(--ink);font-weight:500;font-size:14.5px;margin-bottom:3px}
 @media (max-width:900px){.offers-head,.plans,.offers-foot{grid-template-columns:1fr}.period{justify-self:start}}
+
+/* audit du 06/12 : cibles tactiles de 44 px, une seule capture chargée, page mobile plus courte */
+.scr.shot picture{display:block;width:100%;height:100%}
+button.chip,.chat-foot .chip{height:44px}
+.logo{min-height:44px}
+.switch::before{content:"";position:absolute;inset:-6px -2px}
+.foot nav a,.legal a{display:inline-flex;align-items:center;min-height:44px}
+.legal{align-items:center}
+.wl-note a{padding-block:14px}
+.more{display:none;align-self:flex-start;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--tile);font-size:14px;font-weight:500}
+.more .ic{width:16px;height:16px;transition:transform .3s var(--ease)} .feat-copy.open .more .ic{transform:rotate(45deg)}
+.bento-hint{display:none;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:14px}
+@media (max-width:720px){
+  .rail,.pillars-sec,.steps-ph,.final .ph{display:none}
+  .final{padding-bottom:clamp(28px,5vw,72px)}
+  .steps{margin-top:24px}
+  /* les quatre fonctions secondaires défilent de côté au lieu de s'empiler */
+  .bento{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}
+  .bento::-webkit-scrollbar{display:none}
+  .bento>.cell{flex:0 0 86%;scroll-snap-align:start}
+  .bento-hint{display:flex}
+  .bento{align-items:flex-start}
+  /* le détail des trois fonctions se déplie à la demande */
+  .feat-copy:not(.open) .ticks{display:none}
+  .more{display:inline-flex}
+  /* démos plus compactes, même contenu */
+  .scan-photo{aspect-ratio:16/11}
+  .scan-card>i{height:128px} .scan-card>i .g{width:112px;height:112px}
+  #chat-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding:2px 4px}
+  #chat-chips::-webkit-scrollbar{display:none}
+  #chat-chips .chip{flex:none}
+}
 </style>
+<!-- données structurées : la FAQ reprend mot pour mot les questions de #faq, à changer ensemble -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://dresskode.online/#organisation",
+   "name": "Dresskode",
+   "url": "https://dresskode.online/",
+   "logo": "https://dresskode.online/assets/icons/icon-512.png"
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://dresskode.online/#site",
+   "name": "Dresskode",
+   "url": "https://dresskode.online/",
+   "inLanguage": "fr-FR",
+   "publisher": {
+    "@id": "https://dresskode.online/#organisation"
+   }
+  },
+  {
+   "@type": "MobileApplication",
+   "name": "Dresskode",
+   "operatingSystem": "iOS",
+   "applicationCategory": "LifestyleApplication",
+   "inLanguage": "fr-FR",
+   "description": "Dressing virtuel et styliste IA : range tes vêtements en photo, reçois ta tenue du jour selon la météo et ton agenda, et demande conseil à Kodi.",
+   "publisher": {
+    "@id": "https://dresskode.online/#organisation"
+   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Découverte",
+     "price": "0",
+     "priceCurrency": "EUR"
+    },
+    {
+     "@type": "Offer",
+     "name": "Fashion",
+     "price": "8.99",
+     "priceCurrency": "EUR",
+     "description": "Par mois, ou 75 € par an"
+    },
+    {
+     "@type": "Offer",
+     "name": "Sapologue",
+     "price": "18.99",
+     "priceCurrency": "EUR",
+     "description": "Par mois, ou 159 € par an"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Où est-ce que je peux l'utiliser ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "L'app iPhone ouvre ses places par petits groupes : inscris-toi sur la liste d'attente, on t'écrit dès que ta place est prête."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "C'est payant ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "L'offre Découverte est gratuite et sans carte : 15 pièces, 4 générations offertes, 5 questions à Kodi par mois. Fashion coûte 8,99 € par mois ou 75 € par an, Sapologue 18,99 € par mois ou 159 € par an. Dans tous les cas, aucune publicité."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Combien de temps pour ajouter mes vêtements ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Une photo peut contenir plusieurs pièces, et tu peux en prendre jusqu'à dix à la suite : l'étiquette se remplit toute seule. Trois pièces suffisent pour recevoir une première tenue, et tu complètes ensuite quand tu veux."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Y a-t-il un essayage virtuel en 3D ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Non. Aujourd'hui, aucune app ne sait montrer fidèlement comment un vêtement tombe sur un corps. On préfère des recommandations justes, fondées sur ce que tu possèdes, à une promesse qu'on ne tiendrait pas."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Que faites-vous de mes photos et de mes mesures ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Elles servent à ranger ton dressing et à te conseiller, rien d'autre. Les photos confiées à Kodi sont effacées 30 jours après l'envoi. Les mesures sont facultatives, le poids n'est jamais demandé, et tout est hébergé dans l'Union européenne."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Kodi va-t-il me pousser à acheter ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Non. Kodi compose avec ce que tu as déjà. S'il te manque vraiment une pièce pour une occasion, il nomme un type de pièce, jamais une marque."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -550,7 +708,7 @@ footer{padding-block:44px 34px}
             <span class="wl-done" role="status"><i><svg class="ic" style="width:14px;height:14px;stroke-width:2.4"><use href="#i-check"/></svg></i><span data-done>Tu es sur la liste. Regarde tes e-mails.</span></span>
           </form>
           <p class="wl-msg" aria-live="polite"></p>
-          <p class="wl-note">En t'inscrivant, tu acceptes de recevoir nos e-mails sur l'ouverture de ta place et nos nouvelles, sans publicité. Désinscription en un clic · <a href="confidentialite.html">Confidentialité</a></p>
+          <p class="wl-note">En t'inscrivant, tu acceptes de recevoir nos e-mails sur l'ouverture de ta place et nos nouvelles, sans publicité. Désinscription en un clic · <a href="/confidentialite">Confidentialité</a></p>
         </div>
       </div>
 
@@ -595,7 +753,7 @@ footer{padding-block:44px 34px}
       </ul>
     </section>
 
-    <section class="wrap" aria-label="Les trois piliers">
+    <section class="wrap pillars-sec" aria-label="Les trois piliers">
       <div class="pillars">
         <a class="pillar" href="#garde-robe" data-r>
           <span class="round"><svg class="ic"><use href="#i-ne"/></svg></span>
@@ -762,6 +920,7 @@ footer{padding-block:44px 34px}
           <div class="entry"><span class="ei" style="background:var(--sand);color:var(--sand-mid)"><svg class="ic"><use href="#i-trip"/></svg></span><div><b>Lisbonne, 3 jours</b><span>Une tenue par jour, la valise qui en découle</span></div></div>
         </article>
       </div>
+      <p class="bento-hint" aria-hidden="true"><svg class="ic" style="width:15px;height:15px"><use href="#i-arrow"/></svg>Fais glisser pour voir la suite</p>
     </section>
 
     <section class="band" aria-labelledby="evite">
@@ -829,8 +988,8 @@ footer{padding-block:44px 34px}
         <article class="plan blue" data-r style="--d:1">
           <span class="lab">Ton dressing rangé, et enfin porté</span>
           <h3>Fashion</h3>
-          <div class="price" data-plan="fashion"><b>6,25 €</b><span>par mois</span><s>8,99 €</s></div>
-          <p class="bill" data-bill="fashion">Facturé 75 € par an.</p>
+          <div class="price" data-plan="fashion"><b>6,25 €</b><span>par mois</span></div>
+          <p class="bill" data-bill="fashion">Facturé 75 € par an, ou 8,99 € au mois.</p>
           <ul>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>Jusqu'à 50 pièces<small>Ton quotidien, rangé et détouré.</small></span></li>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>50 générations par mois<small>Des images propres, remises à zéro chaque mois.</small></span></li>
@@ -842,8 +1001,8 @@ footer{padding-block:44px 34px}
         <article class="plan night" data-r style="--d:2">
           <span class="lab">Kodi devient ton styliste personnel</span>
           <h3>Sapologue</h3>
-          <div class="price" data-plan="sapologue"><b>13,25 €</b><span>par mois</span><s>18,99 €</s></div>
-          <p class="bill" data-bill="sapologue">Facturé 159 € par an.</p>
+          <div class="price" data-plan="sapologue"><b>13,25 €</b><span>par mois</span></div>
+          <p class="bill" data-bill="sapologue">Facturé 159 € par an, ou 18,99 € au mois.</p>
           <ul>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>Jusqu'à 100 pièces<small>Tout ton dressing, rangé et détouré par Kodi.</small></span></li>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>100 générations par mois<small>Des images propres, remises à zéro chaque mois.</small></span></li>
@@ -910,7 +1069,7 @@ footer{padding-block:44px 34px}
             <span class="wl-done" role="status"><i><svg class="ic" style="width:14px;height:14px;stroke-width:2.4"><use href="#i-check"/></svg></i><span data-done>Tu es sur la liste. Regarde tes e-mails.</span></span>
           </form>
           <p class="wl-msg" aria-live="polite"></p>
-          <p class="wl-note">En t'inscrivant, tu acceptes de recevoir nos e-mails sur l'ouverture de ta place et nos nouvelles, sans publicité. Désinscription en un clic · <a href="confidentialite.html">Confidentialité</a></p>
+          <p class="wl-note">En t'inscrivant, tu acceptes de recevoir nos e-mails sur l'ouverture de ta place et nos nouvelles, sans publicité. Désinscription en un clic · <a href="/confidentialite">Confidentialité</a></p>
           </div>
         </div>
         <div class="ph" aria-hidden="true"><div class="ph-in" data-tpl="home"></div></div>
@@ -924,7 +1083,7 @@ footer{padding-block:44px 34px}
       <nav aria-label="Pied de page"><a href="#fonctionnalites">Fonctionnalités</a><a href="#kodi">Kodi</a><a href="#etapes">Comment ça marche</a><a href="#offres">Offres</a><a href="#confiance">Confiance</a><a href="#questions">Questions</a></nav>
       <a class="btn sm" href="#liste">Rejoindre la liste</a>
     </div>
-    <div class="legal"><span>© 2026 Dresskode. Porte mieux ce que tu as.</span><span><a href="conditions.html">Conditions et mentions légales</a><a href="confidentialite.html">Confidentialité</a></span></div>
+    <div class="legal"><span>© 2026 Dresskode. Porte mieux ce que tu as.</span><span><a href="/conditions">Conditions et mentions légales</a><a href="/confidentialite">Confidentialité</a></span></div>
   </footer>
 </div>
 
@@ -944,7 +1103,7 @@ footer{padding-block:44px 34px}
     pullCreme: ['Pull torsadé crème', 'b'], teeBlanc: ['T-shirt blanc', 'b'], jupeOlive: ['Jupe kaki', 'c'],
     sacMoutarde: ['Sac cognac', 'a']
   };
-  const g = k => `<img class="g" src="assets/img/pieces/${k === 'sacMoutarde' ? 'sac' : k}.webp" alt="" decoding="async" draggable="false">`;
+  const g = k => `<img class="g" src="assets/img/pieces/${k === 'sacMoutarde' ? 'sac' : k}.webp" alt="" width="76" height="76" loading="lazy" decoding="async" draggable="false">`;
   const tile = (k, label) => `<span class="gt"><i style="--t:var(--tint-${P[k][1]})">${g(k)}</i>${label ? `<em>${P[k][0]}</em>` : ''}</span>`;
   const trio = (keys, label) => keys.map(k => tile(k, label)).join('');
   const hydrate = (root = document) => {
@@ -956,9 +1115,11 @@ footer{padding-block:44px 34px}
   // les vrais écrans de l'app, en clair et en sombre
   $$('[data-shot]').forEach(el => {
     const n = el.dataset.shot, alt = (el.dataset.alt || '').replace(/"/g, '&quot;');
-    el.innerHTML = ['light', 'dark'].map((t, i) => `<img class="only-${t}" src="assets/img/app/${n}-${t}.webp" alt="${i ? '' : alt}" decoding="async" draggable="false">`).join('');
+    const lazy = el.closest('.hero') ? '' : ' loading="lazy"';
+    el.innerHTML = `<picture><source media="(prefers-color-scheme: dark)" srcset="assets/img/app/${n}-dark.webp"><img src="assets/img/app/${n}-light.webp" alt="${alt}" width="720" height="1558"${lazy} decoding="async" draggable="false"></picture>`;
   });
   hydrate();
+  $$('.hero img[loading]').forEach(i => i.removeAttribute('loading')); // le premier écran se charge tout de suite
 
   // portant
   const railKeys = ['trench', 'robeNoire', 'pullBordeaux', 'jeanBrut', 'chemiseIvoire', 'sacMoutarde', 'manteauCamel', 'jupeOlive', 'blazerNoir', 'robeCiel', 'pullCreme', 'chemiseRose', 'vesteMarine', 'jeanClair', 'teeBlanc', 'pantEcru'];
@@ -1148,6 +1309,19 @@ footer{padding-block:44px 34px}
     $('[data-oui]', box).focus();
   }
 
+  // mobile : la liste détaillée de chaque fonction se déplie (visible d'office sur grand écran)
+  $$('.feat-copy .ticks').forEach((ul, i) => {
+    ul.id ||= 'detail-' + i;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'more'; b.setAttribute('aria-controls', ul.id); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<svg class="ic"><use href="#i-plus"/></svg><span>Voir le détail</span>';
+    b.addEventListener('click', () => {
+      const open = ul.parentElement.classList.toggle('open');
+      b.setAttribute('aria-expanded', open); $('span', b).textContent = open ? 'Masquer le détail' : 'Voir le détail';
+    });
+    ul.before(b);
+  });
+
   // offres : mois ou année, mêmes montants que l'app
   const sw = $('#period');
   const PLANS = { fashion: { mois: 899, an: 7500 }, sapologue: { mois: 1899, an: 15900 } };
@@ -1158,8 +1332,8 @@ footer{padding-block:44px 34px}
     Object.entries(PLANS).forEach(([id, p]) => {
       const box = $(`[data-plan="${id}"]`);
       $('b', box).textContent = eur(an ? Math.ceil(p.an / 12) : p.mois);
-      $('s', box).textContent = an ? eur(p.mois) : '';
-      $(`[data-bill="${id}"]`).textContent = an ? `Facturé ${eur(p.an)} par an.` : 'Facturé chaque mois.';
+      // pas de prix barré : l'écart entre le mois et l'année n'est pas une promotion
+      $(`[data-bill="${id}"]`).textContent = an ? `Facturé ${eur(p.an)} par an, ou ${eur(p.mois)} au mois.` : `Facturé chaque mois, ou ${eur(p.an)} par an.`;
       box.classList.remove('flip'); void box.offsetWidth; box.classList.add('flip');
     });
   });

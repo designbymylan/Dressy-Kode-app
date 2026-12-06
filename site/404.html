@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EAF0F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/img/orbe.svg">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<title>Page introuvable · Dresskode</title>
+<style>
+@font-face{font-family:'Gambarino';src:url('/assets/fonts/Gambarino-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Satoshi';src:url('/assets/fonts/Satoshi-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Satoshi';src:url('/assets/fonts/Satoshi-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{--desk:#EAF0F4;--ground:#FFFFFF;--ink:#000;--muted:#5E5E5E;--btn:linear-gradient(180deg,#D6E7F2 0%,#BAD3E5 100%)}
+@media (prefers-color-scheme: dark){:root{--desk:#000;--ground:#111113;--ink:#FFF;--muted:#A6A6A6;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--desk);color:var(--ink);font:400 16px/1.55 'Satoshi',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px}
+main{background:var(--ground);border-radius:clamp(26px,3.4vw,46px);width:100%;max-width:640px;padding:clamp(32px,7vw,72px) clamp(24px,6vw,64px);text-align:center;display:grid;justify-items:center;gap:18px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-family:'Gambarino',Georgia,serif;font-size:24px;letter-spacing:-.03em;color:inherit;text-decoration:none;min-height:44px}
+.logo img{width:26px;height:26px}
+h1{font-family:'Gambarino',Georgia,serif;font-weight:400;font-size:clamp(2.2rem,7vw,3.4rem);line-height:1.02;letter-spacing:-.03em;margin:8px 0 0}
+p{margin:0;color:var(--muted);max-width:40ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 24px;border-radius:999px;background:var(--btn);color:#000;font-weight:700;font-size:15px;text-decoration:none}
+.btn.soft{background:transparent;color:var(--ink);border:1px solid rgba(127,127,127,.3)}
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="/"><img src="/assets/img/orbe.svg" alt="" width="26" height="26">Dresskode</a>
+  <h1>Cette page n'existe pas.</h1>
+  <p>Le lien est peut-être ancien ou mal recopié. Le reste du site, lui, est bien là.</p>
+  <div class="row"><a class="btn" href="/">Retour à l'accueil</a><a class="btn soft" href="/#liste">Rejoindre la liste</a></div>
+</main>
+</body>
+</html>

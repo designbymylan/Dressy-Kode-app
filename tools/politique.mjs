@@ -109,7 +109,7 @@ const ts = [
 const { SOURCES } = await import(pathToFileURL(path.join(root, 'web/src/lib/sources.ts')).href);
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const contactHtml = `<p${EDITEUR.contact ? '' : ' class="muted"'}>${esc(contact)}</p>`;
-const pageSite = ({ titre, sur, h1, accent, version, sections, fin }) => {
+const pageSite = ({ titre, chemin, sur, h1, accent, version, sections, fin }) => {
   const [bref, ...rest] = sections;
   const cartes = (bref.liste ?? []).map((x) => `<div class="bref"><p class="b">${esc(x.titre)}</p><p class="small muted">${esc(x.texte)}</p></div>`).join('\n      ');
   const corps = rest.map((s) => [
@@ -126,7 +126,11 @@ const pageSite = ({ titre, sur, h1, accent, version, sections, fin }) => {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EAF0F4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="assets/img/orbe.svg">
+<meta name="description" content="${esc(titre)} de Dresskode, l'app de dressing virtuel et de styliste IA.">
+<link rel="canonical" href="https://dresskode.online/${chemin}">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/img/orbe.svg">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <title>${esc(titre)} · Dresskode</title>
 <!-- Page écrite par tools/politique.mjs à partir de mobile/src/data/legal.ts : ne pas modifier ici. -->
 <style>
@@ -188,6 +192,7 @@ h1 em{font-style:normal;color:var(--hi)}
 };
 
 const conditionsSite = pageSite({
+  chemin: 'conditions',
   titre: 'Conditions générales', sur: 'Conditions générales', h1: 'Ce qui nous lie,', accent: 'simplement', version: CONDITIONS_VERSION,
   sections: CONDITIONS,
   fin: [
@@ -204,6 +209,7 @@ const conditionsSite = pageSite({
 });
 
 const confidentialiteSite = pageSite({
+  chemin: 'confidentialite',
   titre: 'Politique de confidentialité', sur: 'Politique de confidentialité', h1: 'Tes données,', accent: 'en clair', version: POLITIQUE_VERSION,
   sections: POLITIQUE,
   fin: [
