@@ -152,7 +152,7 @@ h1,h2{margin:0;font-weight:400} p{margin:0} a{color:inherit}
 .logo{display:inline-flex;align-items:center;gap:9px;font-family:var(--display);font-size:24px;letter-spacing:-.03em;line-height:1;text-decoration:none}
 .mark{width:24px;height:24px;border-radius:999px;background:radial-gradient(circle at 32% 28%,#b9adff,#9fd0ff 85%)}
 .back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none} .back:hover{color:var(--ink)}
-.lab{font:500 11px/1.2 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.lab{font:500 12px/1.2 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 h1{font-family:var(--display);font-size:clamp(2.2rem,5vw,3.4rem);letter-spacing:-.025em;line-height:1.05;margin:10px 0 8px}
 h1 em{font-style:normal;color:var(--hi)}
 .small{font-size:14px} .muted{color:var(--muted)} .b{font-weight:700}
@@ -183,7 +183,7 @@ h1 em{font-style:normal;color:var(--hi)}
     </div>
       ${corps}
       ${fin}
-    <div class="foot"><span>© 2026 Dresskode. Porte mieux ce que tu as.</span><span><a href="conditions.html">Conditions et mentions légales</a><a href="confidentialite.html">Confidentialité</a></span></div>
+    <div class="foot"><span>© 2026 Dresskode. Porte mieux ce que tu as.</span><span><a href="/conditions">Conditions et mentions légales</a><a href="/confidentialite">Confidentialité</a></span></div>
   </main>
 </div>
 </body>
@@ -203,7 +203,7 @@ const conditionsSite = pageSite({
     ...HEBERGEURS.map((h) => `<p class="small muted">${esc(h)}</p>`),
     EDITEUR.mediateur ? `<p class="small">Médiateur de la consommation : ${esc(EDITEUR.mediateur)}</p>` : '<p class="small muted">Le médiateur de la consommation sera indiqué ici avant la sortie de l’app.</p>',
     contactHtml,
-    '<p class="small"><a href="confidentialite.html">Politique de confidentialité</a></p>',
+    '<p class="small"><a href="/confidentialite">Politique de confidentialité</a></p>',
     '</section>',
   ].join('\n        '),
 });
