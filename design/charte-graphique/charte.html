@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Dresskode · Charte graphique</title>
+<style>
+/* Polices de l'app (OFL), relatives à ce fichier : design/charte-graphique/ */
+@font-face { font-family: 'Inter Tight'; src: url('../../web/public/fonts/InterTight-Light.woff2') format('woff2'); font-weight: 300; }
+@font-face { font-family: 'Inter Tight'; src: url('../../web/public/fonts/InterTight-Regular.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Inter Tight'; src: url('../../web/public/fonts/InterTight-Medium.woff2') format('woff2'); font-weight: 500 700; }
+@font-face { font-family: 'Inter'; src: url('../../web/public/fonts/Inter-Regular.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Inter'; src: url('../../web/public/fonts/Inter-Medium.woff2') format('woff2'); font-weight: 500; }
+@font-face { font-family: 'Inter'; src: url('../../web/public/fonts/Inter-SemiBold.woff2') format('woff2'); font-weight: 600 700; }
+
+@page { size: A4; margin: 0; }
+:root {
+  --ink: #000; --muted: #5e5e5e; --faint: #aaa; --rule: #e9e9e9; --stage: #f3f3f3;
+  --blue: #c4dae8; --blue-ink: #2b5f86; --butter: #feefb8; --choco: #432f2e;
+  --ok: #1b6c46; --danger: #a13a22;
+  --f: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --fd: 'Inter Tight', 'Inter', Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: var(--f); font-weight: 500; font-size: 10pt; line-height: 1.45; color: var(--ink); background: #fff; }
+.page { width: 210mm; height: 297mm; padding: 16mm 20mm 20mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: #fff; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.foot { position: absolute; left: 20mm; right: 20mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 7.5pt; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 3mm; }
+.num { font-family: var(--fd); font-weight: 300; font-size: 11pt; color: var(--muted); letter-spacing: 0; text-transform: none; }
+
+h1 { font-family: var(--fd); font-weight: 300; font-size: 28pt; line-height: 1.1; letter-spacing: -.01em; margin-bottom: 3mm; }
+h2 { font-family: var(--fd); font-weight: 300; font-size: 16pt; line-height: 1.2; letter-spacing: -.01em; margin: 6mm 0 2mm; }
+h3 { font-family: var(--fd); font-weight: 400; font-size: 13pt; line-height: 1.25; margin: 5mm 0 2mm; }
+p { margin-bottom: 2mm; max-width: 150mm; }
+p.lead { font-size: 11.5pt; line-height: 1.5; color: #1f1f1f; max-width: 155mm; margin-bottom: 4mm; }
+.muted { color: var(--muted); }
+.label { font-size: 7.5pt; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.tag { display: inline-flex; align-items: center; gap: 2mm; font-size: 7.5pt; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; margin-bottom: 5mm; }
+.tag::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+.brand { font-family: var(--fd); font-weight: 400; text-transform: uppercase; letter-spacing: .3em; }
+ul.plain { list-style: none; }
+ul.plain li { padding-left: 4.5mm; position: relative; margin-bottom: 1.1mm; max-width: 155mm; }
+ul.plain li::before { content: ''; position: absolute; left: 0; top: 2.4mm; width: 4px; height: 4px; border-radius: 50%; background: var(--ink); }
+table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 1.5mm 0 3mm; }
+th { text-align: left; font-size: 7.5pt; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; color: var(--muted); padding: 2mm 2mm 2mm 0; border-bottom: 1px solid var(--ink); }
+td { padding: 1.5mm 2mm 1.5mm 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+code, .mono { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 8.5pt; }
+.card { border: 1px solid rgba(0,0,0,.06); border-radius: 28px; background: rgba(255,255,255,.66); box-shadow: 0 18px 40px -18px rgba(17,17,17,.22); padding: 6mm; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+
+/* Pastilles de couleur */
+.sw { border-radius: 22px; overflow: hidden; border: 1px solid var(--rule); background: #fff; }
+.sw .c { height: 24mm; display: flex; align-items: flex-end; padding: 3mm; font-family: var(--fd); font-weight: 300; font-size: 15pt; }
+.sw .m { padding: 3mm 3.5mm 3.5mm; font-size: 8pt; line-height: 1.45; color: var(--muted); }
+.sw .m b { display: block; color: var(--ink); font-weight: 600; font-size: 9pt; }
+.sw.small .c { height: 13mm; font-size: 11pt; }
+
+/* Halos : fond derrière le verre */
+.halo { background:
+  radial-gradient(60% 50% at 15% 10%, #eaf2f8 0, transparent 70%),
+  radial-gradient(55% 45% at 90% 20%, #fdf6dc 0, transparent 70%),
+  radial-gradient(60% 50% at 70% 95%, #f1f6fa 0, transparent 70%),
+  #fff; }
+.halo-dark { background:
+  radial-gradient(60% 50% at 15% 10%, #1a1a1a 0, transparent 70%),
+  radial-gradient(55% 45% at 90% 20%, #141414 0, transparent 70%), #000; color: #fff; }
+
+/* Boutons verre */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 13mm; padding: 0 7mm; border-radius: 999px; font-weight: 600; font-size: 10.5pt; border: 1px solid transparent; position: relative; overflow: hidden; }
+.btn::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 90% at 28% -10%, rgba(255,255,255,.55), transparent 58%); }
+.btn > span { position: relative; }
+.btn-primary { background: linear-gradient(180deg, #d6e7f2 0%, #bad3e5 100%); border-color: rgba(255,255,255,.75); color: #000; }
+.btn-primary::before { background: radial-gradient(120% 90% at 28% -10%, rgba(255,255,255,.8), transparent 55%); }
+.btn-glass { background: rgba(255,255,255,.84); border-color: rgba(0,0,0,.08); color: #000; }
+.btn-dark { background: #000; color: #fff; }
+.btn-dark::before { background: radial-gradient(120% 90% at 28% -10%, rgba(255,255,255,.2), transparent 55%); }
+.chip { display: inline-flex; align-items: center; gap: 2mm; min-height: 9mm; padding: 0 4.5mm; border-radius: 999px; background: #f3f3f3; font-size: 9pt; }
+.chip.on { background: var(--blue); }
+.chip .d { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.band { background: var(--butter); border-radius: 22px; padding: 4mm 5mm; font-size: 10pt; color: #000; }
+.stage { background: var(--stage); border-radius: 22px; display: flex; align-items: center; justify-content: center; }
+.donts li::before { background: var(--danger); }
+.dos li::before { background: var(--ok); }
+.cap { font-size: 8pt; color: var(--muted); margin-top: 2mm; }
+.rule-h { height: 1px; background: var(--rule); margin: 6mm 0; }
+.kv { display: grid; grid-template-columns: 38mm 1fr; gap: 2mm 4mm; font-size: 9pt; }
+.kv dt { color: var(--muted); }
+pre { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 7.2pt; line-height: 1.4; background: var(--stage); border-radius: 18px; padding: 5mm; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+
+<!-- Dessins partagés : l'orbe et ses quatre étapes -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="g-look" cx="32%" cy="28%" r="85%"><stop offset="0" stop-color="#b9adff"/><stop offset="1" stop-color="#9fd0ff"/></radialGradient>
+    <radialGradient id="g-draw" cx="32%" cy="28%" r="85%"><stop offset="0" stop-color="#ffb89c"/><stop offset="1" stop-color="#ffd6e5"/></radialGradient>
+    <radialGradient id="g-check" cx="32%" cy="28%" r="85%"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#cfe6ff"/></radialGradient>
+    <radialGradient id="g-store" cx="32%" cy="28%" r="85%"><stop offset="0" stop-color="#9fe3c3"/><stop offset="1" stop-color="#d4f3e4"/></radialGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".45" stop-color="#050505"/><stop offset="1" stop-color="#3a3a3a"/></linearGradient>
+    <symbol id="orb-look" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="url(#g-look)"/><ellipse cx="42" cy="21" rx="20" ry="13" fill="#fff" fill-opacity=".7"/></symbol>
+    <symbol id="orb-draw" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="url(#g-draw)"/><ellipse cx="42" cy="21" rx="20" ry="13" fill="#fff" fill-opacity=".7"/></symbol>
+    <symbol id="orb-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="url(#g-check)"/><ellipse cx="42" cy="21" rx="20" ry="13" fill="#fff" fill-opacity=".7"/></symbol>
+    <symbol id="orb-store" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="url(#g-store)"/><ellipse cx="42" cy="21" rx="20" ry="13" fill="#fff" fill-opacity=".7"/></symbol>
+    <symbol id="tee" viewBox="0 0 100 100"><path d="M34 12 L16 22 L6 42 L22 50 L26 44 L26 90 L74 90 L74 44 L78 50 L94 42 L84 22 L66 12 C62 20 38 20 34 12 Z" /></symbol>
+  </defs>
+</svg>
+
+<!-- 1. COUVERTURE -->
+<section class="page halo" style="display:flex;flex-direction:column;justify-content:space-between">
+  <div class="brand" style="font-size:10pt">Dresskode</div>
+  <div>
+    <svg width="64mm" height="64mm" style="margin-bottom:14mm"><use href="#orb-look"/></svg>
+    <h1 style="font-size:54pt;line-height:1.02;margin-bottom:6mm">Charte<br>graphique</h1>
+    <p class="lead" style="max-width:120mm">Garde-robe numérique et styliste IA. L'identité visuelle, les couleurs, les typographies, les formes et le ton de Dresskode, en un seul document.</p>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">
+    <span>Version 1.0 · 6 décembre 2026</span>
+    <span>Agence E-commerce Mylan Francois</span>
+  </div>
+</section>
+
+<!-- 2. SOMMAIRE + L'ESSENTIEL -->
+<section class="page">
+  <div class="tag">Sommaire</div>
+  <h1>L'essentiel en une page</h1>
+  <div class="grid3" style="margin:6mm 0 8mm">
+    <div class="sw small"><div class="c" style="background:#fff">Blanc</div><div class="m"><b>#FFFFFF</b>Fond, texte noir pur</div></div>
+    <div class="sw small"><div class="c" style="background:var(--blue)">Blue</div><div class="m"><b>#C4DAE8</b>Choisi, action principale</div></div>
+    <div class="sw small"><div class="c" style="background:var(--butter)">Butter</div><div class="m"><b>#FEEFB8</b>Bandeaux de Kodi</div></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:0">Quatre règles qui ne bougent pas</h3>
+      <ul class="plain">
+        <li><b>Galerie</b> : fond blanc, texte noir, beaucoup de blanc.</li>
+        <li><b>Verre</b> : cartes translucides, navigation floutée.</li>
+        <li><b>Capsules</b> : tout ce qui se clique est arrondi.</li>
+        <li><b>Kodi</b> : un seul visage, l'orbe.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Typographie</h3>
+      <p style="margin-bottom:1mm"><span style="font-family:var(--fd);font-weight:300;font-size:16pt">Inter Tight</span> fin, pour les titres et les grands chiffres.</p>
+      <p><b style="font-weight:600">Inter</b> 500 pour le texte, 600 pour les boutons.</p>
+    </div>
+  </div>
+  <div class="rule-h"></div>
+  <table>
+    <tr><th style="width:12mm">Page</th><th>Chapitre</th></tr>
+    <tr><td>3</td><td>Identité et principes</td></tr>
+    <tr><td>4</td><td>Logo : l'orbe</td></tr>
+    <tr><td>5</td><td>Logo : versions, usages, interdits</td></tr>
+    <tr><td>6</td><td>Couleurs : la palette</td></tr>
+    <tr><td>7</td><td>Couleurs : clair, sombre, sens des couleurs</td></tr>
+    <tr><td>8</td><td>Typographie : le duo et l'échelle</td></tr>
+    <tr><td>9</td><td>Typographie : les codes de la mode</td></tr>
+    <tr><td>10</td><td>Formes, verre et espacements</td></tr>
+    <tr><td>11</td><td>Composants</td></tr>
+    <tr><td>12</td><td>Icônes et imagerie</td></tr>
+    <tr><td>13</td><td>Kodi, l'orbe, et le mouvement</td></tr>
+    <tr><td>14</td><td>Voix et ton</td></tr>
+    <tr><td>15</td><td>Accessibilité, à faire et à éviter</td></tr>
+    <tr><td>16</td><td>Annexe : jetons et fichiers sources</td></tr>
+  </table>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">2</span></div>
+</section>
+
+<!-- 3. IDENTITÉ -->
+<section class="page">
+  <div class="tag">Identité</div>
+  <h1>Une galerie de verre,<br>un styliste qui écoute</h1>
+  <p class="lead">Dresskode range ta garde-robe et compose tes tenues avec Kodi, son styliste IA. L'image de marque doit donner l'impression d'entrer dans une galerie : calme, claire, précise, avec une touche de douceur.</p>
+
+  <h2>Personnalité</h2>
+  <div class="grid4" style="margin-bottom:4mm">
+    <div class="card" style="padding:4mm;border-radius:22px"><b style="font-family:var(--fd);font-weight:400;font-size:12pt">Sobre</b><p class="muted" style="font-size:8.5pt;margin:1mm 0 0">Noir, blanc, gris. La couleur est rare, donc elle compte.</p></div>
+    <div class="card" style="padding:4mm;border-radius:22px"><b style="font-family:var(--fd);font-weight:400;font-size:12pt">Précise</b><p class="muted" style="font-size:8.5pt;margin:1mm 0 0">Des vêtements fidèles, des chiffres vrais, rien d'inventé.</p></div>
+    <div class="card" style="padding:4mm;border-radius:22px"><b style="font-family:var(--fd);font-weight:400;font-size:12pt">Douce</b><p class="muted" style="font-size:8.5pt;margin:1mm 0 0">Verre dépoli, arrondis, mouvements courts.</p></div>
+    <div class="card" style="padding:4mm;border-radius:22px"><b style="font-family:var(--fd);font-weight:400;font-size:12pt">Bienveillante</b><p class="muted" style="font-size:8.5pt;margin:1mm 0 0">Elle conseille, ne juge jamais, ne culpabilise pas.</p></div>
+  </div>
+
+  <h2>Les principes</h2>
+  <ul class="plain">
+    <li><b>Les vêtements d'abord.</b> L'interface s'efface, les pièces posées sur gris studio sont le décor.</li>
+    <li><b>Moins de texte.</b> Un titre, des chiffres, un ou deux boutons. Pas de phrase d'explication sous un titre.</li>
+    <li><b>Une seule couleur de service.</b> Le beurre est réservé aux bandeaux de Kodi et aux informations. Le bleu marque ce qui est choisi.</li>
+    <li><b>Les mêmes formes partout.</b> Web et mobile partagent couleurs, polices, verre et arrondis.</li>
+    <li><b>Clair et sombre à égalité.</b> Chaque écran marche dans les deux thèmes.</li>
+    <li><b>Kodi n'a qu'un visage.</b> L'orbe, au centre de la navigation et quand il travaille. Nulle part ailleurs.</li>
+  </ul>
+
+  <h2>Public</h2>
+  <p>Des personnes qui veulent mieux s'habiller avec ce qu'elles possèdent déjà, dès 15 ans, sur iPhone d'abord, puis sur le web pensé pour mobile.</p>
+
+  <div class="band" style="margin-top:6mm;max-width:150mm"><span class="label">Ce qui a changé</span><br>La mascotte de boutique de Kodi (21/10) a été abandonnée le 25/10 au profit de l'orbe. Le K étoilé du 13/10 est retiré. Seul l'orbe fait foi.</div>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">3</span></div>
+</section>
+
+<!-- 4. LOGO 1 -->
+<section class="page">
+  <div class="tag">Logo</div>
+  <h1>L'orbe de Kodi</h1>
+  <p class="lead">Une sphère lavande vers ciel, avec son reflet blanc en haut à gauche. C'est la même que l'orbe au repos de l'app. Le nom s'écrit à côté, en capitales espacées.</p>
+
+  <div class="stage halo" style="height:78mm;margin:6mm 0;gap:12mm;border:1px solid var(--rule)">
+    <svg width="32mm" height="32mm"><use href="#orb-look"/></svg>
+    <div style="display:flex;align-items:center;gap:5mm"><svg width="9mm" height="9mm"><use href="#orb-look"/></svg><span class="brand" style="font-size:17pt">Dresskode</span></div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:0">Géométrie</h3>
+      <dl class="kv">
+        <dt>Boîte</dt><dd>viewBox 100 × 100</dd>
+        <dt>Disque</dt><dd>rayon 50, centré en (50, 50)</dd>
+        <dt>Dégradé</dt><dd>radial, centre 32 % / 28 %, rayon 85 %</dd>
+        <dt>Départ</dt><dd>#B9ADFF (lavande)</dd>
+        <dt>Arrivée</dt><dd>#9FD0FF (ciel)</dd>
+        <dt>Reflet</dt><dd>ellipse en (42, 21), rayons 20 et 13, blanc à 70 %</dd>
+      </dl>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Le mot DRESSKODE</h3>
+      <dl class="kv">
+        <dt>Police</dt><dd>Inter Tight 400</dd>
+        <dt>Casse</dt><dd>capitales</dd>
+        <dt>Interlettrage</dt><dd>0,3 em</dd>
+        <dt>Position</dt><dd>à droite de l'orbe, centré sur sa hauteur</dd>
+        <dt>Orbe / mot</dt><dd>orbe à peu près aussi haut que le mot est large d'une lettre et demie</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h2>Zone de protection et taille minimale</h2>
+  <div style="display:flex;gap:10mm;align-items:center">
+    <div style="position:relative;width:48mm;height:48mm;border:1px dashed var(--faint);display:flex;align-items:center;justify-content:center;flex:none">
+      <svg width="24mm" height="24mm"><use href="#orb-look"/></svg>
+      <span class="label" style="position:absolute;top:1.5mm;left:2mm;color:var(--muted);font-size:6.5pt">¼ du diamètre</span>
+    </div>
+    <div>
+      <p>Laisse libre, tout autour de l'orbe, <b>un quart de son diamètre</b>. Rien d'autre (texte, bord de l'écran, image) n'entre dans cette zone.</p>
+      <p><b>Taille minimale : 16 px</b> (à l'écran). Sous cette taille, le reflet ne se lit plus.</p>
+      <div style="display:flex;align-items:flex-end;gap:4mm;margin-top:3mm">
+        <svg width="16px" height="16px"><use href="#orb-look"/></svg>
+        <svg width="24px" height="24px"><use href="#orb-look"/></svg>
+        <svg width="40px" height="40px"><use href="#orb-look"/></svg>
+        <svg width="64px" height="64px"><use href="#orb-look"/></svg>
+        <span class="cap" style="margin:0">16 · 24 · 40 · 64 px</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">4</span></div>
+</section>
+
+<!-- 5. LOGO 2 -->
+<section class="page">
+  <div class="tag">Logo</div>
+  <h1>Versions, usages, interdits</h1>
+
+  <h2 style="margin-top:4mm">Versions</h2>
+  <div class="grid3">
+    <div>
+      <div class="stage halo" style="height:44mm;border:1px solid var(--rule);flex-direction:column;gap:3mm"><svg width="18mm" height="18mm"><use href="#orb-look"/></svg><span class="brand" style="font-size:8pt">Dresskode</span></div>
+      <p class="cap"><b style="color:#000">Sur clair.</b> Orbe et mot noir, sur blanc ou halos crème.</p>
+    </div>
+    <div>
+      <div class="stage halo-dark" style="height:44mm;flex-direction:column;gap:3mm"><svg width="18mm" height="18mm"><use href="#orb-look"/></svg><span class="brand" style="font-size:8pt;color:#fff">Dresskode</span></div>
+      <p class="cap"><b style="color:#000">Sur sombre.</b> Même orbe, mot blanc, sur noir.</p>
+    </div>
+    <div>
+      <div class="stage" style="height:44mm;background:#f3f3f3"><div style="width:26mm;height:26mm;border-radius:6mm;background:#000;display:flex;align-items:center;justify-content:center"><svg width="19mm" height="19mm"><use href="#orb-look"/></svg></div></div>
+      <p class="cap"><b style="color:#000">Icône d'app.</b> Orbe sur noir plein cadre. iOS arrondit lui-même les angles.</p>
+    </div>
+  </div>
+
+  <h2>Fichiers fournis</h2>
+  <table>
+    <tr><th>Fichier</th><th>Usage</th></tr>
+    <tr><td><code>design/logo/orbe.svg</code></td><td>Le logo, sur fond clair ou sombre</td></tr>
+    <tr><td><code>design/logo/orbe-1024.png</code></td><td>Le logo en PNG : Canva, réseaux, presse</td></tr>
+    <tr><td><code>design/logo/icone-app.svg</code></td><td>Icône d'app, orbe sur noir plein cadre</td></tr>
+    <tr><td><code>design/logo/icone-app-1024.png</code></td><td>Icône d'app en PNG, 1024 × 1024</td></tr>
+  </table>
+  <p class="muted" style="font-size:9pt">Favicon, icônes Android, écran de lancement, icônes web et image de partage sont dérivés du même dessin (<code>web/public/icons/</code>, <code>web/src/app/</code>, <code>mobile/assets/</code>).</p>
+
+  <h2>Règles</h2>
+  <div class="grid2">
+    <ul class="plain dos">
+      <li>Garde le dégradé lavande vers ciel : c'est celui du logo.</li>
+      <li>Garde toujours le reflet blanc en haut à gauche.</li>
+      <li>Respecte la zone de protection d'un quart du diamètre.</li>
+      <li>Écris le nom en Inter Tight 400, capitales, 0,3 em.</li>
+    </ul>
+    <ul class="plain donts">
+      <li>N'ajoute ni ombre, ni effet chromé à l'orbe.</li>
+      <li>Ne change pas les couleurs de l'orbe (hors les étapes de Kodi, page 13).</li>
+      <li>Ne l'étire pas : c'est un disque, jamais une ellipse.</li>
+      <li>Ne le pose pas sur une photo chargée sans fond uni.</li>
+      <li>Ne recrée ni la mascotte de boutique, ni le K étoilé.</li>
+    </ul>
+  </div>
+
+  <div class="band" style="margin-top:5mm;max-width:155mm"><span class="label">Exception notée</span><br>Le dégradé de l'orbe est permis dans le logo, alors que la charte d'origine du logo disait « ni dégradé ».</div>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">5</span></div>
+</section>
+
+<!-- 6. COULEURS 1 -->
+<section class="page">
+  <div class="tag">Couleurs</div>
+  <h1>La palette</h1>
+  <p class="lead">Fond blanc pur, texte noir pur, et trois couleurs sobres. Le reste est noir, blanc et gris. Les couleurs ne s'écrivent jamais en dur dans un composant : elles passent par les jetons.</p>
+
+  <h2 style="margin-top:3mm">Couleurs de marque</h2>
+  <div class="grid3">
+    <div class="sw"><div class="c" style="background:var(--blue)">Blue</div><div class="m"><b>#C4DAE8</b>RGB 196 · 218 · 232<br>Ce qui est choisi, action principale. Texte noir dessus (14,5:1).</div></div>
+    <div class="sw"><div class="c" style="background:var(--butter)">Butter</div><div class="m"><b>#FEEFB8</b>RGB 254 · 239 · 184<br>Bandeaux de Kodi, étiquettes, informations. Texte noir (18:1).</div></div>
+    <div class="sw"><div class="c" style="background:var(--choco);color:#fff">Chocopie</div><div class="m"><b>#432F2E</b>RGB 67 · 47 · 46<br>Points forts, rond de Kodi. Texte blanc (12,5:1).</div></div>
+  </div>
+
+  <h2>Bleu profond</h2>
+  <div class="grid3">
+    <div class="sw small"><div class="c" style="background:#2b5f86;color:#fff">Blue ink</div><div class="m"><b>#2B5F86</b>Icône ou texte « choisi » sur blanc (6,8:1). Le bleu clair seul ne se lit pas sur blanc (1,4:1).</div></div>
+    <div class="sw small"><div class="c" style="background:#edf4f9">Blue soft</div><div class="m"><b>#EDF4F9</b>Fond léger d'une zone choisie</div></div>
+    <div class="sw small"><div class="c" style="background:#f1ecea">Choco soft</div><div class="m"><b>#F1ECEA</b>Fond léger côté chocopie</div></div>
+  </div>
+
+  <h2>Neutres</h2>
+  <div class="grid4">
+    <div class="sw small"><div class="c" style="background:#fff">Papier</div><div class="m"><b>#FFFFFF</b>Fond</div></div>
+    <div class="sw small"><div class="c" style="background:#000;color:#fff">Encre</div><div class="m"><b>#000000</b>Texte, icônes</div></div>
+    <div class="sw small"><div class="c" style="background:#f3f3f3">Gris studio</div><div class="m"><b>#F3F3F3</b>Vignettes, champs</div></div>
+    <div class="sw small"><div class="c" style="background:#e9e9e9">Filet</div><div class="m"><b>#E9E9E9</b>Traits d'1 px</div></div>
+    <div class="sw small"><div class="c" style="background:#5e5e5e;color:#fff">Secondaire</div><div class="m"><b>#5E5E5E</b>Texte discret (6,5:1)</div></div>
+    <div class="sw small"><div class="c" style="background:#6b7280;color:#fff">Contrôle</div><div class="m"><b>#6B7280</b>Bord d'un champ</div></div>
+    <div class="sw small"><div class="c" style="background:#aaa">Inactif</div><div class="m"><b>#AAAAAA</b>Décor seulement, jamais du texte</div></div>
+    <div class="sw small"><div class="c" style="background:#090909;color:#fff">Presque noir</div><div class="m"><b>#090909</b>Accents d'icônes</div></div>
+  </div>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">6</span></div>
+</section>
+
+<!-- 7. COULEURS 2 -->
+<section class="page">
+  <div class="tag">Couleurs</div>
+  <h1>Clair, sombre, et ce que veulent dire les couleurs</h1>
+
+  <h2 style="margin-top:3mm">Thème clair et thème sombre</h2>
+  <table>
+    <tr><th>Rôle</th><th>Clair</th><th>Sombre</th></tr>
+    <tr><td>Fond</td><td><span class="mono">#FFFFFF</span></td><td><span class="mono">#000000</span></td></tr>
+    <tr><td>Texte</td><td><span class="mono">#000000</span></td><td><span class="mono">#FFFFFF</span></td></tr>
+    <tr><td>Texte secondaire</td><td><span class="mono">#5E5E5E</span></td><td><span class="mono">#A6A6A6</span></td></tr>
+    <tr><td>Gris studio (vignettes)</td><td><span class="mono">#F3F3F3</span></td><td><span class="mono">#151515</span></td></tr>
+    <tr><td>Filet</td><td><span class="mono">#E9E9E9</span></td><td><span class="mono">#2A2A2A</span></td></tr>
+    <tr><td>Bleu « choisi » (texte, icône)</td><td><span class="mono">#2B5F86</span></td><td><span class="mono">#C4DAE8</span></td></tr>
+    <tr><td>Action principale</td><td colspan="2"><span class="mono">#C4DAE8</span>, texte noir, dans les deux thèmes</td></tr>
+    <tr><td>Beurre (bandeaux)</td><td colspan="2"><span class="mono">#FEEFB8</span>, texte noir, dans les deux thèmes</td></tr>
+    <tr><td>Section découpée</td><td><span class="mono">#000000</span> / texte <span class="mono">#FFFFFF</span></td><td><span class="mono">#161618</span> / texte <span class="mono">#FFFFFF</span></td></tr>
+  </table>
+
+  <div class="grid2" style="margin:2mm 0 4mm">
+    <div class="halo" style="border-radius:22px;border:1px solid var(--rule);padding:5mm;height:36mm"><div class="card" style="padding:4mm;border-radius:22px"><span class="label">Tenue du jour</span><div style="font-family:var(--fd);font-weight:300;font-size:16pt;margin-top:1mm">Bonjour</div></div></div>
+    <div class="halo-dark" style="border-radius:22px;padding:5mm;height:36mm"><div style="padding:4mm;border-radius:22px;background:rgba(28,28,30,.8);border:1px solid rgba(255,255,255,.1)"><span class="label" style="color:#fff">Tenue du jour</span><div style="font-family:var(--fd);font-weight:300;font-size:16pt;margin-top:1mm;color:#fff">Bonsoir</div></div></div>
+  </div>
+
+  <h2>Sens des couleurs</h2>
+  <div class="grid2">
+    <ul class="plain">
+      <li><b>Bleu</b> : ce qui est choisi (puce, segment, onglet actif, interrupteur) et l'action principale.</li>
+      <li><b>Beurre</b> : bandeaux de service, messages de Kodi, étiquettes.</li>
+      <li><b>Chocopie</b> : points forts uniquement.</li>
+    </ul>
+    <ul class="plain">
+      <li><b style="color:var(--ok)">Vert</b> <span class="mono">#1B6C46</span> (sombre <span class="mono">#6FD0A0</span>) : validation.</li>
+      <li><b style="color:var(--danger)">Rouge brique</b> <span class="mono">#A13A22</span> (sombre <span class="mono">#F0907A</span>) : alerte.</li>
+      <li>Une pièce garde sa vraie teinte : seule exception à la palette.</li>
+    </ul>
+  </div>
+
+  <h2>Les halos</h2>
+  <p>Derrière le verre, des halos très discrets dérivent lentement : crème et bleu pâle en clair, <b>noirs en sombre</b>, jamais de jaune franc. Ils prennent un ton plus gris quand il pleut.</p>
+  <div style="display:flex;gap:3mm;margin-bottom:3mm">
+    <div style="width:20mm;height:12mm;border-radius:10px;background:#eaf2f8;border:1px solid var(--rule)"></div>
+    <div style="width:20mm;height:12mm;border-radius:10px;background:#fdf6dc;border:1px solid var(--rule)"></div>
+    <div style="width:20mm;height:12mm;border-radius:10px;background:#f1f6fa;border:1px solid var(--rule)"></div>
+    <div style="width:20mm;height:12mm;border-radius:10px;background:#fbf5e4;border:1px solid var(--rule)"></div>
+    <div style="width:20mm;height:12mm;border-radius:10px;background:#ededed;border:1px solid var(--rule)"></div>
+    <div style="width:20mm;height:12mm;border-radius:10px;background:#141414"></div>
+  </div>
+  <p class="cap">Clair : #EAF2F8 · #FDF6DC · #F1F6FA · #FBF5E4. Pluie : #EDEDED. Sombre : #141414.</p>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">7</span></div>
+</section>
+
+<!-- 8. TYPO 1 -->
+<section class="page">
+  <div class="tag">Typographie</div>
+  <h1>Le duo Inter Tight et Inter</h1>
+  <p class="lead">Charte typographique v2, décidée le 9 octobre. Deux familles sans empattement, sous licence OFL, servies par l'app elle-même, jamais par un service externe.</p>
+
+  <div class="grid2" style="margin:5mm 0">
+    <div class="card"><span class="label muted">Titres, marque, grands chiffres</span>
+      <div style="font-family:var(--fd);font-weight:300;font-size:46pt;line-height:1.05;margin:3mm 0">Aa</div>
+      <div style="font-family:var(--fd);font-weight:300;font-size:15pt">Inter Tight 300</div>
+      <div style="font-family:var(--fd);font-weight:400;font-size:15pt">Inter Tight 400</div>
+      <div style="font-family:var(--fd);font-weight:500;font-size:15pt">Inter Tight 500</div>
+      <p class="muted" style="font-size:8.5pt;margin-top:2mm">300 pour les titres. 400 sous 24 px et pour la marque. 500 pour le mot qu'on fait ressortir.</p>
+    </div>
+    <div class="card"><span class="label muted">Texte, boutons, formulaires</span>
+      <div style="font-family:var(--f);font-weight:500;font-size:46pt;line-height:1.05;margin:3mm 0">Aa</div>
+      <div style="font-weight:400;font-size:15pt">Inter 400</div>
+      <div style="font-weight:500;font-size:15pt">Inter 500</div>
+      <div style="font-weight:600;font-size:15pt">Inter 600</div>
+      <p class="muted" style="font-size:8.5pt;margin-top:2mm">500 pour le texte courant, 600 pour l'insistance et les boutons, 400 seulement pour la saisie.</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:3mm">L'échelle</h2>
+  <table>
+    <tr><th style="width:42mm">Rôle</th><th style="width:34mm">Police</th><th style="width:26mm">Taille / interligne</th><th>Exemple</th></tr>
+    <tr><td>Promesse des offres</td><td>Inter Tight 300</td><td>48 / 50</td><td style="font-family:var(--fd);font-weight:300;font-size:22pt;line-height:1">−30 %</td></tr>
+    <tr><td>Titre d'écran, salut</td><td>Inter Tight 300</td><td>30 / 34</td><td style="font-family:var(--fd);font-weight:300;font-size:18pt;line-height:1.1">Bonjour</td></tr>
+    <tr><td>Titre de section</td><td>Inter Tight 300</td><td>22 / 26</td><td style="font-family:var(--fd);font-weight:300;font-size:14pt">Ta semaine</td></tr>
+    <tr><td>Titre de carte</td><td>Inter Tight 400</td><td>20 / 24</td><td style="font-family:var(--fd);font-weight:400;font-size:12.5pt">Tenue du jour</td></tr>
+    <tr><td>Grand chiffre</td><td>Inter Tight 300</td><td>26 / 30</td><td style="font-family:var(--fd);font-weight:300;font-size:15pt;font-variant-numeric:tabular-nums">1 248</td></tr>
+    <tr><td>Sous-titre</td><td>Inter 600</td><td>17 / 22</td><td style="font-weight:600;font-size:11pt">Ce qui est inclus</td></tr>
+    <tr><td>Texte</td><td>Inter 500</td><td>15 / 21</td><td style="font-size:10pt">Une veste, un jean, des baskets.</td></tr>
+    <tr><td>Secondaire</td><td>Inter 500</td><td>13 / 18</td><td style="font-size:9pt">12 ports cette année</td></tr>
+    <tr><td>Petite information</td><td>Inter 500</td><td>12 / 16</td><td style="font-size:8.5pt">40 / 60 places</td></tr>
+    <tr><td>Étiquette</td><td>Inter 500, capitales</td><td>11 / 14</td><td style="font-size:7.5pt;letter-spacing:.08em;text-transform:uppercase">Tenue du jour</td></tr>
+  </table>
+  <p class="muted" style="font-size:9pt">Les tailles sont celles de l'app, en pixels. Chaque palier monte d'un pas régulier : jamais un texte de 76 px à côté d'un texte de 11 px. Rien sous 11 px. Les grands chiffres utilisent des chiffres de même largeur.</p>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">8</span></div>
+</section>
+
+<!-- 9. TYPO 2 -->
+<section class="page">
+  <div class="tag">Typographie</div>
+  <h1>Les codes des grandes enseignes de mode</h1>
+  <p class="lead">Une touche d'éditorial sur une base lisible : capitales espacées pour les étiquettes courtes, casse normale pour tout ce qui se lit.</p>
+
+  <div class="grid2" style="margin:5mm 0">
+    <div class="card">
+      <span class="label muted">La marque</span>
+      <div class="brand" style="font-size:20pt;margin:3mm 0 2mm">Dresskode</div>
+      <p class="muted" style="font-size:8.5pt;margin:0">Inter Tight 400, capitales, espacement 0,3 em.</p>
+    </div>
+    <div class="card">
+      <span class="label muted">Étiquette de carte ou de section</span>
+      <div style="margin:3mm 0 2mm;display:flex;gap:6mm"><span class="tag" style="margin:0">Tenue du jour</span><span class="label">Tout voir</span></div>
+      <p class="muted" style="font-size:8.5pt;margin:0">Inter 500, 11 px, capitales, +0,08 em. Deux ou trois mots.</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:3mm">Ce qui s'écrit en capitales espacées</h2>
+  <ul class="plain">
+    <li>Les étiquettes de carte et liens de section : « TENUE DU JOUR », « TOUT VOIR », « FILTRER ».</li>
+    <li>Les noms de pièces sous la vignette, les ports en gris dessous, comme une fiche produit.</li>
+    <li>La marque DRESSKODE.</li>
+  </ul>
+
+  <h2>Les rayons du dressing</h2>
+  <div style="display:flex;gap:7mm;font-size:8pt;letter-spacing:.08em;text-transform:uppercase;margin:2mm 0 1mm">
+    <span style="border-bottom:1.5px solid #000;padding-bottom:1mm">Tout</span><span class="muted">Manteaux</span><span class="muted">Hauts</span><span class="muted">Bas</span><span class="muted">Chaussures</span>
+  </div>
+  <p class="cap">En texte, le rayon actif souligné. Pas de capsule.</p>
+
+  <h2>Ce qui reste en casse normale</h2>
+  <ul class="plain">
+    <li>Les titres d'écran, de section et de carte : fins, alignés à gauche, trois lignes au plus.</li>
+    <li>Tout texte lu : phrases, descriptions, messages de Kodi.</li>
+    <li>Les boutons : libellé en casse normale, Inter 600, 15 px.</li>
+  </ul>
+
+  <p class="muted" style="font-size:9pt;margin-top:2mm">Un mot peut ressortir dans un titre : Inter Tight 500 (« Ta tenue est <b style="font-weight:500;color:#000">prête</b> »).</p>
+
+  <h2>Fichiers et mise en œuvre</h2>
+  <table>
+    <tr><th>Cible</th><th>Fichiers</th></tr>
+    <tr><td>App iPhone</td><td><code>mobile/assets/fonts/</code> (.ttf, 312 Ko), rôles dans <code>mobile/src/theme/fonts.ts</code>, échelle dans <code>tokens.ts</code></td></tr>
+    <tr><td>Web</td><td><code>web/public/fonts/</code> (.woff2, 124 Ko), <code>@font-face</code> et variables dans <code>globals.css</code></td></tr>
+    <tr><td>Licence</td><td>OFL, <code>OFL-Inter.txt</code> à côté des fichiers</td></tr>
+  </table>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">9</span></div>
+</section>
+
+<!-- 10. FORMES -->
+<section class="page">
+  <div class="tag">Formes et matière</div>
+  <h1>Arrondis, verre, espacements</h1>
+  <p class="lead">Décision du 3 octobre : les arrondis, le verre dépoli et la transparence façon iOS sont là pour de bon. Une nouvelle charte peut changer les couleurs et les polices, jamais ces trois choses.</p>
+
+  <h2 style="margin-top:3mm">Arrondis</h2>
+  <div style="display:flex;gap:6mm;align-items:flex-end;margin:3mm 0 2mm">
+    <div style="text-align:center"><div style="width:30mm;height:30mm;border-radius:28px;background:var(--stage);border:1px solid var(--rule)"></div><p class="cap">Carte 28</p></div>
+    <div style="text-align:center"><div style="width:26mm;height:26mm;border-radius:22px;background:var(--stage);border:1px solid var(--rule)"></div><p class="cap">Vignette 22</p></div>
+    <div style="text-align:center"><div style="width:30mm;height:30mm;border-radius:32px 32px 0 0;background:var(--stage);border:1px solid var(--rule)"></div><p class="cap">Feuille 32</p></div>
+    <div style="text-align:center"><div style="width:34mm;height:11mm;border-radius:999px;background:var(--stage);border:1px solid var(--rule)"></div><p class="cap">Capsule</p></div>
+    <div style="text-align:center"><div style="width:11mm;height:11mm;border-radius:50%;background:var(--stage);border:1px solid var(--rule)"></div><p class="cap">Rond</p></div>
+  </div>
+  <p class="muted" style="font-size:9pt">Tout ce qui se clique est en capsule : boutons, puces, sélecteurs, champs. Les boutons-icônes et Kodi sont ronds.</p>
+
+  <h2>Le verre</h2>
+  <div class="halo" style="border-radius:22px;border:1px solid var(--rule);padding:6mm;margin:3mm 0">
+    <div class="grid2">
+      <div class="card" style="padding:5mm;border-radius:28px"><span class="label">Carte de verre</span><p class="muted" style="font-size:8.5pt;margin:2mm 0 0">Blanc translucide 66 %, filet 6 %, ombre douce. Pas de flou : la carte laisse voir les halos.</p></div>
+      <div style="padding:5mm;border-radius:28px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 60px -24px rgba(17,17,17,.32)"><span class="label">Navigation</span><p class="muted" style="font-size:8.5pt;margin:2mm 0 0">Barre d'onglets, en-têtes, boutons flottants, feuilles : verre 72 %, flou 24, en vrai Liquid Glass sur iOS 26.</p></div>
+    </div>
+  </div>
+  <p class="muted" style="font-size:9pt">« Verre plus opaque » (Réglages) repasse en surfaces pleines. Les boutons n'ont pas d'ombre portée (décision du 24/10). Les ombres sont neutres, jamais teintées.</p>
+
+  <h2>Espacements</h2>
+  <div style="display:flex;gap:3mm;align-items:flex-end;margin:3mm 0">
+    <div style="text-align:center"><div style="width:4px;height:4px;background:#000;margin:0 auto"></div><p class="cap">4</p></div>
+    <div style="text-align:center"><div style="width:8px;height:8px;background:#000;margin:0 auto"></div><p class="cap">8</p></div>
+    <div style="text-align:center"><div style="width:12px;height:12px;background:#000;margin:0 auto"></div><p class="cap">12</p></div>
+    <div style="text-align:center"><div style="width:16px;height:16px;background:#000;margin:0 auto"></div><p class="cap">16</p></div>
+    <div style="text-align:center"><div style="width:20px;height:20px;background:#000;margin:0 auto"></div><p class="cap">20</p></div>
+    <div style="text-align:center"><div style="width:24px;height:24px;background:#000;margin:0 auto"></div><p class="cap">24</p></div>
+    <div style="text-align:center"><div style="width:32px;height:32px;background:#000;margin:0 auto"></div><p class="cap">32</p></div>
+    <div style="text-align:center"><div style="width:40px;height:40px;background:#000;margin:0 auto"></div><p class="cap">40</p></div>
+  </div>
+  <ul class="plain">
+    <li>Grille de <b>4</b>. Marge de page : <b>20</b>. Entre deux sections : <b>40</b>. Entre deux éléments : <b>16</b>.</li>
+    <li>Cible tactile minimale : <b>44 × 44 pt</b>.</li>
+    <li>Rien de trop gros : sections, images et icônes à taille mesurée.</li>
+  </ul>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">10</span></div>
+</section>
+
+<!-- 11. COMPOSANTS -->
+<section class="page">
+  <div class="tag">Composants</div>
+  <h1>Les briques de l'interface</h1>
+
+  <h2 style="margin-top:3mm">Boutons en verre</h2>
+  <div class="halo" style="border-radius:22px;border:1px solid var(--rule);padding:4mm 6mm;display:flex;gap:5mm;align-items:center;flex-wrap:wrap">
+    <span class="btn btn-primary"><span>Je la porte</span></span>
+    <span class="btn btn-glass"><span>Une autre</span></span>
+    <span class="btn btn-dark"><span>Générer</span></span>
+  </div>
+  <table>
+    <tr><th style="width:30mm">Bouton</th><th>Usage</th></tr>
+    <tr><td>Bleu</td><td>L'action principale de l'écran, texte noir. Une seule par écran.</td></tr>
+    <tr><td>Verre clair</td><td>Les actions secondaires.</td></tr>
+    <tr><td>Noir</td><td>Une action forte posée sur du verre clair.</td></tr>
+  </table>
+  <p class="muted" style="font-size:9pt">Capsule, hauteur 52 px, libellé en casse normale (Inter 600, 15 px), reflet en haut, liseré clair. Appui : réduit à 96,5 %.</p>
+
+  <h2>Puces et étiquettes</h2>
+  <div style="display:flex;gap:3mm;flex-wrap:wrap;align-items:center;margin:3mm 0">
+    <span class="chip on"><span class="d"></span>Choisie</span>
+    <span class="chip"><span class="d"></span>Jamais portée</span>
+    <span class="chip">Nouveau</span>
+    <span class="tag" style="margin:0 0 0 3mm">Tenue du jour</span>
+  </div>
+  <p class="muted" style="font-size:9pt">Ce qui est choisi passe en bleu. Les informations courtes sont des puces à point. Chaque bloc s'ouvre par une étiquette à point.</p>
+
+  <h2>Bandeau de Kodi</h2>
+  <div class="band" style="max-width:135mm"><span class="label">Kodi</span><br>Ton jean noir et ta veste en lin se marient bien. Je te propose les baskets blanches.</div>
+  
+
+  <h2>Vignette de pièce</h2>
+  <div class="grid3" style="margin-top:3mm">
+    <div>
+      <div class="stage" style="height:32mm;position:relative"><svg width="20mm" height="20mm" style="filter:drop-shadow(0 6px 7px rgba(17,17,17,.16)) drop-shadow(0 1px 1.5px rgba(17,17,17,.1))"><use href="#tee" fill="#e8e1d4" stroke="#bfb6a4" stroke-width=".8"/></svg><span class="chip" style="position:absolute;top:3mm;left:3mm;min-height:6mm;font-size:6.5pt;background:#fff">Nouveau</span></div>
+      <p style="font-size:7.5pt;letter-spacing:.08em;text-transform:uppercase;margin:2mm 0 0">T-shirt lin</p><p class="cap" style="margin:0">12 ports</p>
+    </div>
+    <div style="grid-column: span 2">
+      <ul class="plain" style="margin-top:2mm">
+        <li>La pièce, sans fond, sur gris studio <span class="mono">#F3F3F3</span>, dans une vignette arrondie (22).</li>
+        <li>Une ombre douce sous la pièce, qui suit sa silhouette, comme une photo produit.</li>
+        <li>Nom en capitales espacées dessous, ports en gris.</li>
+        <li>Étiquette en pastille (« Nouveau », « Jamais portée »).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Barre d'onglets</h2>
+  <p style="font-size:9pt">Capsule de verre flottante : Accueil, Dressing, <b>Kodi au centre</b> (l'orbe en bosse), Calendrier, Profil. Actif : icône pleine bleu profond <span class="mono">#2B5F86</span>, petit trait au-dessus.</p>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">11</span></div>
+</section>
+
+<!-- 12. ICÔNES ET IMAGERIE -->
+<section class="page">
+  <div class="tag">Icônes et imagerie</div>
+  <h1>Des formes qui se comprennent sans leur nom</h1>
+
+  <h2 style="margin-top:3mm">Icônes</h2>
+  <div style="display:flex;gap:8mm;align-items:center;margin:3mm 0">
+    <svg width="14mm" height="14mm" viewBox="0 0 24 24"><path fill="url(#chrome)" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.7 4.5c2 0 3.7 1.1 5.3 3 1.6-1.9 3.3-3 5.3-3 3.7 0 5.8 3.7 4.3 7.2C19.500 16.400 12 21 12 21z"/></svg>
+    <svg width="14mm" height="14mm" viewBox="0 0 24 24"><path fill="url(#chrome)" d="M12 2l2.200 6.800L21 11l-6.800 2.200L12 20l-2.200-6.800L3 11l6.800-2.200z"/></svg>
+    <svg width="14mm" height="14mm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4" fill="url(#chrome)"/><rect x="3" y="5" width="18" height="5" rx="2" fill="#fff" fill-opacity=".25"/></svg>
+    <svg width="14mm" height="14mm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1b6c46"/><path d="M7 12.500l3.200 3.200L17 9" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <p class="cap" style="margin:0;max-width:75mm">Noires, grises ou blanches : tracées d'un dégradé métal. De couleur (ici la validation) : pleines.</p>
+  </div>
+  <ul class="plain">
+    <li><b>Pleines</b> sur le web et sur mobile (planche « Micro icons (solid) »), avec leur micro-interaction ; au trait seulement au repos dans la barre d'onglets.</li>
+    <li><b>Reflet chromé</b> : dégradé métal tiré de leur couleur, sombre sur fond clair, clair sur fond sombre.</li>
+    <li><b>Tailles modestes</b> : 18 à 22 px, 24 au plus. Cible tactile de 44 pt autour.</li>
+    <li>Toutes gardent leur libellé pour les lecteurs d'écran.</li>
+    <li>Pas de bibliothèque d'icônes externe : le jeu est maison.</li>
+  </ul>
+
+  <h2>Vêtements</h2>
+  <div class="grid3" style="margin:3mm 0">
+    <div class="stage" style="height:34mm"><svg width="22mm" height="22mm" style="filter:drop-shadow(0 6px 7px rgba(17,17,17,.16))"><use href="#tee" fill="#9fb4c9" stroke="#7d93a9" stroke-width=".8"/></svg></div>
+    <div class="stage" style="height:34mm"><svg width="22mm" height="22mm" style="filter:drop-shadow(0 6px 7px rgba(17,17,17,.16))"><use href="#tee" fill="#2a2a2a" stroke="#000" stroke-width=".8"/></svg></div>
+    <div class="stage" style="height:34mm"><svg width="22mm" height="22mm" style="filter:drop-shadow(0 6px 7px rgba(17,17,17,.16))"><use href="#tee" fill="#e8c9c0" stroke="#c9a79c" stroke-width=".8"/></svg></div>
+  </div>
+  <ul class="plain">
+    <li>Chaque pièce arrive <b>sans fond</b> (PNG transparent), posée sur gris studio, jamais avec le fond de la photo.</li>
+    <li>Rendu « catalogue » : éclairage doux, sans ombre portée dans l'image, hauts sur mannequin invisible, bas à plat, chaussures par paire de trois quarts.</li>
+    <li><b>Fidélité avant tout</b> : vraies teintes, marquages visibles, logos et inscriptions tels quels. Aucune censure sur l'image.</li>
+    <li>Pas de 3D, pas de photo produit de commerce.</li>
+  </ul>
+
+  <h2>Photographie</h2>
+  <p>Les écrans d'accueil et de connexion utilisent une photo de mode verticale en plein écran, tirée au hasard parmi sept, avec par-dessus une carte aux couleurs de l'app. Documentaire, lumière naturelle, tons de vêtements discrets. Les photos des styles montrent de vraies tenues détourées sur gris studio.</p>
+  <div class="band" style="max-width:155mm"><span class="label">À régler avant la sortie</span><br>Les droits sur les photos de mode et de styles (prises sur les réseaux sociaux) et le droit à l'image des personnes. Les remplacer par des photos sous licence ou commandées.</div>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">12</span></div>
+</section>
+
+<!-- 13. KODI ET MOUVEMENT -->
+<section class="page">
+  <div class="tag">Kodi et mouvement</div>
+  <h1>L'orbe dit l'étape</h1>
+  <p class="lead">Kodi n'a qu'un visage : l'orbe, une sphère qui tourne. Quand il travaille, sa couleur indique où il en est.</p>
+
+  <div class="grid4" style="margin:6mm 0">
+    <div class="card" style="text-align:center;padding:5mm"><svg width="22mm" height="22mm"><use href="#orb-look"/></svg><p style="margin:3mm 0 0;font-weight:600">Lavande</p><p class="cap" style="margin:0">Il repère<br>#B9ADFF → #9FD0FF</p></div>
+    <div class="card" style="text-align:center;padding:5mm"><svg width="22mm" height="22mm"><use href="#orb-draw"/></svg><p style="margin:3mm 0 0;font-weight:600">Pêche</p><p class="cap" style="margin:0">Il dessine<br>#FFB89C → #FFD6E5</p></div>
+    <div class="card" style="text-align:center;padding:5mm"><svg width="22mm" height="22mm"><use href="#orb-check"/></svg><p style="margin:3mm 0 0;font-weight:600">Ciel</p><p class="cap" style="margin:0">Il contrôle<br>#9FD0FF → #CFE6FF</p></div>
+    <div class="card" style="text-align:center;padding:5mm"><svg width="22mm" height="22mm"><use href="#orb-store"/></svg><p style="margin:3mm 0 0;font-weight:600">Menthe</p><p class="cap" style="margin:0">Il range<br>#9FE3C3 → #D4F3E4</p></div>
+  </div>
+
+  <h2 style="margin-top:3mm">Où l'orbe se montre</h2>
+  <ul class="plain">
+    <li>Au centre de la barre de navigation.</li>
+    <li>Partout où Kodi réfléchit ou travaille (animation d'attente et phrases de Kodi).</li>
+    <li>À l'intro : l'orbe apparaît, son reflet fait le tour de la sphère, DRESSKODE se resserre, la caméra plonge dans l'orbe (2,7 s). Un toucher la passe.</li>
+  </ul>
+  <p>Il ne se montre <b>nulle part ailleurs</b> : ni dans les bulles de conversation, ni à la connexion, ni sur les messages d'erreur. Le strict nécessaire.</p>
+
+  <h2>Mouvement</h2>
+  <ul class="plain">
+    <li><b>Discret</b> : fondus, ressorts courts, jamais bloquant.</li>
+    <li>Ce qui arrive par le bas (feuilles, messages) <b>glisse sans rebond</b>, 240 ms, courbe <span class="mono">cubic-bezier(0.2, 0.8, 0.2, 1)</span>.</li>
+    <li>Durées : rapide 160 ms, courante 240 ms, lente 360 ms.</li>
+    <li>Les ressorts servent à l'appui, aux bascules et aux gestes, amortis pour ne pas dépasser.</li>
+    <li>« Réduire les animations » les coupe, l'intro devient un fondu.</li>
+    <li>Micro-interactions utiles : glisser une rangée de la tenue du jour change la pièce, « Une autre » fait un tour, le cadenas rebondit.</li>
+  </ul>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">13</span></div>
+</section>
+
+<!-- 14. VOIX ET TON -->
+<section class="page">
+  <div class="tag">Voix et ton</div>
+  <h1>On te parle comme une amie qui s'y connaît</h1>
+
+  <h2 style="margin-top:3mm">La voix</h2>
+  <table>
+    <tr><th>Dresskode est</th><th>Dresskode n'est pas</th></tr>
+    <tr><td>Chaleureux, en tutoyant</td><td>Familier ou copain-copain</td></tr>
+    <tr><td>Bref, en phrases courtes</td><td>Sec ou télégraphique</td></tr>
+    <tr><td>Conseiller (« tu pourrais »)</td><td>Directif (« tu dois »)</td></tr>
+    <tr><td>Honnête sur ce qui manque</td><td>Flatteur ou faussement certain</td></tr>
+  </table>
+
+  <h2>Règles d'écriture</h2>
+  <ul class="plain">
+    <li><b>Tutoiement</b>, phrases courtes, aucun jargon technique.</li>
+    <li><b>Mode conseil</b> : « tu pourrais », jamais « tu dois ».</li>
+    <li><b>Prix à la française</b> : <span class="mono">12,99 €</span>.</li>
+    <li><b>Aucun nom de modèle ni de fournisseur d'IA à l'écran.</b> C'est Kodi qui travaille. Les messages d'erreur suivent la même règle. (Seuls les textes légaux nomment les fournisseurs.)</li>
+    <li><b>Aucune marque de vêtement ni enseigne</b> dans les textes. Sur l'image d'un vêtement, le logo reste visible tel quel.</li>
+    <li><b>Jamais de pop-up</b> : les offres apparaissent en contexte, les feuilles ne s'ouvrent que sur un geste.</li>
+    <li><b>Jamais de tiret cadratin</b> (le grand tiret). Une virgule, deux-points, des parenthèses ou un point médian (·) font l'affaire.</li>
+    <li><b>Pas de faux avis</b>, pas de « la plus choisie » sans chiffres. Aucun chiffre inventé.</li>
+    <li>Une remise s'affiche arrondie vers le bas, un prix à la semaine arrondi vers le haut.</li>
+  </ul>
+
+  <h2>Le ton selon le moment</h2>
+  <table>
+    <tr><th style="width:36mm">Moment</th><th style="width:30mm">Ton</th><th>Exemple</th></tr>
+    <tr><td>Accueil du matin</td><td>Léger</td><td>« Bonjour. Voici ta tenue du jour. »</td></tr>
+    <tr><td>Attente</td><td>Rassurant</td><td>« Kodi repère chaque pièce. »</td></tr>
+    <tr><td>Conseil de Kodi</td><td>Doux, précis</td><td>« Tu pourrais essayer ta veste en lin avec ce jean. »</td></tr>
+    <tr><td>Rien à proposer</td><td>Honnête</td><td>« Il me manque un haut pour finir cette tenue. »</td></tr>
+    <tr><td>Erreur</td><td>Simple, utile</td><td>« La photo n'est pas passée. Tu peux ranger la pièce à la main. »</td></tr>
+    <tr><td>Semaine vide (bilan)</td><td>Sans reproche</td><td>« Une nouvelle semaine commence. »</td></tr>
+  </table>
+  <p class="cap">Les exemples sont des modèles de ton, pas des textes figés de l'app.</p>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">14</span></div>
+</section>
+
+<!-- 15. ACCESSIBILITÉ + DO/DON'T -->
+<section class="page">
+  <div class="tag">Qualité</div>
+  <h1>Accessibilité, à faire et à éviter</h1>
+
+  <h2 style="margin-top:3mm">Accessibilité</h2>
+  <ul class="plain">
+    <li><b>Contraste AA</b> sur tous les couples texte et fond : 118 couples vérifiés, tous au-dessus de 4,5:1 (3:1 pour les grands éléments). À relancer après toute retouche de palette.</li>
+    <li><b>Cibles tactiles</b> de 44 pt minimum.</li>
+    <li><b>Focus clavier</b> visible, libellés pour les lecteurs d'écran sur chaque icône.</li>
+    <li><b>Réduire les animations</b> respecté partout.</li>
+    <li>Rien sous <b>11 px</b>. Le gris inactif <span class="mono">#AAAAAA</span> ne sert jamais au texte courant.</li>
+    <li>Le geste de glisser a toujours son équivalent par un toucher (c'est aussi le chemin du lecteur d'écran).</li>
+  </ul>
+  <table>
+    <tr><th>Couple</th><th>Contraste</th></tr>
+    <tr><td>Noir sur blanc</td><td>21:1</td></tr>
+    <tr><td>Noir sur Blue <span class="mono">#C4DAE8</span></td><td>14,5:1</td></tr>
+    <tr><td>Noir sur Butter <span class="mono">#FEEFB8</span></td><td>18:1</td></tr>
+    <tr><td>Blanc sur Chocopie <span class="mono">#432F2E</span></td><td>12,5:1</td></tr>
+    <tr><td>Bleu profond <span class="mono">#2B5F86</span> sur blanc</td><td>6,8:1</td></tr>
+    <tr><td>Texte secondaire <span class="mono">#5E5E5E</span> sur blanc</td><td>6,5:1</td></tr>
+  </table>
+
+  <div class="grid2" style="margin-top:3mm">
+    <div>
+      <h3 style="margin-top:0">À faire</h3>
+      <ul class="plain dos">
+        <li>Fond blanc, texte noir, beaucoup de blanc.</li>
+        <li>Passer par les jetons pour chaque couleur.</li>
+        <li>Une seule action principale, en verre bleu.</li>
+        <li>Un titre, des chiffres, un ou deux boutons.</li>
+        <li>Garder l'orbe pour la navigation et le travail de Kodi.</li>
+        <li>Tester en clair et en sombre.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">À éviter</h3>
+      <ul class="plain donts">
+        <li>Ajouter une couleur vive en dehors de la palette.</li>
+        <li>Des angles vifs sur un bouton, une carte ou une puce.</li>
+        <li>Du texte lu en capitales espacées.</li>
+        <li>Une icône ou une illustration 3D, une bibliothèque d'icônes.</li>
+        <li>Un pop-up qui s'ouvre tout seul.</li>
+        <li>Une mascotte, un nom de modèle d'IA, une marque dans un texte.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">15</span></div>
+</section>
+
+<!-- 16. ANNEXE -->
+<section class="page">
+  <div class="tag">Annexe</div>
+  <h1>Jetons et fichiers sources</h1>
+  <p class="lead" style="margin-bottom:2mm">Ce qui fait foi dans le code. En cas de doute, les fichiers l'emportent sur ce document.</p>
+
+<pre>:root {
+  /* Couleurs */
+  --bg: #ffffff;        --ink: #000000;       --muted: #5e5e5e;
+  --stage: #f3f3f3;     --rule: #e9e9e9;      --faint: #aaaaaa;
+  --blue: #c4dae8;      --blue-ink: #2b5f86;  --blue-soft: #edf4f9;
+  --butter: #feefb8;    --choco: #432f2e;     --choco-soft: #f1ecea;
+  --ok: #1b6c46;        --danger: #a13a22;
+
+  /* Polices */
+  --font:         'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: 'Inter Tight', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Formes et verre */
+  --r-card: 28px;  --r-tile: 22px;  /* feuille 32, capsule 999 */
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-strong: rgba(255, 255, 255, 0.84);
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --shadow-glass: 0 0 0 1px rgba(0,0,0,.04), 0 1px 0 rgba(255,255,255,.9) inset,
+                  0 18px 40px -18px rgba(17,17,17,.22);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-theme='dark'] {
+  --bg: #000000;  --ink: #ffffff;  --muted: #a6a6a6;
+  --stage: #151515;  --rule: #2a2a2a;  --faint: #5c5c5c;
+  --blue-ink: #c4dae8;
+  --glass: rgba(28, 28, 30, 0.56);
+}</pre>
+
+  <h2>Où trouver quoi</h2>
+  <table>
+    <tr><th style="width:62mm">Sujet</th><th>Fichier</th></tr>
+    <tr><td>Couleurs, web</td><td><code>web/src/app/globals.css</code></td></tr>
+    <tr><td>Couleurs, mobile (clair et sombre)</td><td><code>mobile/src/theme/palette.json</code></td></tr>
+    <tr><td>Échelle, espacements, rayons, mouvement</td><td><code>mobile/src/theme/tokens.ts</code></td></tr>
+    <tr><td>Polices</td><td><code>mobile/src/theme/fonts.ts</code>, <code>mobile/assets/fonts/</code>, <code>web/public/fonts/</code></td></tr>
+    <tr><td>Contraste AA</td><td><code>python3 design/refonte/contraste.py</code></td></tr>
+    <tr><td>Charte typographique</td><td><code>design/charte-typographique-v2.md</code></td></tr>
+    <tr><td>Logo</td><td><code>design/logo/</code></td></tr>
+    <tr><td>Orbe</td><td><code>web/src/components/Orb.tsx</code>, <code>mobile/src/ui/Orb.tsx</code></td></tr>
+    <tr><td>Règles de design et d'écriture</td><td><code>CLAUDE.md</code></td></tr>
+  </table>
+  <div class="foot"><span>Dresskode · Charte graphique</span><span class="num">16</span></div>
+</section>
+
+</body>
+</html>
