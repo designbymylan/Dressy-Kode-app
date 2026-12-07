@@ -513,6 +513,24 @@ button.chip,.chat-foot .chip{height:44px}
 .more{display:none;align-self:flex-start;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--tile);font-size:14px;font-weight:500}
 .more .ic{width:16px;height:16px;transition:transform .3s var(--ease)} .feat-copy.open .more .ic{transform:rotate(45deg)}
 .bento-hint{display:none;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:14px}
+
+/* offres mises en avant (07/12) : un fond à part, l'offre conseillée devant */
+.offers{position:relative;padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(56px,8vw,112px);isolation:isolate}
+.offers::before{content:"";position:absolute;inset:0 max(0px,calc(50% - 50vw));z-index:-1;background:radial-gradient(60% 55% at 50% 58%,color-mix(in srgb,var(--lilac) 70%,transparent),transparent 72%),var(--tile);border-radius:clamp(28px,3.4vw,44px)}
+.offers .offers-head h2{font-size:clamp(2.3rem,5vw,4.2rem)}
+.offers .period{background:var(--ground);box-shadow:var(--shadow-soft)}
+.plans{align-items:stretch}
+.plan:not(.blue):not(.night){background:var(--ground);border:1px solid var(--line)}
+.plan.star{position:relative;transform:translateY(-14px);box-shadow:0 0 0 2px var(--lilac-strong),0 28px 60px -18px rgba(43,95,134,.45);z-index:1}
+.badge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:var(--lilac-ink);color:var(--lilac);font-size:13px;font-weight:700;margin-bottom:6px}
+.badge .ic{width:14px;height:14px;fill:currentColor;stroke:none}
+.save{align-self:flex-start;display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;background:var(--sand);color:var(--sand-ink);font-size:13px;font-weight:700;margin-top:4px}
+.plan.night .save{background:#FEEFB8;color:#2B2300}
+.plan.star .btn.dark{background:var(--lilac-ink);color:var(--lilac)}
+.plan.star .price b{font-size:3rem}
+@media (max-width:900px){
+  .plan.star{order:-1;transform:none;margin-top:6px}
+}
 @media (max-width:720px){
   .rail,.pillars-sec,.steps-ph,.final .ph{display:none}
   .final{padding-bottom:clamp(28px,5vw,72px)}
@@ -967,7 +985,7 @@ button.chip,.chat-foot .chip{height:44px}
       </div>
     </section>
 
-    <section class="wrap" id="offres" style="padding-bottom:clamp(56px,8vw,112px)">
+    <section class="wrap offers" id="offres">
       <div class="offers-head">
         <div><span class="lab" data-r>Offres</span><h2 data-r style="margin-top:16px">Gratuit pour commencer. Plus loin si ça te sert.</h2></div>
         <label class="period" data-r style="--d:1">Abonnement annuel<em>−30 %</em><button class="switch" type="button" role="switch" aria-checked="true" id="period" aria-label="Abonnement annuel, 30 % de remise"></button></label>
@@ -985,24 +1003,27 @@ button.chip,.chat-foot .chip{height:44px}
           </ul>
           <a class="btn soft" href="#liste" style="background:var(--ground)">Rejoindre la liste</a>
         </article>
-        <article class="plan blue" data-r style="--d:1">
+        <article class="plan blue star" data-r style="--d:1">
+          <span class="badge"><svg class="ic"><use href="#i-star"/></svg>Notre conseil</span>
           <span class="lab">Ton dressing rangé, et enfin porté</span>
           <h3>Fashion</h3>
           <div class="price" data-plan="fashion"><b>6,25 €</b><span>par mois</span></div>
           <p class="bill" data-bill="fashion">Facturé 75 € par an, ou 8,99 € au mois.</p>
+          <p class="save" data-save="fashion">Tu économises 32,88 € par an</p>
           <ul>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>Jusqu'à 50 pièces<small>Ton quotidien, rangé et détouré.</small></span></li>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>50 générations par mois<small>Des images propres, remises à zéro chaque mois.</small></span></li>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>30 questions à Kodi par mois<small>Pour les jours où tu hésites.</small></span></li>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>Tenue du jour et agenda<small>Kodi prépare ta semaine avec la météo.</small></span></li>
           </ul>
-          <a class="btn" href="#liste">Rejoindre la liste</a>
+          <a class="btn dark" href="#liste">Rejoindre la liste<svg class="ic"><use href="#i-arrow"/></svg></a>
         </article>
         <article class="plan night" data-r style="--d:2">
           <span class="lab">Kodi devient ton styliste personnel</span>
           <h3>Sapologue</h3>
           <div class="price" data-plan="sapologue"><b>13,25 €</b><span>par mois</span></div>
           <p class="bill" data-bill="sapologue">Facturé 159 € par an, ou 18,99 € au mois.</p>
+          <p class="save" data-save="sapologue">Tu économises 68,88 € par an</p>
           <ul>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>Jusqu'à 100 pièces<small>Tout ton dressing, rangé et détouré par Kodi.</small></span></li>
             <li><i><svg class="ic"><use href="#i-check"/></svg></i><span>100 générations par mois<small>Des images propres, remises à zéro chaque mois.</small></span></li>
@@ -1334,6 +1355,8 @@ button.chip,.chat-foot .chip{height:44px}
       $('b', box).textContent = eur(an ? Math.ceil(p.an / 12) : p.mois);
       // pas de prix barré : l'écart entre le mois et l'année n'est pas une promotion
       $(`[data-bill="${id}"]`).textContent = an ? `Facturé ${eur(p.an)} par an, ou ${eur(p.mois)} au mois.` : `Facturé chaque mois, ou ${eur(p.an)} par an.`;
+      const gain = eur(p.mois * 12 - p.an);
+      $(`[data-save="${id}"]`).textContent = an ? `Tu économises ${gain} par an` : `À l'année : ${gain} d'économie`;
       box.classList.remove('flip'); void box.offsetWidth; box.classList.add('flip');
     });
   });
