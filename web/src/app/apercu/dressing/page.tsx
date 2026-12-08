@@ -18,6 +18,11 @@ export const dynamic = 'force-dynamic';
 
 const COLOUR: Record<string, string> = { m1: 'camel', m6: 'anthracite', h1: 'gris', h2: 'creme', h3: 'ciel', b1: 'gris', b2: 'noir', b3: 'gris', r3: 'vert', c1: 'marron', c5: 'noir', a1: 'camel', a5: 'marron' };
 const TAB_LABEL: Record<string, string> = { vestes: 'Manteaux' };
+/** Quelques étiquettes remplies, pour voir la fiche avec et sans informations. */
+const LABEL: Record<string, Partial<Piece>> = {
+  m1: { material: 'coton', size: 'M', fit: 'droite', season: 'mi_saison', price: 12900, liked: true },
+  h1: { size: 'S', season: 'toute_annee', price: 3990 },
+};
 
 export default async function ApercuDressing({ searchParams }: { searchParams: Promise<{ cat?: string; vue?: string }> }) {
   if (process.env.DRESSY_APERCU !== '1') notFound();
@@ -26,7 +31,8 @@ export default async function ApercuDressing({ searchParams }: { searchParams: P
 
   const items: Piece[] = PIECES.map((p) => ({
     id: p.id, name: p.name, category_id: p.category_id, kind: p.kind, colors: [COLOUR[p.id]], url: p.url,
-    created_at: new Date(now - p.addedDaysAgo * 86_400_000).toISOString(), brand: null, size: null, fit: null, material: null, season: null, reports: 0,
+    created_at: new Date(now - p.addedDaysAgo * 86_400_000).toISOString(), brand: null, size: null, fit: null, material: null, season: null, reports: 0, price: null, liked: false,
+    ...LABEL[p.id],
   }));
   const stats: Record<string, WearStat> = Object.fromEntries(PIECES.map((p) => [p.id, { wears: p.wears, last: null }]));
 

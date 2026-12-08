@@ -277,6 +277,94 @@ export async function togglePieceWear(garmentId: string): Promise<{ error: strin
   return { worn: !existing?.length };
 }
 
+/** L'étiquette d'une pièce, corrigée à la main depuis sa fiche (comme `LabelEditor` de l'app). */
+export type PieceLabel = {
+  name: string;
+  brand: string;
+  category_id: string;
+  colour: string;
+  material: string;
+  size: string;
+  fit: string;
+  season: string;
+  /** Prix d'achat en euros, tel que tapé (« 45 », « 39,90 ») ; vide pour aucun. */
+  price: string;
+};
+
+const SEASONS = ['toute_annee', 'mi_saison', 'hiver', 'ete'];
+
+/**
+ * « Modifier l'étiquette » et les corrections sur place de la fiche (22/11 sur
+ * l'app, 08/12 sur le site). Le type de pièce ne change qu'avec la catégorie :
+ * sinon on garde celui, plus fin, que Kodi avait noté. La RLS ne laisse
+ * toucher qu'aux pièces de son espace.
+ */
+export async function updatePieceLabel(garmentId: string, input: PieceLabel): Promise<FormResult> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: 'Session expirée.' };
+  const name = input.name.trim().slice(0, 120);
+  if (!name) return { error: 'Donne un nom à la pièce.' };
+  const category = categoryMeta(input.category_id);
+  if (!category) return { error: 'Choisis une catégorie.' };
+  const priceText = input.price.trim().replace(/\s|€/g, '').replace(',', '.');
+  const price = priceText ? Math.round(Number(priceText) * 100) : null;
+  if (price !== null && (!Number.isFinite(price) || price < 0 || price > 10_000_000)) return { error: 'Le prix n’est pas lisible : écris-le comme « 39,90 ».' };
+  const colour = COLOURS.find((c) => c.id === input.colour);
+
+  const supabase = await createClient();
+  const { data: before } = await supabase.from('garments').select('category_id, colors').eq('id', garmentId).maybeSingle();
+  if (!before) return { error: 'Cette pièce n’est plus là.' };
+  const row: Record<string, unknown> = {
+    name,
+    brand: input.brand.trim().slice(0, 60) || null,
+    category_id: category.id,
+    material: input.material.trim().slice(0, 60) || null,
+    size: input.size.trim().slice(0, 20) || null,
+    fit: input.fit.trim().slice(0, 40) || null,
+    season: SEASONS.includes(input.season) ? input.season : null,
+    purchase_price_cents: price,
+    updated_at: new Date().toISOString(),
+  };
+  // Une autre couleur choisie : sa teinte devient celle de la pièce. La même : la teinte mesurée par Kodi reste.
+  if ((before.colors ?? [])[0] !== (colour?.id ?? undefined)) {
+    row.colors = colour ? [colour.id] : [];
+    row.tint = colour?.hex ?? null;
+  }
+  if (before.category_id !== category.id) row.kind = category.kinds[0]?.id ?? null;
+  const { error } = await supabase.from('garments').update(row).eq('id', garmentId);
+  if (error) return { error: lisible(error, 'L’étiquette n’a pas pu être enregistrée.') };
+  revalidatePath('/dressing');
+  revalidatePath('/accueil');
+  return undefined;
+}
+
+/** Le cœur d'une pièce (table likes, partagée avec l'app). */
+export async function togglePieceLike(garmentId: string, like: boolean): Promise<FormResult> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: 'Session expirée.' };
+  const supabase = await createClient();
+  // Insertion simple, comme l'app : l'index unique est partiel (garment_id non nul), un upsert ne le trouverait pas.
+  const { error } = like
+    ? await supabase.from('likes').insert({ space_id: viewer.spaceId, garment_id: garmentId })
+    : await supabase.from('likes').delete().eq('space_id', viewer.spaceId).eq('garment_id', garmentId);
+  // Déjà aimée (deux onglets ouverts) : rien à faire.
+  if (error && error.code !== '23505') return { error: lisible(error, 'Le cœur n’a pas pu être noté.') };
+  revalidatePath('/dressing');
+  return undefined;
+}
+
+/** « Retirer du dressing » : la pièce est archivée, comme dans l'app ; « Annuler » la remet. */
+export async function setPieceArchived(garmentId: string, archived: boolean): Promise<FormResult> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: 'Session expirée.' };
+  const supabase = await createClient();
+  const { error } = await supabase.from('garments').update({ status: archived ? 'archived' : 'active' }).eq('id', garmentId);
+  if (error) return { error: lisible(error, 'La pièce n’a pas pu être retirée.') };
+  revalidatePath('/dressing');
+  revalidatePath('/accueil');
+  return undefined;
+}
+
 export async function addGarment(_prev: FormResult, formData: FormData): Promise<FormResult> {
   const viewer = await getViewer();
   if (!viewer) return { error: 'Session expirée.' };

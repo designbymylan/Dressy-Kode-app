@@ -19,6 +19,10 @@ export type Piece = {
   season: string | null;
   /** Fois où la personne a signalé un rendu incorrect (deux au plus). */
   reports: number;
+  /** Prix d'achat en centimes (le coût par port en découle), ou null. */
+  price: number | null;
+  /** Le cœur de la fiche (table likes, la même que l'app). */
+  liked: boolean;
 };
 
 const HOUR = 3600;
@@ -34,11 +38,15 @@ export async function signAll(supabase: Supabase, bucket: string, paths: string[
 
 /** Les pièces actives de l'espace, avec l'URL de leur vignette (ou null sans image). */
 export async function loadPieces(supabase: Supabase): Promise<Piece[]> {
-  const { data } = await supabase
-    .from('garments')
-    .select('id, name, category_id, kind, colors, image_path, thumb_path, created_at, brand, size, fit, material, season, reports')
-    .eq('status', 'active')
-    .order('created_at', { ascending: false });
+  const [{ data }, { data: likes }] = await Promise.all([
+    supabase
+      .from('garments')
+      .select('id, name, category_id, kind, colors, image_path, thumb_path, created_at, brand, size, fit, material, season, reports, purchase_price_cents')
+      .eq('status', 'active')
+      .order('created_at', { ascending: false }),
+    supabase.from('likes').select('garment_id').not('garment_id', 'is', null),
+  ]);
+  const liked = new Set((likes ?? []).map((l) => l.garment_id as string));
 
   const rows = data ?? [];
   const urls = await signAll(
@@ -61,5 +69,7 @@ export async function loadPieces(supabase: Supabase): Promise<Piece[]> {
     material: g.material ?? null,
     season: g.season ?? null,
     reports: g.reports ?? 0,
+    price: g.purchase_price_cents ?? null,
+    liked: liked.has(g.id),
   }));
 }
