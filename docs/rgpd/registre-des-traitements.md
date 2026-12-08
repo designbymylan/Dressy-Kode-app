@@ -147,7 +147,13 @@ sur les clauses contractuelles types de son contrat (à vérifier, voir
   motif, activités). L'app conseille de ne pas noter d'information de santé.
 - **Tables** : `events`, `planned_days`, `trips`.
 - **Destinataires** : Supabase ; Anthropic (agenda des deux semaines à
-  venir, avec la question ou la planification).
+  venir, avec la question ou la planification ; pour un voyage, la
+  destination, ses dates, son motif et ses activités).
+- **Où** : l'app, et le site depuis le 08/12 (Calendrier › Voyages).
+- **À noter** : la photo du lieu (Wikimedia Commons) est chargée
+  directement par le téléphone ou le navigateur, qui contacte donc
+  Wikimedia (adresse IP, sans rien d'autre). À décider : la servir depuis
+  nos serveurs, ou le dire dans la politique.
 - **Durée** : tant que le compte existe.
 
 ## 6. Retours sur les tenues et journal des ports

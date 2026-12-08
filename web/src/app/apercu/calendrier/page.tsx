@@ -61,7 +61,7 @@ export default async function ApercuCalendrier({ searchParams }: { searchParams:
 
   return (
     <>
-      <CalendarView a={a} base="/apercu/calendrier" />
+      <CalendarView a={a} base="/apercu/calendrier" trip="/apercu/voyage" />
       <TabBar active="/calendrier" />
     </>
   );

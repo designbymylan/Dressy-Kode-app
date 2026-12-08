@@ -41,7 +41,7 @@ export type Kind = 'soleil' | 'nuages' | 'pluie' | 'averses';
 /** Le temps d'un jour : température, ciel en quatre icônes, et le mot juste du serveur. */
 export type Weather = { t: number; low?: number; kind: Kind; label: string };
 
-const KIND: Record<Ciel, Kind> = { soleil: 'soleil', nuages: 'nuages', brouillard: 'nuages', pluie: 'pluie', neige: 'pluie', averses: 'averses', orage: 'averses' };
+export const KIND: Record<Ciel, Kind> = { soleil: 'soleil', nuages: 'nuages', brouillard: 'nuages', pluie: 'pluie', neige: 'pluie', averses: 'averses', orage: 'averses' };
 
 /** Au-delà, on laisse la page s'afficher sans la météo. */
 const DELAI_MS = 2500;

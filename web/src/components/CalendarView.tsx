@@ -51,7 +51,7 @@ function monthCells(a: Agenda) {
  * le mois en grand (le Planning). Sous l'une comme sous l'autre, le jour
  * ouvert : ses rendez-vous et sa tenue, qu'on prévoit, change ou retire.
  */
-export function CalendarView({ a, base = '/calendrier' }: { a: Agenda; base?: string }) {
+export function CalendarView({ a, base = '/calendrier', trip = '/calendrier/voyage' }: { a: Agenda; base?: string; /** Les écrans de voyage (la planche a les siens). */ trip?: string }) {
   const o = offsetOf(a.day, a.today);
   const dayEvents = a.events.filter((e) => e.date === a.day);
   const planned = a.planned[a.day] ?? null;
@@ -90,13 +90,14 @@ export function CalendarView({ a, base = '/calendrier' }: { a: Agenda; base?: st
       <DayEvents day={a.day} today={a.today} events={dayEvents} base={base} />
       <DayOutfit day={a.day} today={a.today} planned={planned} ready={a.ready} eventTitle={dayEvents[0]?.title ?? null} />
 
-      {a.vue === 'mois' && a.trips.length > 0 ? (
-        <section className="glass card rise" style={{ '--i': 4, padding: 14 } as CSSProperties} aria-label="Voyages">
-          <h2 className="home-tag"><Icon name="suitcase" size={14} /> Voyages</h2>
+      {/* Les voyages : une photo, des dates, une tenue par jour (comme le Planning de l'app). */}
+      <section className="glass card rise" style={{ '--i': 4, padding: 14, gap: 10 } as CSSProperties} aria-label="Voyages">
+        <h2 className="home-tag"><Icon name="suitcase" size={14} /> Voyages</h2>
+        {a.trips.length ? (
           <ul className="cal-list">
             {a.trips.map((t) => (
               <li key={t.id}>
-                <Link href={`${base}?vue=mois&mois=${monthKey(t.starts_on < a.today ? a.today : t.starts_on)}&jour=${t.starts_on < a.today ? a.today : t.starts_on}`} className="cal-list__row">
+                <Link href={`${trip}/${t.id}`} className="cal-list__row">
                   <span className="cal-list__icon"><Icon name="suitcase" size={20} /></span>
                   <span className="cal-list__text">
                     <strong>{t.destination}</strong>
@@ -107,8 +108,11 @@ export function CalendarView({ a, base = '/calendrier' }: { a: Agenda; base?: st
               </li>
             ))}
           </ul>
-        </section>
-      ) : null}
+        ) : null}
+        <Link href={trip} className={`btn btn-block ${a.trips.length ? 'btn-glass' : 'btn-primary'}`}>
+          <Icon name="suitcase" size={18} /> {a.trips.length ? 'Préparer un autre voyage' : 'Préparer un voyage'}
+        </Link>
+      </section>
 
       {a.later.length > 0 ? (
         <section className="glass card rise" style={{ '--i': 5, padding: 14 } as CSSProperties} aria-label="Rendez-vous à venir">
