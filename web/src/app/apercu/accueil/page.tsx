@@ -19,6 +19,7 @@ import { MOTS, NOTES_FICHE, PIECES, contexteFictif, outfit, piecesDeFiche, stats
  *
  *   ?etat=vide    espace sans aucune pièce
  *   ?etat=debut   quelques pièces, pas encore de tenue possible
+ *   ?etat=portee  la tenue du jour déjà portée (« Demain est prête »)
  *   (sans)        le dressing d'Alice, accueil complet
  *   &avis=1       avec l'avis de changement le plus récent en tête
  *   &sections=tout toutes les sections, sans passer par Personnaliser
@@ -54,7 +55,8 @@ export default async function ApercuAccueil({ searchParams }: { searchParams: Pr
   const home: Home = {
     pieces,
     outfits: suggestOutfits(pieces, weather),
-    worn: false,
+    // ?etat=portee : la tenue du jour déjà portée (coche, série, « Demain est prête »).
+    worn: etat === 'portee',
     streak: 2,
     weather,
     now: { t: 14, kind: 'averses' },
@@ -69,7 +71,7 @@ export default async function ApercuAccueil({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <HomeView home={home} name="Alice" avis={avis === '1' ? (AVIS[0] ?? null) : null} modules={modules} customize="/apercu/personnaliser" />
+      <HomeView home={home} name="Alice" avis={avis === '1' ? (AVIS[0] ?? null) : null} modules={modules} customize="/apercu/personnaliser" space="apercu" />
       <TabBar active="/accueil" />
     </>
   );

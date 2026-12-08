@@ -33,8 +33,11 @@ export function HomeView({
   avis = null,
   modules = DEFAULT_MODULES,
   customize = '/accueil/personnaliser',
+  space,
 }: {
   home: Home;
+  /** L'espace de la personne : ses rangées fixées sont gardées pour lui (la planche a le sien). */
+  space: string;
   name: string | null;
   avis?: Avis | null;
   modules?: ModuleState[];
@@ -120,7 +123,7 @@ export function HomeView({
           {modules.filter((m) => m.on).map((m, k) => {
             const i = k + 1;
             const section: Record<HomeModule, () => ReactNode> = {
-              tenue: () => <HomeToday pieces={pieces} outfits={outfits} worn={worn} streak={home.streak} />,
+              tenue: () => <HomeToday pieces={pieces} outfits={outfits} worn={worn} streak={home.streak} space={space} tomorrowReady={!!week[1]?.outfit} />,
               semaine: () => <HomeWeek week={week} trip={trip} todayReady={ready || worn} canFill />,
               oubliees: () => <Sleeping list={sleeping(pieces).slice(0, 3)} i={i} />,
               tendance: () => <Trend trend={trend?.t ?? null} owned={trend?.pieces ?? []} i={i} />,

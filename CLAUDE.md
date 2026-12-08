@@ -1119,6 +1119,21 @@ Preppy, Gorpcore, Streetwear (`STYLE_CARDS`, `state/profile.ts`).
 - **Tenue du jour : rangées fixées et retirées** (`DressRows`, `ui/outfit.tsx` ; `rangees` dans `state/store.tsx`, gardé sur le téléphone avec `KEPT`, restauré au lancement pour le même espace). Le **cadenas fixe la rangée** sur sa pièce : plus de glissé, plus de voisines, et la pièce reste après « Une autre », l'actualisation et un relancement, jusqu'à ce qu'on la libère (il remplace l'ancien cadenas qui ne gardait que d'une tenue à l'autre, en mémoire). La **croix retire une rangée** de la tenue (au moins deux rangées restent) ; « Je la porte » ne note que les pièces affichées ; une rangée retirée ou absente se remet par une puce en pointillés (« + Veste »). Une tenue déjà portée se lit telle quelle. « Pas pour moi » libère la rangée dont la pièce est refusée, pas les autres.
 - **Fiche pièce** (`screens/Piece.tsx`) : une seule carte d'identité à la place du panneau et de la liste de puces : état, cœur, flèche « Composer » ; **marque** en petites capitales au-dessus du nom (« Ajouter la marque » si elle manque) ; **nom et marque se corrigent sur place** (un toucher, `InlineEdit`) ; puis une grille de caractéristiques (catégorie, couleur, matière, taille, coupe, saison, prix, ancienneté), « Ajouter » là où il manque une information, un toucher ouvre l'étiquette complète. **La marque d'une pièce s'affiche** quand la personne l'a donnée : c'est elle qui l'a écrite, ce n'est pas un texte de l'app. Kodi ne la déduit pas encore de la photo (le repérage l'exclut des noms).
 
+**Tenue du jour du site alignée sur l'app (09/12), demandée par l'utilisateur**
+(« le site n'est pas à jour » : la production servait bien le dernier `main`,
+mais la tenue du jour du site datait d'avant le 22/11). `HomeToday.tsx` reprend
+`DressRows` : le **cadenas fixe la rangée** (bleu, plus de glissé ni de
+voisines, la pièce reste après « Une autre », une actualisation et un retour) ;
+la **croix retire une rangée** (deux restent au moins) ; une **puce en
+pointillés la remet** (« + Haut »), avec la pièce de la tenue ou celle qui dort
+le plus. Réglage de l'appareil, par espace : `localStorage`
+`dk_rangees:<space_id>` (`verrous`, `masquees`), comme `rangees` sur l'app. Un
+haut remis ou fixé se garde sur une robe. « Pas pour moi » libère la rangée
+dont la pièce est refusée. Aussi (12/11) : « Prévue pour aujourd'hui » sur une
+tenue prévue, et après « Je la porte », « Préparer demain »
+(`/tenues/nouvelle?jour=`) ou « Demain est prête » (`/calendrier?jour=`).
+Planche : `/apercu/accueil`, et `?etat=portee`.
+
 **Fiche pièce du site alignée sur l'app (08/12), demandée par l'utilisateur.**
 La fiche reste une feuille qui naît de la vignette (29/09), mais son contenu
 suit la fiche du mobile du 22/11 (`components/PieceSheet.tsx`, `.pid*` dans

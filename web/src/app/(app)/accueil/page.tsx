@@ -18,5 +18,5 @@ export default async function Accueil() {
   // L'ordre des sections est un réglage de l'appareil (Personnaliser), comme sur l'app.
   const modules = parseModules(jar.get(MODULES_COOKIE)?.value);
 
-  return <HomeView home={home} name={viewer.displayName} avis={avisAMontrer(viewer.inscritLe, viewer.avisLus)} modules={modules} />;
+  return <HomeView home={home} name={viewer.displayName} avis={avisAMontrer(viewer.inscritLe, viewer.avisLus)} modules={modules} space={viewer.spaceId} />;
 }

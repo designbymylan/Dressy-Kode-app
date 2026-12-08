@@ -2076,10 +2076,20 @@ a.home-chip::after { content: ''; position: absolute; inset: -6px 0; }
 .dress-near--l { left: calc(var(--side) * -0.38); }
 .dress-near--r { right: calc(var(--side) * -0.38); }
 .dress-near:hover, .dress-near:focus-visible { opacity: 0.62; }
-/* Le cadenas garde la pièce pour la prochaine tenue. */
-.dress-lock { position: absolute; top: 0; left: calc(100% - 6px); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
-.dress-lock__dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--glass-strong); border: 1px solid var(--glass-edge); transition: background-color 200ms var(--ease), color 200ms var(--ease); }
-.dress-lock__dot[data-on='true'] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); animation: pop 360ms var(--ease-spring) both; }
+/* Le cadenas fixe la rangée (22/11) ; la croix, de l'autre côté, la retire de la tenue. */
+.dress-lock, .dress-hide { position: absolute; top: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.dress-lock { left: calc(100% - 6px); }
+.dress-hide { right: calc(100% - 6px); }
+.dress-lock__dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--glass-strong); border: 1px solid var(--glass-edge); transition: background-color 200ms var(--ease), color 200ms var(--ease), transform 160ms var(--ease); }
+.dress-lock:active .dress-lock__dot, .dress-hide:active .dress-lock__dot { transform: scale(0.9); }
+/* Fixée, elle passe en bleu, comme tout ce qui est choisi (21/10). */
+.dress-lock__dot[data-on='true'] { background: var(--blue-glass); color: #000000; border-color: rgba(255, 255, 255, 0.7); animation: pop 360ms var(--ease-spring) both; }
+.dress-row[data-pinned] { touch-action: auto; }
+/* Une rangée retirée ou absente se remet d'un toucher. */
+.dress-add { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 10px 10px 0; animation: fade-in 300ms var(--ease) both; }
+.dress-add__chip { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px dashed var(--muted); background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; position: relative; }
+.dress-add__chip::after { content: ''; position: absolute; inset: -6px; }
+.dress-add__chip:hover, .dress-add__chip:focus-visible { color: var(--ink); border-color: var(--ink); }
 
 .home-today__words { display: flex; flex-direction: column; gap: 4px; padding: 0 4px; }
 .home-today__words h3 { font-weight: 400; font-size: 20px; line-height: 25px; letter-spacing: -0.1px; }
