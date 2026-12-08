@@ -81,6 +81,15 @@ check('masque noir et blanc étiré : la pièce passe les contrôles', c.failed,
 check('le fond est transparent', cut.data[(5 * 200 + 5) * 4 + 3], 0);
 check('la pièce garde ses pixels', [...cut.data.subarray((100 * 200 + 100) * 4, (100 * 200 + 100) * 4 + 4)], [180, 30, 30, 255]);
 
+// Une ceinture fine à plat (180 × 20 px, en ellipse) : refusée à son petit côté
+// avant le 08/12 ; une pièce fine se juge à son long côté, un trait reste refusé.
+const dansCeinture = (x: number, y: number) => ((x - 100) / 90) ** 2 + ((y - 100) / 10) ** 2 <= 1;
+const ceinture = raster(200, 200, (x, y) => (dansCeinture(x, y) ? [60, 40, 30, 255] : [0, 0, 0, 0]));
+check('ceinture fine : sans type, refusée à sa taille', runChecks(ceinture, 1, null).failed.includes('taille'), true);
+check('ceinture fine : avec son type, acceptée', runChecks(ceinture, 1, null, 'ceinture').failed, []);
+const trait = raster(200, 200, (x, y) => (Math.abs(y - 100) < 2 && x > 10 && x < 190 ? [60, 40, 30, 255] : [0, 0, 0, 0]));
+check('un simple trait reste refusé, même pour une ceinture', runChecks(trait, 1, null, 'ceinture').failed.includes('taille'), true);
+
 // Un masque « à transparence » (objet opaque, fond vide) se lit par l'opacité, même pour une pièce noire.
 const masqueAlpha = raster(100, 100, (x, y) => (x >= 25 && x < 75 && y >= 20 && y < 85 ? [10, 10, 10, 255] : [0, 0, 0, 0]));
 check('masque à transparence : lu par l’opacité', [carteDuMasque(masqueAlpha).data[(50 * 100 + 50) * 4], carteDuMasque(masqueAlpha).data[0]], [255, 0]);

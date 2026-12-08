@@ -7,6 +7,10 @@ import { CHECKS } from './config.ts';
 import { deltaE2000, dominantColour } from './color.ts';
 import { hexRgb, lab } from './prompts.ts';
 
+/** Pièces longues et fines, jugées sur leur long côté (contrôle « taille »). */
+export const PIECES_FINES = new Set(['ceinture', 'collier', 'bracelet', 'montre', 'bandeau', 'foulard', 'echarpe', 'cravate']);
+const EPAISSEUR_MIN = 8;
+
 export type CheckName = 'couverture' | 'une_seule_piece' | 'bord_net' | 'taille' | 'couleur';
 
 export type Checks = {
@@ -27,8 +31,9 @@ export type Checks = {
  * @param cut        la pièce détourée (opacité = détourage)
  * @param oneShare   part de la surface tenue par les morceaux principaux (cleanSpecks) ; 1 si inconnue
  * @param expectedHex teinte attendue (Kodi), facultative
+ * @param kind       type de la pièce : une pièce fine (ceinture…) se mesure à son long côté
  */
-export function runChecks(cut: Raster, oneShare: number, expectedHex?: string | null): Checks {
+export function runChecks(cut: Raster, oneShare: number, expectedHex?: string | null, kind?: string | null): Checks {
   const { width: w, height: h, data } = cut;
   let solid = 0, soft = 0;
   for (let i = 3; i < data.length; i += 4) {
@@ -36,7 +41,11 @@ export function runChecks(cut: Raster, oneShare: number, expectedHex?: string | 
     if (data[i] > 10 && data[i] < 245) soft++;
   }
   const box = contentBox(cut, 0);
-  const side = box ? Math.min(box.w, box.h) : 0;
+  // 08/12 : une ceinture fine posée à plat fait 600 × 30 px ; son petit côté
+  // la faisait refuser à chaque fois. Une pièce fine se mesure à son long côté,
+  // avec un minimum d'épaisseur pour écarter un simple trait.
+  const fine = !!kind && PIECES_FINES.has(kind);
+  const side = !box ? 0 : fine ? (Math.min(box.w, box.h) >= EPAISSEUR_MIN ? Math.max(box.w, box.h) : 0) : Math.min(box.w, box.h);
   const coverage = box ? solid / (box.w * box.h) : 0;
   const softShare = solid ? soft / solid : 1;
 
