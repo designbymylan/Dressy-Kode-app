@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
+import { useActionState, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { addGarment, buyPlaces, requestAiGarments, type FormResult } from '@/app/actions';
@@ -8,7 +8,8 @@ import { PLACE_PACKS, euros } from '@/lib/plans';
 import { createClient as createBrowserClient } from '@/lib/supabase/client';
 import { CATEGORIES } from '@/lib/wardrobe';
 import { COLOURS } from '@/lib/onboarding';
-import { Field, ErrorNote, Icon, ICON } from '@/components/ui';
+import { Card, Field, ErrorNote, Icon, ICON } from '@/components/ui';
+import { Icon as Icon2 } from '@/components/icons';
 import { SubmitButton } from '@/components/SubmitButton';
 import { KodeThinking } from '@/components/KodeThinking';
 import { THINKING } from '@/lib/thinking';
@@ -184,15 +185,59 @@ async function shrink(file: File): Promise<Blob> {
   );
 }
 
-export function PhotoForm({ spaceId }: { spaceId: string }) {
+type Details = { brand: string; size: string; fit: string; material: string };
+const NO_DETAILS: Details = { brand: '', size: '', fit: '', material: '' };
+const DETAIL_FIELDS = [
+  ['brand', 'Marque', 60, 'Ex. : la marque'],
+  ['size', 'Taille', 20, 'M, 38, 42…'],
+  ['fit', 'Coupe', 40, 'Slim, droite…'],
+  ['material', 'Matière', 60, 'Coton, laine…'],
+] as const;
+
+/** Une case qui ouvre l'appareil (sur téléphone) ou la galerie. Le champ caché garde le clavier et le lecteur d'écran. */
+function PickCase({ camera, big, onFiles, disabled }: { camera: boolean; big?: boolean; onFiles: (f: File[]) => void; disabled?: boolean }) {
+  const [over, setOver] = useState(false);
+  const label = camera ? 'Photo' : 'Galerie';
+  return (
+    <label
+      data-file-pick
+      className={`addp-case${big ? ' addp-case--big' : ''}${camera && big ? ' addp-case--main' : ''}${over ? ' is-over' : ''}`}
+      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); onFiles(Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith('image/'))); }}
+      aria-disabled={disabled || undefined}
+    >
+      <Icon2 name={camera ? 'camera' : 'image'} size={big ? 32 : 22} />
+      <span>{label}</span>
+      <input
+        type="file"
+        accept="image/*"
+        multiple={!camera}
+        capture={camera ? 'environment' : undefined}
+        disabled={disabled}
+        aria-label={camera ? (big ? 'Prendre une photo' : 'Ajouter une photo avec l’appareil') : (big ? 'Choisir dans la galerie' : 'Ajouter des photos depuis la galerie')}
+        onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ''; onFiles(f); }}
+      />
+    </label>
+  );
+}
+
+/**
+ * L'ajout en deux temps (22/11 sur l'app, 08/12 sur le site) : deux grandes
+ * cases, Photo et Galerie ; puis une étape de préparation où l'on voit les
+ * photos, dit quelles pièces générer et, pour une seule photo, ce qu'on sait
+ * du vêtement. Rien ne part avant « Générer » ; un échec rend la préparation
+ * intacte.
+ */
+export function AddPiece({ spaceId }: { spaceId: string }) {
   const router = useRouter();
   const [items, setItems] = useState<Picked[]>([]);
   const [hint, setHint] = useState('');
-  const [details, setDetails] = useState({ brand: '', size: '', fit: '', material: '' });
+  const [details, setDetails] = useState<Details>(NO_DETAILS);
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState<string | undefined>(undefined);
   const [progress, setProgress] = useState<string | null>(null);
-  const [over, setOver] = useState(false);
+  const [manual, setManual] = useState(false);
   const busy = progress !== null;
 
   // Les aperçus sont des URL d'objets : on les libère en quittant l'écran.
@@ -200,10 +245,16 @@ export function PhotoForm({ spaceId }: { spaceId: string }) {
   itemsRef.current = items;
   useEffect(() => () => itemsRef.current.forEach((i) => URL.revokeObjectURL(i.preview)), []);
 
+  // « Ou la ranger à la main » (suivi des pièces) ouvre directement la saisie.
+  useEffect(() => {
+    if (window.location.hash === '#a-la-main') setManual(true);
+  }, []);
+
   async function addFiles(files: File[]) {
+    if (!files.length || busy) return;
     setError(null);
     setCode(undefined);
-    const room = MAX_PHOTOS - items.length;
+    const room = MAX_PHOTOS - itemsRef.current.length;
     if (files.length > room) setError(`${MAX_PHOTOS} photos au plus à la fois : les suivantes n'ont pas été ajoutées.`);
 
     const added: Picked[] = [];
@@ -218,13 +269,8 @@ export function PhotoForm({ spaceId }: { spaceId: string }) {
     setItems((prev) => [...prev, ...added]);
   }
 
-  async function pick(e: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    e.target.value = ''; // permet de rechoisir la même photo après l'avoir retirée
-    await addFiles(files);
-  }
-
   function remove(id: string) {
+    setError(null);
     setItems((prev) => {
       const gone = prev.find((i) => i.id === id);
       if (gone) URL.revokeObjectURL(gone.preview);
@@ -232,14 +278,15 @@ export function PhotoForm({ spaceId }: { spaceId: string }) {
     });
   }
 
-  async function submit(e: FormEvent) {
+  async function generate(e: FormEvent) {
     e.preventDefault();
     if (!items.length || busy) return;
     setError(null);
     setCode(undefined);
 
     const supabase = createBrowserClient();
-    const paths = items.map((item) => `${spaceId}/${item.id}.jpg`);
+    // Un nom neuf à chaque essai : une photo d'un essai raté ne bloque jamais le suivant.
+    const paths = items.map(() => `${spaceId}/${crypto.randomUUID()}.jpg`);
     try {
       // Toutes les photos partent en même temps : l'attente ne s'allonge pas avec leur nombre.
       setProgress(items.length > 1 ? `Envoi de ${items.length} photos` : 'Envoi de ta photo');
@@ -249,7 +296,7 @@ export function PhotoForm({ spaceId }: { spaceId: string }) {
       if (sent.some((r) => r.error)) throw new Error("Une photo n'a pas pu être envoyée. Vérifie ta connexion et réessaie.");
 
       setProgress('Kodi prend le relais');
-      const res = await requestAiGarments({ paths, hint, details });
+      const res = await requestAiGarments({ paths, hint, details: items.length === 1 ? details : undefined });
       if (res?.error) {
         setCode(res.code);
         throw new Error(res.error);
@@ -258,8 +305,8 @@ export function PhotoForm({ spaceId }: { spaceId: string }) {
       items.forEach((i) => URL.revokeObjectURL(i.preview));
       router.push(`/dressing?demande=${paths.length}`);
     } catch (err) {
-      // Rien n'est confié à l'agent : les photos déjà déposées ne servent plus.
-      if (paths.length) await supabase.storage.from('uploads').remove(paths);
+      // Rien n'est confié à l'agent : les photos déposées ne servent plus, la préparation reste telle quelle.
+      await supabase.storage.from('uploads').remove(paths);
       setError(err instanceof Error ? err.message : "La demande n'est pas partie. Réessaie.");
       setProgress(null);
     }
@@ -267,103 +314,114 @@ export function PhotoForm({ spaceId }: { spaceId: string }) {
 
   const n = items.length;
 
+  if (manual) {
+    return (
+      <Card i={1}>
+        <h2 id="a-la-main" className="section-title" style={{ justifyContent: 'center', scrollMarginTop: 80 }}>Je la saisis</h2>
+        <ManualForm />
+        <button type="button" className="btn btn-ghost" style={{ alignSelf: 'center' }} onClick={() => { setManual(false); history.replaceState(null, '', window.location.pathname); }}>
+          Ajouter avec une photo
+        </button>
+      </Card>
+    );
+  }
+
+  // Premier temps : deux grandes cases, rien d'autre.
+  if (!n) {
+    return (
+      <>
+        {error ? <ErrorNote>{error}</ErrorNote> : null}
+        <div className="addp-cases rise">
+          <PickCase camera big onFiles={(f) => void addFiles(f)} />
+          <PickCase camera={false} big onFiles={(f) => void addFiles(f)} />
+        </div>
+        <button type="button" className="addp-manual" onClick={() => setManual(true)}>
+          Ou la saisir sans photo
+        </button>
+      </>
+    );
+  }
+
+  // Second temps : la préparation. Seul « Générer » envoie à Kodi.
+  const one = n === 1;
   return (
-    <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <form onSubmit={generate} className="addp-prep" aria-busy={busy || undefined}>
       {error ? <Problem error={error} code={code} /> : null}
 
-      {n ? (
-        <ul aria-label="Photos choisies" style={{ listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-          {items.map((item, i) => (
-            <li
-              key={item.id}
-              className="pop"
-              style={{ '--i': i, position: 'relative', aspectRatio: '1', borderRadius: 20, overflow: 'hidden', background: 'var(--tile)', boxShadow: 'var(--shadow-glass)' } as CSSProperties}
-            >
-              <img src={item.preview} alt={`Photo ${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              {busy ? <span className="shimmer" style={{ position: 'absolute', inset: 0 }} aria-hidden="true" /> : null}
-              {/* Zone de 44 px pour le doigt, pastille de 28 px pour l'œil. */}
-              <button
-                type="button"
-                onClick={() => remove(item.id)}
-                disabled={busy}
-                aria-label={`Retirer la photo ${i + 1}`}
-                style={{
-                  position: 'absolute', top: 0, right: 0, width: 44, height: 44, padding: 0,
-                  border: 'none', background: 'transparent', cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}
-              >
-                <span style={{ width: 28, height: 28, borderRadius: 999, background: 'var(--glass-strong)', color: 'var(--ink)', display: 'grid', placeItems: 'center', backdropFilter: 'blur(10px)' }}>
-                  <Icon d={ICON.close} size={13} width={2.2} />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <h2 className="addp-prep__title">{one ? 'Ta photo' : `${n} photos`}</h2>
 
-      {n < MAX_PHOTOS ? (
-        <label
-          data-file-pick
-          className="btn btn-glass"
-          onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-          onDragLeave={() => setOver(false)}
-          onDrop={(e) => { e.preventDefault(); setOver(false); void addFiles(Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith('image/'))); }}
-          style={{ position: 'relative', alignSelf: 'center', opacity: busy ? 0.6 : 1, transform: over ? 'scale(1.05)' : undefined }}
-        >
-          <Icon d={ICON.camera} size={18} width={1.6} />
-          {n ? 'Ajouter des photos' : 'Choisir des photos'}
-          <input type="file" accept="image/*" multiple onChange={pick} disabled={busy} />
-        </label>
-      ) : null}
+      <ul className={`addp-strip${one ? ' addp-strip--one' : ''}`} aria-label="Photos choisies" data-scroll>
+        {items.map((item, i) => (
+          <li key={item.id} className="addp-photo pop" style={{ '--i': i } as CSSProperties}>
+            <img src={item.preview} alt={`Photo ${i + 1}`} />
+            {busy ? <span className="shimmer" style={{ position: 'absolute', inset: 0 }} aria-hidden="true" /> : null}
+            {/* Zone de 44 px pour le doigt, pastille de 30 px pour l'œil. */}
+            <button type="button" className="addp-photo__remove" onClick={() => remove(item.id)} disabled={busy} aria-label={`Retirer la photo ${i + 1}`}>
+              <span><Icon d={ICON.close} size={13} width={2.2} /></span>
+            </button>
+          </li>
+        ))}
+        {n < MAX_PHOTOS ? (
+          <li className="addp-more">
+            <PickCase camera onFiles={(f) => void addFiles(f)} disabled={busy} />
+            <PickCase camera={false} onFiles={(f) => void addFiles(f)} disabled={busy} />
+          </li>
+        ) : null}
+      </ul>
 
-      <Field label="Seulement certaines pièces ? (facultatif)">
+      <Card i={1} style={{ gap: 12, padding: 16 }}>
+        <label htmlFor="addp-hint" className="eyebrow" style={{ textAlign: 'left' }}>Pièces à générer</label>
         <input
+          id="addp-hint"
           type="text"
           value={hint}
           onChange={(e) => setHint(e.target.value)}
           maxLength={280}
-          placeholder="Seulement la veste et le jean"
+          placeholder="Toutes, ou : la veste et le jean"
+          aria-describedby={one ? undefined : 'addp-hint-note'}
           disabled={busy}
           className="input"
         />
-      </Field>
+        {!one ? <p id="addp-hint-note" className="small muted">Vaut pour chaque photo.</p> : null}
+      </Card>
 
-      {n === 1 ? (
-        <fieldset disabled={busy} style={{ border: 'none', padding: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          <legend className="small muted" style={{ marginBottom: 8 }}>Un seul vêtement sur la photo ? Précise-le (facultatif)</legend>
-          {([
-            ['brand', 'Marque', 'Par exemple : Levi’s'],
-            ['size', 'Taille', 'M, 38, 42…'],
-            ['fit', 'Coupe', 'Slim, droite, oversize…'],
-            ['material', 'Matière', 'Coton, laine, cuir…'],
-          ] as const).map(([key, label, placeholder]) => (
-            <Field key={key} label={label}>
-              <input
-                type="text"
-                value={details[key]}
-                onChange={(e) => setDetails((d) => ({ ...d, [key]: e.target.value }))}
-                maxLength={key === 'size' ? 20 : key === 'fit' ? 40 : 60}
-                placeholder={placeholder}
-                className="input"
-              />
-            </Field>
-          ))}
-        </fieldset>
+      {/* Marque, taille, coupe, matière : pour un seul vêtement, elles vont sur sa fiche. */}
+      {one ? (
+        <Card i={2} style={{ gap: 14, padding: 16 }}>
+          <fieldset disabled={busy} className="addp-details">
+            <legend className="addp-details__head">
+              <span className="eyebrow">Précisions</span>
+              <span className="small muted">Facultatif</span>
+            </legend>
+            <div className="addp-details__grid">
+            {DETAIL_FIELDS.map(([key, label, max, example]) => (
+              <Field key={key} label={label}>
+                <input
+                  type="text"
+                  value={details[key]}
+                  onChange={(e) => setDetails((d) => ({ ...d, [key]: e.target.value }))}
+                  maxLength={max}
+                  placeholder={example}
+                  className="input"
+                />
+              </Field>
+            ))}
+            </div>
+          </fieldset>
+        </Card>
       ) : null}
 
-      <p className="small muted center" style={{ paddingInline: 6 }}>
-        Kodi repère chaque pièce de ta photo, vêtements, chaussures, sacs et bijoux compris, puis les
-        découpe une par une, telles qu’elles sont, et les range sur tes portants. Tu n’en veux que
-        certaines ? Dis-le juste au-dessus.
-      </p>
+      {/* Une seule ligne, au moment où la photo va partir (RGPD). */}
+      <p className="small muted center">Photo effacée sous 30 jours. Évite d’y montrer ton visage.</p>
 
       {busy ? <KodeThinking phrases={[progress ?? THINKING.send[0], ...THINKING.send]} center /> : null}
 
-      <button type="submit" disabled={!n || busy} aria-busy={busy || undefined} className="btn btn-primary btn-block">
-        {busy ? <span className="spinner" aria-hidden="true" /> : null}
-        {progress ?? (n ? `Confier ${n} photo${n > 1 ? 's' : ''} à Kodi` : 'Choisis au moins une photo')}
-      </button>
+      <div className="addp-go">
+        <button type="submit" disabled={busy} className="btn btn-primary btn-block">
+          {busy ? <span className="spinner" aria-hidden="true" /> : null}
+          {progress ?? (one ? 'Générer' : `Générer ${n} photos`)}
+        </button>
+      </div>
     </form>
   );
 }

@@ -667,6 +667,72 @@ textarea.input { border-radius: 22px; padding: 14px 18px; }
 }
 [data-file-pick]:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* ---------- Ajout d'une pièce en deux temps (08/12, comme l'app du 22/11) ---------- */
+.addp-cases { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.addp-case {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px;
+  border-radius: 22px;
+  background: var(--stage);
+  color: var(--ink);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(.34,1.56,.64,1);
+}
+.addp-case--big { min-height: 168px; border-radius: 28px; gap: 14px; font-size: 15px; font-weight: 600; }
+/* La photo est l'action principale (bleue, texte noir) ; la galerie, en gris studio. */
+.addp-case--main { background: var(--blue); color: #000000; }
+.addp-case.is-over { transform: scale(1.03); }
+.addp-case:active { transform: scale(0.97); }
+.addp-case[aria-disabled='true'] { opacity: 0.5; pointer-events: none; }
+.addp-manual {
+  align-self: center; min-height: 44px; padding: 0 12px;
+  border: 0; background: none; color: var(--ink);
+  font: inherit; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.addp-prep { display: flex; flex-direction: column; gap: 18px; }
+.addp-prep__title { font-family: var(--font-display); font-weight: 300; font-size: 24px; letter-spacing: -0.01em; }
+.addp-strip {
+  list-style: none; display: flex; gap: 10px;
+  margin: 0 -16px; padding: 0 16px 4px;
+  overflow-x: auto; scroll-snap-type: x proximity;
+}
+.addp-photo {
+  position: relative; flex: none; width: 130px; height: 150px;
+  border-radius: 22px; overflow: hidden; background: var(--stage); scroll-snap-align: start;
+}
+.addp-strip--one .addp-photo { width: min(72%, 300px); height: 250px; }
+.addp-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.addp-photo__remove {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center; border: 0; background: transparent; cursor: pointer;
+}
+.addp-photo__remove > span {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--glass-strong); color: var(--ink);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.addp-more { flex: none; width: 88px; display: grid; grid-template-rows: 1fr 1fr; gap: 10px; }
+.addp-details { border: 0; padding: 0; margin: 0; min-width: 0; }
+.addp-details__head { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0; margin-bottom: 12px; }
+.addp-details__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.addp-details .field { min-width: 0; }
+/* Le bouton reste en bas, au-dessus de la barre d'onglets ; la page passe dessous. */
+.addp-go {
+  position: sticky;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 118px);
+  z-index: 5;
+  padding-top: 8px;
+}
+.addp-go::before {
+  /* Le fondu descend jusqu'au bas de l'écran : rien ne passe en net entre le bouton et la barre. */
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  top: -32px; left: -16px; right: -16px; bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 118px));
+  background: linear-gradient(to bottom, transparent, var(--bg) 32px);
+}
+
 [data-scroll] { scrollbar-width: none; }
 [data-scroll]::-webkit-scrollbar { display: none; }
 

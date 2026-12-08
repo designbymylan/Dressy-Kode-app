@@ -1099,6 +1099,19 @@ comme sur l'app. Actions `updatePieceLabel`, `togglePieceLike`,
 dedans se plaçait par rapport à la page entière (elle s'ouvrait loin en bas,
 sous la barre). Planche : `/apercu/dressing`, toucher une vignette.
 
+**Ajout en deux temps sur le site (08/12), demandé par l'utilisateur**, sur le
+modèle de l'app du 22/11 (`AddPiece`, `components/AddGarmentForms.tsx`, `.addp-*`
+dans `globals.css`) : deux grandes cases, Photo (bleue, ouvre l'appareil sur
+téléphone) et Galerie (dix photos au plus, glisser-déposer accepté), et « Ou la
+saisir sans photo » (la saisie à la main, ouverte aussi par `#a-la-main`). Les
+photos choisies attendent dans une préparation : les retirer ou en ajouter,
+« Pièces à générer » (vide = toute la photo, sinon envoyé comme `user_input`),
+« Précisions » pour une seule photo (marque, taille, coupe, matière, envoyées
+comme `details`), la ligne « Photo effacée sous 30 jours », puis « Générer »,
+fixé en bas au-dessus de la barre. Rien ne part avant ; un échec garde photos et
+textes (chaque essai prend des noms de fichier neufs). Retirer la dernière photo
+ramène aux deux cases. Planche : `/apercu/ajouter`.
+
 **Audit du 07/11, demandé par l'utilisateur** (rapport complet dans la
 conversation) :
 
