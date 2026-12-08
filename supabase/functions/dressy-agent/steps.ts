@@ -788,12 +788,50 @@ export async function checkSetup() {
     claudeProbe(MODELS.survey),
   ]);
 
-  const pret = [decoupe, decoupeFort, dessin, repérage].every((p) => p.cle === 'valide' && p.modele_trouve === true);
+  const fal = await sondeFal();
+  // Sans clé fal.ai, la découpe et le dessin passent par Gemini : seule une clé
+  // posée puis refusée (ou un solde à zéro) rend l'agent « pas prêt ».
+  const pret = [decoupe, decoupeFort, dessin, repérage].every((p) => p.cle === 'valide' && p.modele_trouve === true)
+    && fal.cle !== 'refusée' && fal.solde_epuise !== true;
   // Seul le fait de passer par un intermédiaire se dit : jamais son adresse
   // (cette route est ouverte).
   return {
     pret,
     intermediaire: { claude: anthropicViaIntermediaire(), dessin: geminiViaIntermediaire(), decoupe: dec.base !== GEMINI_OFFICIEL },
-    decoupe, decoupeFort, dessin, reperage: repérage,
+    decoupe, decoupeFort, dessin, reperage: repérage, fal,
   };
+}
+
+/** Sous ce solde (en dollars), fal.ai est signalé : environ 40 pièces. */
+const FAL_SOLDE_BAS = 2;
+
+/**
+ * La clé fal.ai et son solde (08/12), sans rien générer. Du 24/11 au 08/12,
+ * le solde était à zéro (« User is locked. Reason: Exhausted balance ») et
+ * aucune pièce n'arrivait, sans que le diagnostic le dise : il ne regardait
+ * pas fal. On lit le compte (`/v1/account/billing?expand=credits`) ; une clé
+ * sans le droit de lire la facturation laisse le solde inconnu.
+ */
+export async function sondeFal(f: typeof fetch = fetch): Promise<{ cle: 'valide' | 'refusée' | 'absente' | 'inconnue'; solde: number | null; solde_epuise: boolean | null; solde_bas: boolean | null; http: number | null; detail?: string }> {
+  const cle = readKey('FAL_KEY');
+  if (!cle) return { cle: 'absente', solde: null, solde_epuise: null, solde_bas: null, http: null };
+  try {
+    const res = await f('https://api.fal.ai/v1/account/billing?expand=credits', { headers: { authorization: `Key ${cle}` }, signal: AbortSignal.timeout(10_000) });
+    const text = await res.text();
+    const verrou = /locked|exhausted balance/i.test(text);
+    if (res.ok) {
+      let solde: number | null = null;
+      try {
+        const v = (JSON.parse(text) as { credits?: { current_balance?: unknown } }).credits?.current_balance;
+        solde = typeof v === 'number' && Number.isFinite(v) ? v : null;
+      } catch { /* réponse illisible : solde inconnu */ }
+      return { cle: 'valide', solde, solde_epuise: solde === null ? null : solde <= 0, solde_bas: solde === null ? null : solde < FAL_SOLDE_BAS, http: res.status };
+    }
+    if (verrou) return { cle: 'refusée', solde: 0, solde_epuise: true, solde_bas: true, http: res.status, detail: 'compte verrouillé, solde épuisé' };
+    // 403 sans verrou : la clé n'a pas le droit de lire la facturation, ce qui ne dit rien d'elle.
+    if (res.status === 401) return { cle: 'refusée', solde: null, solde_epuise: null, solde_bas: null, http: 401 };
+    return { cle: 'inconnue', solde: null, solde_epuise: null, solde_bas: null, http: res.status, detail: text.replace(/\s+/g, ' ').slice(0, 160) };
+  } catch {
+    return { cle: 'inconnue', solde: null, solde_epuise: null, solde_bas: null, http: null };
+  }
 }

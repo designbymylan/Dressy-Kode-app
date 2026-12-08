@@ -114,10 +114,21 @@ export default async function Moi({
     <Screen>
       {services && !services.pret ? (
         <section role="alert" className="note note-error pop" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <strong>Kodi est à l’arrêt pour tout le monde</strong>
-          <span className="small">
-            {services.problemes.length ? `${services.problemes.join(' ; ')}.` : 'Le diagnostic de l’agent n’est pas au vert.'} Remplace la clé dans Supabase › Edge Functions › Secrets : rien d’autre à faire. Seul ton compte voit ce message.
-          </span>
+          {services.problemes.length && services.problemes.every((p) => p.includes('fal.ai')) ? (
+            <>
+              <strong>Les pièces arrivent en mode réduit</strong>
+              <span className="small">
+                {services.problemes.join(' ; ')}. Active aussi la recharge automatique sur fal.ai. En attendant, Kodi passe par son repli, plus lent et moins net. Seul ton compte voit ce message.
+              </span>
+            </>
+          ) : (
+            <>
+              <strong>Kodi est à l’arrêt pour tout le monde</strong>
+              <span className="small">
+                {services.problemes.length ? `${services.problemes.join(' ; ')}.` : 'Le diagnostic de l’agent n’est pas au vert.'} Remplace la clé dans Supabase › Edge Functions › Secrets : rien d’autre à faire. Seul ton compte voit ce message.
+              </span>
+            </>
+          )}
         </section>
       ) : null}
       <header className="rise" style={{ display: 'flex', gap: 18, alignItems: 'flex-start', paddingTop: 6 }}>

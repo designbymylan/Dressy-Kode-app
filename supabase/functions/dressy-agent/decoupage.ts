@@ -24,7 +24,7 @@ import { cadreDansZone, carteDuMasque, choisirMasques, estPaire, reunir, samProm
 export type Cand = { method: 'sam' | 'masque' | 'contraste'; cut: Raster; checks: Checks };
 
 /** Ce que l'appel à SAM 3 a donné, pour le journal de la pièce et les mesures. */
-export type InfoSam = { model: string; prompt: string; masques: number; scores: (number | null)[]; choix: number[] | null; zone: string; ok: boolean };
+export type InfoSam = { model: string; prompt: string; masques: number; scores: (number | null)[]; choix: number[] | null; zone: string; ok: boolean; /** fal.ai a refusé la clé (solde épuisé, clé révoquée). */ refus?: boolean };
 
 export type Decoupe = {
   best: Cand | null;
@@ -149,11 +149,19 @@ export async function decouper(
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err);
       sam = { model: SAM_MODELE, prompt: samPrompt(target), masques: 0, scores: [], choix: null, zone: '', ok: false };
-      // Clé refusée : rien ne marchera, la tâche échoue et le dit (journaux).
-      if (err instanceof FalError && (err.status === 401 || err.status === 403)) throw new AgentError(SAY.notReady, `fal.ai refuse la clé : ${detail}`);
-      // Panne passagère : la tâche repart en file, sauf au dernier passage (repli ci-dessous).
-      if (err instanceof FalError && err.passager && opts.relancerSiPanne) throw new AgentError(SAY.busy, detail, true);
-      log(`SAM 3 impossible (${detail}) : repli`);
+      // Clé refusée (08/12) : du 24/11 au 08/12, le solde fal.ai était épuisé
+      // (« User is locked. Reason: Exhausted balance ») et ce refus faisait échouer
+      // TOUTES les pièces, alors que le contraste et le dessin par l'intermédiaire
+      // marchaient encore. Désormais on passe au repli, et l'alerte part aux
+      // journaux et au diagnostic du compte créateur (`?verifier`, sonde `fal`).
+      if (err instanceof FalError && (err.status === 401 || err.status === 403)) {
+        console.error(`ALERTE fal.ai refuse la clé (solde épuisé ou clé révoquée) : ${detail}`);
+        sam.refus = true;
+        log('SAM 3 refusé par fal.ai : repli sur le contraste');
+      } else if (err instanceof FalError && err.passager && opts.relancerSiPanne) {
+        // Panne passagère : la tâche repart en file, sauf au dernier passage (repli ci-dessous).
+        throw new AgentError(SAY.busy, detail, true);
+      } else log(`SAM 3 impossible (${detail}) : repli`);
     }
   }
   const samBon = cands.find((c) => c.method === 'sam' && c.checks.ok) ?? cands.find((c) => c.method === 'sam' && !bloque(c));

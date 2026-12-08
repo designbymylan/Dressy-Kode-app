@@ -956,6 +956,28 @@ compte, et on reste à 2 pièces à la fois). Politique 1.6 précisée (fal
 transmet aussi le dessin à Google), sans nouvelle version : ni nouveau
 destinataire ni nouvelle finalité. Tests : `deno test -A dessin.test.ts`.
 
+**Panne de fal.ai (24/11 au 08/12), signalée par l'utilisateur** : chaque
+pièce repérée échouait avec « Kodi n'est pas encore prêt à dessiner tes
+pièces ». Cause, lue dans les journaux : le solde du compte fal.ai était
+épuisé (HTTP 403, « User is locked. Reason: Exhausted balance »), et le code
+traitait tout refus de la clé fal comme fatal (`SAY.notReady`), sans tenter
+le repli. Le diagnostic `?verifier` ne regardait pas fal : rien ne l'a signalé.
+
+- **Un refus de fal.ai n'arrête plus une pièce** (`decouper`, `decoupage.ts`) :
+  la découpe passe au contraste ; si le contraste ne donne rien d'utilisable,
+  la pièce est dessinée directement depuis la photo par la chaîne de dessin
+  (`cutOut`, `index.ts`, offert), où fal passe aussitôt la main à
+  l'intermédiaire. Le journal porte `ALERTE fal.ai refuse la clé`.
+- **Diagnostic** : `sondeFal` (`steps.ts`) lit le solde
+  (`api.fal.ai/v1/account/billing?expand=credits`, sans rien générer) ;
+  `pret` passe à faux si la clé est refusée ou le solde à zéro. Le compte
+  créateur voit dans Profil (site) « Les pièces arrivent en mode réduit »,
+  et un solde bas sous 2 $ (`FAL_SOLDE_BAS`).
+- **À faire par l'utilisateur** : recharger fal.ai et activer la recharge
+  automatique (Billing). Sans crédit, le repli marche mais rend moins net
+  (contraste, et le dessin dépend de l'intermédiaire).
+- Tests : `deno test -A supabase/functions/dressy-agent/fal-refus.test.ts`.
+
 **Menu « Cette pièce » et note du dessin (18/11), demandés par l'utilisateur** :
 le menu de la fiche pièce ne garde que ce qui marche : « Modifier l'étiquette »,
 « Noter le dessin », « Retirer du dressing ». « Image propre », « Rendu
