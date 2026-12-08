@@ -35,7 +35,7 @@ const day = (iso: string) =>
 export function subscriptionLine(s: Subscription): string {
   if (s.status === 'past_due') return 'Le dernier paiement n’est pas passé : mets ta carte à jour pour garder ton offre.';
   if (s.cancel_at) return `Résilié : ton offre reste active jusqu'au ${day(s.cancel_at)}.`;
-  if (s.status === 'trialing' && s.trial_end) return `Mois offert jusqu'au ${day(s.trial_end)}, puis facturé une fois par an.`;
-  if (s.current_period_end) return `Renouvellement le ${day(s.current_period_end)}.`;
+  if (s.status === 'trialing' && s.trial_end) return `Mois offert jusqu'au ${day(s.trial_end)}, puis facturé ${s.period === 'an' ? 'une fois par an' : 'chaque mois'}.`;
+  if (s.current_period_end) return `${s.period === 'an' ? 'Annuel, renouvelé' : 'Renouvellement'} le ${day(s.current_period_end)}.`;
   return 'Abonnement actif.';
 }

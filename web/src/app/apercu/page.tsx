@@ -135,7 +135,7 @@ export default async function Apercu({ searchParams }: { searchParams: Promise<{
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 12 } as CSSProperties}>
           <h2 className="section-title">Tarifs</h2>
-          <Pricing current={null} trial />
+          <Pricing current={null} />
         </section>
       </Screen>
       <TabBar active={onglet} />

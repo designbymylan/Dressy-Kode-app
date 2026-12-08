@@ -66,11 +66,10 @@ export default async function Moi({
   if (!viewer) redirect('/connexion');
 
   const supabase = await createClient();
-  const [{ data: sp }, subscription, { count: customers }, { count: everSubscribed }, { count: pieces }, { data: stats }, { data: profile }, shortcut] = await Promise.all([
+  const [{ data: sp }, subscription, { count: customers }, { count: pieces }, { data: stats }, { data: profile }, shortcut] = await Promise.all([
     supabase.from('style_profile').select('*').eq('space_id', viewer.spaceId).maybeSingle(),
     loadSubscription(supabase, viewer.spaceId),
     supabase.from('billing_customers').select('space_id', { count: 'exact', head: true }).eq('space_id', viewer.spaceId),
-    supabase.from('subscriptions').select('id', { count: 'exact', head: true }).eq('space_id', viewer.spaceId),
     supabase.from('garments').select('id', { count: 'exact', head: true }).eq('status', 'active'),
     supabase.from('garment_stats').select('last_worn_on').eq('space_id', viewer.spaceId),
     supabase.from('profiles').select('created_at').eq('id', viewer.userId).maybeSingle(),
@@ -218,7 +217,7 @@ export default async function Moi({
 
       <section className="rise" style={{ '--i': 3, display: 'flex', flexDirection: 'column', gap: 12 } as CSSProperties}>
         <h2 className="section-title">Tarifs</h2>
-        <Pricing current={subscription?.plan ?? null} trial={!everSubscribed} />
+        <Pricing current={subscription?.plan ?? null} currentPeriod={subscription?.period ?? null} />
         {/* Une abonnée, ou une ancienne abonnée, garde l'accès à ses factures. */}
         {subscription || customers ? <PortalButton /> : null}
       </section>
