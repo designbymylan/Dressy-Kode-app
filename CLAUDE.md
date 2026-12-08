@@ -981,6 +981,7 @@ le repli. Le diagnostic `?verifier` ne regardait pas fal : rien ne l'a signalé.
   automatique (Billing). Sans crédit, le repli marche mais rend moins net
   (contraste, et le dessin dépend de l'intermédiaire).
 - Tests : `deno test -A supabase/functions/dressy-agent/fal-refus.test.ts`.
+- **Pièces fines et découpe inexploitable (08/12)** : les deux ceintures relancées échouaient encore (« aucun détourage exploitable »), refusées par le contrôle « taille » (petit côté sous 80 px : une ceinture à plat fait 600 × 30). Une pièce fine (`PIECES_FINES`, `checks.ts` : ceinture, collier, bracelet, montre, bandeau, foulard, écharpe, cravate) se juge à son long côté, avec 8 px d'épaisseur au moins. Et toute pièce sans découpe exploitable, quelle qu'en soit la cause, est dessinée depuis la photo (offert) au lieu d'échouer (`cutOut`, `index.ts`). Tests : `node supabase/functions/dressy-agent/sam.test.ts`.
 - **Deux pièces à la fois (08/12)** : en relançant les pièces en échec, six
   passages réveillés ensemble ont dépassé le temps de calcul (« CPU Time
   exceeded ») et ont tous été coupés. C'était aussi la cause des 40 échecs

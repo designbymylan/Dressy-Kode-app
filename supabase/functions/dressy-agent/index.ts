@@ -292,12 +292,13 @@ async function cutOut(job: Job, target: Target, sources: Img[], log: (m: string)
     await note(job, 'google', 'segmentation', d.segmentation.model, 'succes', false, tokenCost(gu.promptTokenCount, gu.candidatesTokenCount, COST.gemini));
   }
   j.essais = d.essais;
-  if (!d.best && d.sam?.refus && !job.garment_id) {
-    // 08/12 : fal.ai refuse la clé et le contraste ne donne rien (miroir, rue
-    // chargée…). Plutôt qu'un échec, la pièce est dessinée directement depuis
-    // la photo par la chaîne de dessin (fal passe aussitôt la main à
-    // l'intermédiaire), comme avant SAM 3. Offert, comme le dessin d'arrivée.
-    log('découpe inexploitable et fal.ai refusé : dessin direct depuis la photo');
+  if (!d.best && !job.garment_id) {
+    // 08/12 : aucune découpe exploitable (fal.ai refusé, pièce fine ou à
+    // moitié cachée, miroir, rue chargée…). Plutôt qu'un échec, la pièce est
+    // dessinée directement depuis la photo par la chaîne de dessin (fal passe
+    // aussitôt la main à l'intermédiaire s'il refuse), comme avant SAM 3.
+    // Offert, comme le dessin d'arrivée ; s'il échoue aussi, la pièce échoue.
+    log(`découpe inexploitable${d.sam?.refus ? ' et fal.ai refusé' : ''} : dessin direct depuis la photo`);
     await redraw(job, target, sources, log, { offert: true, limite });
     return false;
   }
@@ -412,7 +413,7 @@ async function redraw(job: Job, target: Target, sources: Img[], log: (m: string)
   const sized = Math.max(raw.width, raw.height) > 2000 ? downscale(raw, 1800) : raw;
   const lit = cutoutBackground(sized, { garment: garmentRgbs(target.colors, target.hex) });
   const { cut, oneShare } = cleanSpecks(lit);
-  const checks = runChecks(cut, oneShare, target.hex?.[0] ?? null);
+  const checks = runChecks(cut, oneShare, target.hex?.[0] ?? null, target.kind);
   j.ms.detourage = Date.now() - t;
   j.methode = 'generation';
   j.controles = checks;
