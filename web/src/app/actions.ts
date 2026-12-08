@@ -19,6 +19,8 @@ import {
 import { categoryMeta, isKnownKind, slotFor } from '@/lib/wardrobe';
 import { complete, type NoteDessin } from '@/lib/notes';
 import { MODULES_COOKIE, parseModules, sameModules, serializeModules, DEFAULT_MODULES } from '@/lib/modules';
+import { TRIP_ACTIVITIES, TRIP_MAX_AHEAD, TRIP_MAX_DAYS, TRIP_PURPOSES, TRIP_SELECT, toTrip, tripDays, tripNote, tripInfos, type Lieu, type Trip, type TripPurpose, type TripRow } from '@/lib/voyages';
+import { offsetOf } from '@/lib/planning';
 
 // code : ce que l'écran peut proposer en plus du message (« pieces » → voir les offres).
 export type FormResult = { error: string; code?: string } | undefined;
@@ -1233,4 +1235,135 @@ export async function marquerAvisLu(id: string): Promise<void> {
   lus[id] = new Date().toISOString();
   const { error } = await supabase.auth.updateUser({ data: { avis_lus: lus } });
   if (error) console.error('avis :', error.message);
+}
+
+/* ---- Les voyages (08/12, comme l'app) ---- */
+
+/** Les lieux du monde qui portent ce nom (fonction `donnees`, action `lieux`). */
+export async function searchPlaces(q: string): Promise<ActionResult<{ lieux: Lieu[] }>> {
+  const text = String(q ?? '').trim().slice(0, 80);
+  if (text.length < 2) return { ok: true, lieux: [] };
+  const viewer = await getViewer();
+  if (!viewer) return { error: 'Session expirée.' };
+  const supabase = await createClient();
+  const { data, error } = await supabase.functions.invoke<{ lieux: { valeur: Lieu[] | null } }>('donnees', { body: { action: 'lieux', q: text } });
+  if (error || !data) return functionMessage(error, 'La recherche ne répond pas. Réessaie dans un instant.');
+  return { ok: true, lieux: (data.lieux?.valeur ?? []).slice(0, 5) };
+}
+
+const num = (x: unknown, lim: number) => (typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= lim ? x : null);
+
+/**
+ * Préparer un voyage : il est enregistré tout de suite, avec la photo du lieu
+ * si elle arrive à temps ; les tenues viennent ensuite (planTrip), pour que
+ * le voyage ne se perde pas si Kodi tarde.
+ */
+export async function createTrip(input: {
+  lieu: Lieu;
+  start: string;
+  end: string;
+  purpose: string;
+  activities: string[];
+}): Promise<ActionResult<{ id: string }>> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: 'Session expirée.' };
+  const today = parisDay(0);
+  const nom = String(input?.lieu?.nom ?? '').trim().slice(0, 80);
+  const lat = num(input?.lieu?.lat, 90);
+  const lon = num(input?.lieu?.lon, 180);
+  const start = String(input?.start ?? '');
+  const end = String(input?.end || start);
+  if (!nom || lat === null || lon === null) return { error: 'Choisis une destination dans la liste.' };
+  if (!DAY.test(start) || !DAY.test(end) || start < today || end < start) return { error: 'Choisis le jour du départ, puis celui du retour.' };
+  if (offsetOf(start, today) > TRIP_MAX_AHEAD) return { error: 'Un voyage se prépare dans l’année qui vient.' };
+  if (offsetOf(end, start) + 1 > TRIP_MAX_DAYS) return { error: `Un voyage dure ${TRIP_MAX_DAYS} jours au plus.` };
+  const purpose: TripPurpose = TRIP_PURPOSES.includes(input?.purpose as TripPurpose) ? (input.purpose as TripPurpose) : 'Plaisir';
+  const activities = [...new Set((Array.isArray(input?.activities) ? input.activities : []).map(String))].filter((a) => TRIP_ACTIVITIES.includes(a));
+  const text = (x: unknown) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, 80) : null);
+
+  const supabase = await createClient();
+  const infos = await tripInfos(supabase, { destination: nom, lat, lon, start, end });
+  const photo = infos?.photo?.valeur ?? null;
+  const { data, error } = await supabase
+    .from('trips')
+    .insert({
+      space_id: viewer.spaceId,
+      destination: nom,
+      country: text(input.lieu.pays),
+      latitude: lat,
+      longitude: lon,
+      starts_on: start,
+      ends_on: end,
+      purpose,
+      activities,
+      image: photo ? { url: photo.url, credit: photo.credit, page: photo.page ?? null } : null,
+    })
+    .select('id')
+    .single();
+  if (error || !data) return { error: 'Le voyage n’a pas pu être enregistré. Réessaie dans un instant.' };
+
+  revalidatePath('/calendrier');
+  revalidatePath('/accueil');
+  return { ok: true, id: data.id as string };
+}
+
+/**
+ * Kodi habille chaque jour du voyage, avec sa météo sur place, son motif et
+ * ses activités. Une journée déjà portée garde sa tenue. Sert aussi à
+ * « Kodi refait les tenues ».
+ */
+export async function planTrip(id: string): Promise<ActionResult<{ planned: number }>> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: 'Session expirée.' };
+  if (!UUID.test(String(id))) return { error: 'Ce voyage n’existe plus.' };
+  const supabase = await createClient();
+  const { data: row } = await supabase.from('trips').select(TRIP_SELECT).eq('id', id).eq('space_id', viewer.spaceId).maybeSingle();
+  if (!row) return { error: 'Ce voyage n’existe plus.' };
+  const trip = toTrip(row as unknown as TripRow);
+  const today = parisDay(0);
+  const days = tripDays(trip.start, trip.end).filter((d) => d >= today);
+  if (!days.length) return { error: 'Ce voyage est passé.' };
+
+  const { data, error } = await supabase.functions.invoke<{ jours: { date: string; titre: string; pieces: string[] }[] }>('kode', {
+    body: {
+      action: 'planifier',
+      jours: days,
+      voyage: { destination: trip.destination, pays: trip.country, motif: trip.purpose, activites: trip.activities, lat: trip.lat, lon: trip.lon },
+      consigne: tripNote(trip.activities),
+    },
+  });
+  if (error || !data?.jours) return functionMessage(error, 'Kodi n’a pas pu préparer ce voyage. Réessaie dans un instant.');
+
+  const { data: wornRows } = await supabase.from('planned_days').select('day').eq('space_id', viewer.spaceId).eq('worn', true).in('day', days);
+  const worn = new Set((wornRows ?? []).map((r) => String(r.day).slice(0, 10)));
+  let planned = 0;
+  for (const j of data.jours) {
+    const ids = uuids(j.pieces, 16);
+    if (ids.length < 2 || !days.includes(j.date) || worn.has(j.date)) continue;
+    const made = await insertOutfit(supabase, viewer.spaceId, ids, String(j.titre || 'Par Kodi').slice(0, 80), 'kode');
+    if ('error' in made) continue;
+    const up = await supabase.from('planned_days').upsert({ space_id: viewer.spaceId, day: j.date, outfit_id: made.id, worn: false, trip_id: trip.id });
+    if (!up.error) planned++;
+  }
+
+  revalidatePath('/accueil');
+  revalidatePath('/calendrier');
+  revalidatePath(`/calendrier/voyage/${trip.id}`);
+  if (!planned) return { error: 'Kodi n’a pas pu habiller ces jours avec ton dressing.' };
+  return { ok: true, planned };
+}
+
+/** Le voyage part, et ses tenues prévues avec lui (planned_days.trip_id en cascade) ; une journée portée reste. */
+export async function deleteTrip(id: string): Promise<ActionResult> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: 'Session expirée.' };
+  if (!UUID.test(String(id))) return { error: 'Ce voyage n’existe plus.' };
+  const supabase = await createClient();
+  // Une journée déjà portée n'est pas effacée avec le voyage : elle quitte le voyage.
+  await supabase.from('planned_days').update({ trip_id: null }).eq('space_id', viewer.spaceId).eq('trip_id', id).eq('worn', true);
+  const { error } = await supabase.from('trips').delete().eq('id', id).eq('space_id', viewer.spaceId);
+  if (error) return { error: 'Le voyage n’a pas pu être supprimé. Réessaie dans un instant.' };
+  revalidatePath('/accueil');
+  revalidatePath('/calendrier');
+  return { ok: true };
 }

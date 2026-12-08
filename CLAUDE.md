@@ -524,7 +524,22 @@ formes et les mêmes jetons :
 - **Planches sans compte** pour contrôler ces écrans : `/apercu/accueil`,
   `/apercu/calendrier`, `/apercu/dressing`, nourries de `app/apercu/fixtures.ts`
   (fermées sauf `DRESSY_APERCU=1`).
-- Pas encore sur le web : création de voyage.
+- **Voyages sur le site (08/12)**, comme l'écran Voyage de l'app :
+  `/calendrier/voyage` (où : lieu cherché dans le monde par `searchPlaces`,
+  fonction `donnees` action `lieux` ; quand : départ puis retour, 30 jours au
+  plus, dans l'année ; pourquoi : motif et activités) puis
+  `/calendrier/voyage/<id>` (photo du lieu et crédit, météo sur place jour
+  par jour, prévision puis saison, une tenue par jour qui s'ouvre dans le
+  calendrier pour être changée, la valise, « Kodi refait les tenues »,
+  suppression confirmée). Le voyage est enregistré d'abord (`createTrip`,
+  photo si elle arrive en 6 s), puis Kodi habille chaque jour (`planTrip`,
+  fonction `kode` action `planifier` avec le voyage ; tenues posées avec
+  `trip_id`, une journée portée garde la sienne) : si Kodi tarde, le voyage
+  reste et se refait. Supprimer garde les journées portées
+  (`deleteTrip`). Entrées : carte « Voyages » du calendrier (semaine et
+  mois), lien du voyage dans Ta semaine. Données et règles : `lib/voyages.ts`,
+  même table `trips` que l'app. Planches : `/apercu/voyage`,
+  `/apercu/voyage/t1` (`?photo=0`, `?tenues=0`).
 - **Recherche et filtres du dressing (08/12)**, comme l'app : la loupe ouvre un
   champ au-dessus des onglets (nom, couleurs, matière, marque, catégorie et
   type, sans casse ni accents, chaque mot doit se trouver), « Filtrer » une

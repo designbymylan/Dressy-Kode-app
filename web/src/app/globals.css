@@ -2540,3 +2540,57 @@ a.home-chip::after { content: ''; position: absolute; inset: -6px 0; }
 .dress-grid__name { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 /* La vignette de la grille se mesure sur son cadre (sa hauteur vient du rapport 1 / 1,05, pas d'une valeur fixe) : l'image s'y pose en absolu. */
 .dress-grid__frame img { position: absolute; inset: 18px; width: calc(100% - 36px); height: calc(100% - 36px); object-fit: contain; }
+
+/* ============================================================
+   Voyages (08/12, comme l'écran Voyage de l'app) : préparer un voyage,
+   puis le voyage (photo du lieu, météo sur place, une tenue par jour,
+   la valise).
+   ============================================================ */
+.trip-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -6px; padding-right: 10px; font-size: 14px; font-weight: 600; color: var(--ink); align-self: flex-start; }
+.trip-new, .trip { display: flex; flex-direction: column; gap: 14px; }
+.trip-card { padding: 14px; gap: 12px; display: flex; flex-direction: column; }
+.trip-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.trip-search { display: flex; flex-direction: column; gap: 4px; }
+.trip-places { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.trip-places:empty { display: none; }
+.trip-places__none { padding: 8px 6px; }
+.trip-place { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 6px; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; border-radius: 16px; font: inherit; }
+.trip-place:hover, .trip-place:focus-visible { background: var(--stage); }
+.trip-place__icon { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--stage); color: var(--muted); }
+.trip-place__text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.trip-place__text strong { font-weight: 600; font-size: 15px; }
+.trip-place-chosen { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.7); background: var(--blue-glass); box-shadow: var(--blue-shadow); color: #000000; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.trip-place-chosen__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-cell.trip-day { min-height: 44px; height: 44px; aspect-ratio: auto; padding: 0; justify-content: center; }
+.cal-cell.trip-day[data-trip='true'] { background: var(--blue-soft); }
+.trip-day:not(:disabled) { cursor: pointer; }
+.trip-busy { padding: 18px; }
+
+.trip-photo { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.trip-photo__frame { position: relative; height: 240px; border-radius: var(--r-card); overflow: hidden; background: var(--stage); display: flex; align-items: flex-end; }
+.trip-photo__frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.trip-photo__empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+.trip-photo__name { position: relative; margin: 12px; padding: 10px 16px; border-radius: 22px; display: flex; flex-direction: column; gap: 2px; }
+.trip-photo__title { font-family: var(--font-display); font-weight: 300; font-size: 28px; line-height: 30px; letter-spacing: -0.3px; }
+.trip-photo__credit { padding: 0 6px; }
+.trip-photo__credit a { color: inherit; text-decoration: underline; }
+.trip-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.trip-weather { display: flex; gap: 6px; margin-inline: -14px; padding-inline: 14px; }
+.trip-weather__day { flex: none; width: 52px; height: 104px; border-radius: 18px; background: var(--stage); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.trip-weather__day strong { font-size: 15px; font-weight: 600; }
+.trip-weather__day[data-saison] { background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
+.trip-days { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.trip-day-row { display: flex; align-items: center; gap: 12px; padding-block: 12px; border-top: 1px solid var(--rule); }
+.trip-day-row:first-child { border-top: 0; padding-top: 0; }
+.trip-day-row__date { width: 96px; flex: none; display: flex; flex-direction: column; gap: 2px; }
+.trip-day-row__num { font-size: 30px; line-height: 32px; }
+.trip-outfit { position: relative; flex: 1; min-width: 0; height: 112px; border-radius: 22px; background: var(--stage); display: flex; align-items: center; justify-content: center; gap: 2px; padding: 8px; overflow: hidden; color: var(--ink); }
+.trip-outfit__piece { flex: 1 1 0; max-width: 64px; height: 84px; display: grid; place-items: center; }
+.trip-outfit__piece img { width: 100%; height: 100%; object-fit: contain; filter: var(--piece-shadow); }
+.trip-outfit--empty { background: none; border: 1.5px dashed var(--rule); }
+.trip-outfit__tag { position: absolute; left: 8px; top: 8px; }
+.trip-bag { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.trip-bag__piece { width: 64px; height: 76px; border-radius: 18px; background: var(--stage); display: grid; place-items: center; overflow: hidden; padding: 6px; }
+.trip-bag__piece img { width: 100%; height: 100%; object-fit: contain; filter: var(--piece-shadow); }
+.trip-delete { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; background: var(--stage); }
+.trip-delete__open { align-self: center; }

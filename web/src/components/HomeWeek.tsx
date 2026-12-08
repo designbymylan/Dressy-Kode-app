@@ -152,7 +152,7 @@ export function HomeWeek({
       </div>
 
       {trip ? (
-        <Link href="/calendrier" className="home-trip" aria-label={`Voyage à ${trip.destination}, ${span(trip.starts_on, trip.ends_on)}`}>
+        <Link href={`/calendrier/voyage/${trip.id}`} className="home-trip" aria-label={`Voyage à ${trip.destination}, ${span(trip.starts_on, trip.ends_on)}`}>
           <Icon name="suitcase" size={18} />
           <strong>{`${trip.destination} · ${span(trip.starts_on, trip.ends_on)}`}</strong>
           <Icon name="chevronRight" size={16} />
