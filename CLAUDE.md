@@ -453,8 +453,12 @@ les offres du mobile comme du catalogue partagé :
   **À relancer avec la clé Stripe** pour que « S'abonner » à l'année marche.
 - **Conditions générales** (version 1.2) : annuel, renouvellement annuel,
   résiliation à la fin de la période payée.
-- Pas encore sur le web : `Pricing.tsx` reste au mois (la base et le paiement
-  acceptent déjà l'année).
+- **Le web est aligné le 08/12** (`components/Pricing.tsx`, `.pr-price` dans
+  `globals.css`) : même carte de prix (interrupteur « Abonnement annuel »,
+  étiquette beurre, prix ramené au mois, prix du mois barré, total de
+  l'année), l'annuel par défaut sans abonnement, Sapologue en avant ; une
+  abonnée retrouve sa période (`currentPeriod`) et en change par le portail
+  Stripe. Pages Offres, Profil › Tarifs et planche `/apercu`.
 
 **Offres, places et générations (brief v6, 31/10), demandé par l'utilisateur.**
 Remplace les prix, les limites et l'annuel du 21/10, web et mobile.
