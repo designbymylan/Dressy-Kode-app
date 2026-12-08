@@ -524,9 +524,21 @@ formes et les mêmes jetons :
 - **Planches sans compte** pour contrôler ces écrans : `/apercu/accueil`,
   `/apercu/calendrier`, `/apercu/dressing`, nourries de `app/apercu/fixtures.ts`
   (fermées sauf `DRESSY_APERCU=1`).
-- Pas encore sur le web : création de voyage, Personnaliser l'accueil, les
-  sections optionnelles (Le plus porté, Nouveautés, Prêts, Ton mois),
-  recherche et filtres du dressing, fiche d'une pièce depuis l'accueil.
+- Pas encore sur le web : création de voyage, recherche et filtres du
+  dressing, fiche d'une pièce depuis l'accueil.
+- **Sections et Personnaliser alignés le 08/12** : Le plus porté (classement à
+  barres), Nouveautés (mosaïque, trois semaines au plus) et Ton mois (bloc
+  plein : pièces sorties en 30 jours, part du dressing portée en 90 jours,
+  coût par port si des prix sont notés) dans `HomeSections.tsx` ; masquées par
+  défaut comme sur l'app, ajoutées et rangées dans `/accueil/personnaliser`
+  (`HomeCustomize.tsx`, lien « Personnaliser l'accueil » en bas de l'accueil).
+  Mêmes règles que l'app (`lib/modules.ts`, `npm run test:accueil`) : les
+  affichées d'abord, une flèche ne saute jamais une section masquée. Réglage
+  de l'appareil, comme sur l'app : cookie `dk_accueil` (action
+  `saveHomeModules`), jamais en base, donc pas partagé entre le téléphone et
+  le site. **Prêts en cours n'est pas porté** : le prêt n'a pas de serveur,
+  la section serait toujours vide. Planches : `/apercu/personnaliser`, et
+  `/apercu/accueil?sections=tout`.
 
 **Accueil sans « Demande à Kodi » (08/11), décidé avec l'utilisateur** : la
 carte (champ « Une tenue pour… » et trois questions toutes prêtes) est

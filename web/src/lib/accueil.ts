@@ -115,6 +115,7 @@ export async function loadHome(supabase: Db, viewer: Viewer): Promise<Home> {
       lastWorn: st?.last_worn_on ? Math.max(0, todayN - dayNumber(st.last_worn_on)) : null,
       addedDaysAgo: Math.max(0, todayN - dayNumber(g.created_at.slice(0, 10))),
       season: g.season,
+      price: g.price,
     };
   });
   const known = new Set(pieces.map((p) => p.id));

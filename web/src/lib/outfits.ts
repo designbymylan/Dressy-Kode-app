@@ -30,6 +30,8 @@ export type HomePiece = {
   addedDaysAgo: number;
   /** Saison notée sur la pièce (« hiver », « ete »…) ; inconnue : toute l'année. */
   season?: string | null;
+  /** Prix d'achat en centimes (« Ton mois » en tire le coût par port). */
+  price?: number | null;
 };
 
 /** Une tenue proposée : un titre, sa raison, ses pièces (identifiants). */

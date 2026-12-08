@@ -205,7 +205,7 @@ export const POLITIQUE: Section[] = [
     "texte": [
       "L’app iPhone n’utilise aucun traceur publicitaire ni de mesure d’audience.",
       "Les chiffres d’ensemble décrits plus haut ne passent par aucun traceur : ils se calculent sur nos serveurs, sans rien lire sur ton téléphone ni dans ton navigateur.",
-      "Le site n’utilise que des cookies strictement nécessaires : ta connexion, et ton choix de thème clair ou sombre. Ils ne demandent pas d’accord. Il n’y a ni cookie publicitaire, ni mesure d’audience."
+      "Le site n’utilise que des cookies strictement nécessaires : ta connexion, et tes réglages d’affichage sur l’appareil (thème clair ou sombre, sections de l’accueil). Ils ne demandent pas d’accord. Il n’y a ni cookie publicitaire, ni mesure d’audience."
     ]
   },
   {

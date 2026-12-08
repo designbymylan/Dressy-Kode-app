@@ -2213,6 +2213,58 @@ a.home-chip::after { content: ''; position: absolute; inset: -6px 0; }
 /* Une section sans rien à montrer reste à sa place, en une ligne. */
 .home-quiet { padding: 14px; gap: 10px; }
 
+/* Le plus porté : un classement, une barre par pièce. */
+.home-rank { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.home-rank__row { display: flex; align-items: center; gap: 12px; min-height: 72px; border-radius: 22px; }
+.home-rank__n { width: 22px; flex: none; text-align: center; font-size: 28px; line-height: 32px; }
+.home-rank__art { width: 68px; height: 68px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 22px; background: var(--stage); }
+.home-rank__art img, .home-rank__art svg { max-width: 74%; max-height: 74%; object-fit: contain; filter: var(--piece-shadow); }
+.home-rank__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+.home-rank__line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.home-rank__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+.home-rank__bar { height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+.home-rank__bar > span { display: block; height: 100%; border-radius: 3px; background: var(--ink); transform-origin: left; animation: rank-grow 700ms var(--ease-spring) both; }
+@keyframes rank-grow { from { transform: scaleX(0); } }
+
+/* Nouveautés : une mosaïque, une grande vignette et deux petites. */
+.home-new { display: flex; flex-direction: column; gap: 12px; }
+.home-mosaic { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; grid-auto-rows: 129px; }
+.home-mosaic[data-n='1'] { grid-template-columns: 1fr; grid-auto-rows: 220px; }
+.home-mosaic[data-n='2'] { grid-auto-rows: 220px; }
+.home-mosaic[data-n='3'] .home-mosaic__tile:first-child { grid-row: span 2; }
+.home-mosaic__tile { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 22px; background: var(--stage); }
+.home-mosaic__tile img { width: 66%; height: 66%; margin-top: 12px; object-fit: contain; filter: var(--piece-shadow); }
+.home-mosaic__tile svg { max-width: 66%; max-height: 66%; margin-top: 12px; }
+.home-mosaic__tag { position: absolute; top: 10px; left: 10px; background: var(--glass-strong); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
+/* Ton mois : un bloc plein, le panneau de la section découpée. */
+.home-month { display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: var(--r-card); background: var(--panel); color: var(--on-panel); box-shadow: var(--shadow-glass); }
+.home-month__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.home-month__when { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.home-month__stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.home-month__stats > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.home-month__v { font-size: 32px; line-height: 36px; white-space: nowrap; }
+.home-month__l { font-size: 13px; line-height: 17px; color: var(--on-panel-muted); }
+
+/* Le lien vers Personnaliser, en bas de l'accueil. */
+.home-customize { align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--muted); }
+
+/* Personnaliser l'accueil. */
+.hc-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+.hc-list { list-style: none; padding: 2px 10px 2px 12px; }
+.hc-row { display: flex; align-items: center; gap: 8px; min-height: 64px; border-bottom: 1px solid var(--rule); }
+.hc-row:last-child { border-bottom: 0; }
+.hc-glyph { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 14px; background: var(--stage); color: var(--ink); }
+.hc-row__title { flex: 1; min-width: 0; margin-left: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+.hc-row[data-on='false'] .hc-glyph { opacity: 0.45; }
+.hc-row[data-on='false'] .hc-row__title { opacity: 0.5; }
+.hc-arrow { width: 44px; height: 44px; flex: none; background: none; border: 0; box-shadow: none; }
+.hc-arrow:disabled { opacity: 0.25; }
+.hc-arrow--down svg { transform: rotate(180deg); }
+.hc-arrows-gap { width: 104px; flex: none; }
+.hc-reset { align-self: center; min-height: 44px; padding: 0 12px; font-size: 13px; color: var(--muted); background: none; border: 0; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .home-rank__bar > span { animation: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   .dress-row { animation: none; }
   .dress-main, .icon-btn .turn { transition: none; }

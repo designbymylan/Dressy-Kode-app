@@ -18,6 +18,7 @@ import {
 } from '@/lib/onboarding';
 import { categoryMeta, isKnownKind, slotFor } from '@/lib/wardrobe';
 import { complete, type NoteDessin } from '@/lib/notes';
+import { MODULES_COOKIE, parseModules, sameModules, serializeModules, DEFAULT_MODULES } from '@/lib/modules';
 
 // code : ce que l'écran peut proposer en plus du message (« pieces » → voir les offres).
 export type FormResult = { error: string; code?: string } | undefined;
@@ -240,6 +241,18 @@ export async function setTheme(theme: Theme) {
   // layout.tsx relit le thème : on invalide tout l'arbre pour que le
   // changement porte sur l'application entière, pas sur l'écran courant.
   revalidatePath('/', 'layout');
+}
+
+/**
+ * Personnaliser l'accueil : l'ordre et l'affichage des sections, gardés sur
+ * l'appareil (cookie), comme sur l'app. L'ordre d'origine efface le cookie.
+ */
+export async function saveHomeModules(value: string) {
+  const jar = await cookies();
+  const list = parseModules(value);
+  if (sameModules(list, DEFAULT_MODULES)) jar.delete(MODULES_COOKIE);
+  else jar.set(MODULES_COOKIE, serializeModules(list), { path: '/', maxAge: YEAR, sameSite: 'lax' });
+  revalidatePath('/accueil');
 }
 
 /** Montre ou masque l'encoche clair / sombre (réglage propre à l'appareil). */

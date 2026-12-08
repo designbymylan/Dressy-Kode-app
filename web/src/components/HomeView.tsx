@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
 import type { Home } from '@/lib/accueil';
 import { parisDateLabel, parisDay, parisHour } from '@/lib/dates';
@@ -5,7 +6,8 @@ import { tendancesChezToi } from '@/lib/contexte';
 import { canCompose, missingForOutfit, sleeping } from '@/lib/outfits';
 import { HomeToday } from '@/components/HomeToday';
 import { HomeWeek } from '@/components/HomeWeek';
-import { Sleeping, Trend } from '@/components/HomeSections';
+import { MostWorn, Month, NewPieces, Sleeping, Trend } from '@/components/HomeSections';
+import { DEFAULT_MODULES, type HomeModule, type ModuleState } from '@/lib/modules';
 import { WeatherIcon } from '@/components/WeatherIcon';
 import { Icon } from '@/components/icons';
 import { Screen, Card } from '@/components/ui';
@@ -18,11 +20,26 @@ const WORD = { soleil: 'soleil', nuages: 'nuageux', pluie: 'pluie', averses: 'av
  * L'accueil tel qu'il s'affiche, une fois les données lues (app/(app)/accueil
  * les lit, la planche /apercu/accueil les invente) : le salut, la tenue du
  * jour de la tête aux pieds, la semaine avec sa météo et ses tenues prévues,
- * les pièces à redécouvrir, la tendance. Une débutante
- * (aucune tenue possible) ne voit que son premier pas ; les sections
- * reviennent dès la première tenue.
+ * les pièces à redécouvrir, la tendance, et, si on les ajoute dans
+ * Personnaliser, le plus porté, les nouveautés et le mois. L'ordre et ce qui
+ * s'affiche suivent `modules` (cookie de l'appareil, lib/modules.ts). Une
+ * débutante (aucune tenue possible) ne voit que son premier pas ; les
+ * sections reviennent dès la première tenue.
  */
-export function HomeView({ home, name, avis = null }: { home: Home; name: string | null; avis?: Avis | null }) {
+export function HomeView({
+  home,
+  name,
+  avis = null,
+  modules = DEFAULT_MODULES,
+  customize = '/accueil/personnaliser',
+}: {
+  home: Home;
+  name: string | null;
+  avis?: Avis | null;
+  modules?: ModuleState[];
+  /** Où mène « Personnaliser l'accueil » (la planche a la sienne). */
+  customize?: string;
+}) {
   const { pieces, outfits, worn, now, city, hasCity, eventsToday, week, trip, contexte } = home;
   const n = pieces.length;
   const ready = outfits.length > 0;
@@ -99,21 +116,24 @@ export function HomeView({ home, name, avis = null }: { home: Home; name: string
         </Card>
       ) : (
         <>
-          <HomeToday pieces={pieces} outfits={outfits} worn={worn} streak={home.streak} />
+          {modules.filter((m) => m.on).map((m, k) => {
+            const i = k + 1;
+            const section: Record<HomeModule, () => ReactNode> = {
+              tenue: () => <HomeToday pieces={pieces} outfits={outfits} worn={worn} streak={home.streak} />,
+              semaine: () => <HomeWeek week={week} trip={trip} todayReady={ready || worn} canFill />,
+              oubliees: () => <Sleeping list={sleeping(pieces).slice(0, 3)} i={i} />,
+              tendance: () => <Trend trend={trend?.t ?? null} owned={trend?.pieces ?? []} i={i} />,
+              porte: () => <MostWorn pieces={pieces} i={i} />,
+              nouveautes: () => <NewPieces pieces={pieces} i={i} />,
+              bilan: () => <Month pieces={pieces} i={i} />,
+            };
+            return <Fragment key={m.id}>{section[m.id]()}</Fragment>;
+          })}
 
-          <HomeWeek
-            week={week}
-            trip={trip}
-            todayReady={ready || worn}
-            canFill
-          />
-
-          <Sleeping list={sleeping(pieces).slice(0, 3)} i={3} />
-          <Trend
-            trend={trend?.t ?? null}
-            owned={trend?.pieces ?? []}
-            i={4}
-          />
+          <Link href={customize} className="home-customize" data-testid="home-customize">
+            <Icon name="sliders" size={16} />
+            Personnaliser l’accueil
+          </Link>
         </>
       )}
     </Screen>

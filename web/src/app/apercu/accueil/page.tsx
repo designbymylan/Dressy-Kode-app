@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { Home, WeekDay } from '@/lib/accueil';
 import { semaine } from '@/lib/contexte';
@@ -6,6 +7,7 @@ import { HomeView } from '@/components/HomeView';
 import { TabBar } from '@/components/TabBar';
 import { parisDay } from '@/lib/dates';
 import { AVIS } from '@/lib/politique';
+import { DEFAULT_MODULES, MODULES_COOKIE, parseModules } from '@/lib/modules';
 import { MOTS, PIECES, contexteFictif, outfit } from '../fixtures';
 
 /**
@@ -19,14 +21,23 @@ import { MOTS, PIECES, contexteFictif, outfit } from '../fixtures';
  *   ?etat=debut   quelques pièces, pas encore de tenue possible
  *   (sans)        le dressing d'Alice, accueil complet
  *   &avis=1       avec l'avis de changement le plus récent en tête
+ *   &sections=tout toutes les sections, sans passer par Personnaliser
+ *
+ * L'ordre des sections suit le cookie de /apercu/personnaliser.
  */
 export const dynamic = 'force-dynamic';
 
-export default async function ApercuAccueil({ searchParams }: { searchParams: Promise<{ etat?: string; avis?: string }> }) {
+export default async function ApercuAccueil({ searchParams }: { searchParams: Promise<{ etat?: string; avis?: string; sections?: string }> }) {
   if (process.env.DRESSY_APERCU !== '1') notFound();
-  const { etat, avis } = await searchParams;
+  const { etat, avis, sections } = await searchParams;
+  const modules = sections === 'tout' ? DEFAULT_MODULES.map((m) => ({ ...m, on: true })) : parseModules((await cookies()).get(MODULES_COOKIE)?.value);
 
-  const pieces = etat === 'vide' ? [] : etat === 'debut' ? PIECES.filter((p) => ['h1', 'h2', 'c1'].includes(p.id)) : PIECES;
+  // Quelques prix d'achat, pour que « Ton mois » montre le coût par port.
+  const PRIX: Record<string, number> = { m6: 8900, h1: 3990, b1: 5990, c1: 7500, a1: 12900 };
+  // Deux arrivées récentes en plus du jogging, pour la mosaïque des Nouveautés.
+  const ARRIVEE: Record<string, number> = { h2: 12, a5: 2 };
+  const all = PIECES.map((p) => ({ ...p, price: PRIX[p.id] ?? null, addedDaysAgo: ARRIVEE[p.id] ?? p.addedDaysAgo }));
+  const pieces = etat === 'vide' ? [] : etat === 'debut' ? all.filter((p) => ['h1', 'h2', 'c1'].includes(p.id)) : all;
   const contexte = contexteFictif();
   const meteo = semaine(contexte);
   const weather = meteo[0]!;
@@ -57,7 +68,7 @@ export default async function ApercuAccueil({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <HomeView home={home} name="Alice" avis={avis === '1' ? (AVIS[0] ?? null) : null} />
+      <HomeView home={home} name="Alice" avis={avis === '1' ? (AVIS[0] ?? null) : null} modules={modules} customize="/apercu/personnaliser" />
       <TabBar active="/accueil" />
     </>
   );
