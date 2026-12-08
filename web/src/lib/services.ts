@@ -8,7 +8,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 type Sonde = { cle?: 'valide' | 'refusée' | 'absente' | 'inconnue'; modele?: string; modele_trouve?: boolean | null };
-type Verif = { pret?: boolean; decoupe?: Sonde; decoupeFort?: Sonde; dessin?: Sonde; reperage?: Sonde };
+type SondeFal = { cle?: 'valide' | 'refusée' | 'absente' | 'inconnue'; solde?: number | null; solde_epuise?: boolean | null; solde_bas?: boolean | null };
+type Verif = { pret?: boolean; decoupe?: Sonde; decoupeFort?: Sonde; dessin?: Sonde; reperage?: Sonde; fal?: SondeFal };
 
 const SECRET: Record<string, string> = { decoupe: 'GEMINI_API_KEY', decoupeFort: 'GEMINI_API_KEY', dessin: 'GEMINI_API_KEY', reperage: 'ANTHROPIC_API_KEY' };
 
@@ -35,7 +36,12 @@ export async function etatDesServices(supabase: SupabaseClient): Promise<EtatSer
       else if (s.cle === 'absente') problemes.add(`${secret} manque`);
       else if (s.cle === 'valide' && s.modele_trouve === false) problemes.add(`le modèle ${s.modele} n’est pas disponible avec ${secret}`);
     }
-    return { pret: Boolean(v.pret), problemes: [...problemes] };
+    // 08/12 : le solde fal.ai à zéro a bloqué la découpe du 24/11 au 08/12 sans aucune alerte.
+    const fal = v.fal;
+    if (fal?.solde_epuise) problemes.add('le solde fal.ai est épuisé : recharge-le sur fal.ai (Billing)');
+    else if (fal?.cle === 'refusée') problemes.add('FAL_KEY est refusée');
+    else if (fal?.solde_bas && typeof fal.solde === 'number') problemes.add(`le solde fal.ai est bas (${fal.solde.toFixed(2).replace('.', ',')} $)`);
+    return { pret: Boolean(v.pret) && !fal?.solde_bas, problemes: [...problemes] };
   } catch {
     return null;
   }

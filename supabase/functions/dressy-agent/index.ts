@@ -262,8 +262,12 @@ type Journal = {
   usage: Record<string, unknown>;
 };
 
-/** Découpe la pièce dans la photo (decoupage.ts), puis la range. */
-async function cutOut(job: Job, target: Target, sources: Img[], log: (m: string) => void) {
+/**
+ * Découpe la pièce dans la photo (decoupage.ts), puis la range. Rend `false`
+ * quand la pièce a été dessinée à la place (repli ci-dessous) : plus besoin
+ * du dessin catalogue après coup.
+ */
+async function cutOut(job: Job, target: Target, sources: Img[], log: (m: string) => void, limite?: number): Promise<boolean> {
   await setJob(job, { status: 'cutout', image_model: cleFal() ? SAM_MODELE : MODELS.segment });
   const j: Journal = { version: CUTOUT.version, niveau: job.redo, ms: {}, usage: {} };
   const photo = sources[0];
@@ -288,11 +292,21 @@ async function cutOut(job: Job, target: Target, sources: Img[], log: (m: string)
     await note(job, 'google', 'segmentation', d.segmentation.model, 'succes', false, tokenCost(gu.promptTokenCount, gu.candidatesTokenCount, COST.gemini));
   }
   j.essais = d.essais;
+  if (!d.best && d.sam?.refus && !job.garment_id) {
+    // 08/12 : fal.ai refuse la clé et le contraste ne donne rien (miroir, rue
+    // chargée…). Plutôt qu'un échec, la pièce est dessinée directement depuis
+    // la photo par la chaîne de dessin (fal passe aussitôt la main à
+    // l'intermédiaire), comme avant SAM 3. Offert, comme le dessin d'arrivée.
+    log('découpe inexploitable et fal.ai refusé : dessin direct depuis la photo');
+    await redraw(job, target, sources, log, { offert: true, limite });
+    return false;
+  }
   if (!d.best) throw new AgentError(SAY.failed, `aucun détourage exploitable (${j.essais.map((e) => `${e.methode}: ${e.echecs.join('+') || 'ok'}`).join(' ; ')})`);
 
   j.methode = d.best.method;
   j.controles = d.best.checks;
   await store(job, target, d.best.cut, 'photo', j, log);
+  return true;
 }
 
 /** La pièce rangée (PNG transparent), posée sur le fond voulu ; `null` si elle manque. */
@@ -554,8 +568,8 @@ async function runOnce() {
         await cutOut(job, target, sources, log);
       }
     } else {
-      await cutOut(job, target, sources, log);
-      if (arrivee && DESSIN_APRES_DECOUPE) {
+      const decoupee = await cutOut(job, target, sources, log, limite);
+      if (decoupee && arrivee && DESSIN_APRES_DECOUPE) {
         // La pièce est rangée (la personne la voit déjà) ; le dessin suit dans un autre passage.
         await setJob(job, { status: 'queued', dessin_auto: true });
         log('découpe rangée, dessin catalogue remis en file');
