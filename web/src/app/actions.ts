@@ -17,6 +17,7 @@ import {
   MORNING_TIME, TIME_INTENT, ASSISTANCE, NO_JEWELRY, couleurDuNom, type Answers,
 } from '@/lib/onboarding';
 import { categoryMeta, isKnownKind, slotFor } from '@/lib/wardrobe';
+import { complete, type NoteDessin } from '@/lib/notes';
 
 // code : ce que l'écran peut proposer en plus du message (« pieces » → voir les offres).
 export type FormResult = { error: string; code?: string } | undefined;
@@ -349,6 +350,27 @@ export async function togglePieceLike(garmentId: string, like: boolean): Promise
     : await supabase.from('likes').delete().eq('space_id', viewer.spaceId).eq('garment_id', garmentId);
   // Déjà aimée (deux onglets ouverts) : rien à faire.
   if (error && error.code !== '23505') return { error: lisible(error, 'Le cœur n’a pas pu être noté.') };
+  revalidatePath('/dressing');
+  return undefined;
+}
+
+/**
+ * « Noter le dessin » (18/11 sur l'app) : les trois notes d'une pièce, une
+ * ligne par pièce (`piece_ratings`), remplacée si on la change. La RLS
+ * vérifie que la pièce est bien de l'espace.
+ */
+export async function ratePieceDrawing(garmentId: string, note: NoteDessin): Promise<FormResult> {
+  if (!complete(note)) return { error: 'Donne une note à chacun des trois.' };
+  const viewer = await getViewer();
+  if (!viewer) return { error: 'Session expirée.' };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from('piece_ratings')
+    .upsert(
+      { garment_id: garmentId, space_id: viewer.spaceId, speed: note.temps, quality: note.qualite, result: note.rendu },
+      { onConflict: 'garment_id' },
+    );
+  if (error) return { error: lisible(error, 'Ta note n’a pas pu être envoyée.') };
   revalidatePath('/dressing');
   return undefined;
 }

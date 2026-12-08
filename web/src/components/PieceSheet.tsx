@@ -5,9 +5,10 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Piece } from '@/lib/garments';
-import { requestCleanImage, setPieceArchived, togglePieceLike, togglePieceWear, updatePieceLabel, type PieceLabel } from '@/app/actions';
+import { ratePieceDrawing, requestCleanImage, setPieceArchived, togglePieceLike, togglePieceWear, updatePieceLabel, type PieceLabel } from '@/app/actions';
 import { isCreator, isFree, type Generation } from '@/lib/generations';
 import { COLOURS } from '@/lib/onboarding';
+import { CRITERES, MOTS, complete, moyenne, type NoteDessin } from '@/lib/notes';
 import { CATEGORIES, categoryMeta } from '@/lib/wardrobe';
 import { PieceArt } from '@/components/PieceArt';
 import { Icon, type IconName } from '@/components/icons';
@@ -83,12 +84,13 @@ function applyLabel(p: Piece, l: PieceLabel): Piece {
  * toucher, puis les caractéristiques en grille (« Ajouter » quand une
  * information manque, un toucher ouvre l'étiquette complète). Dessous, le
  * port du jour et « Cette pièce » : modifier l'étiquette, image propre,
- * retirer du dressing.
+ * noter le dessin (une pièce venue d'une photo), retirer du dressing.
  */
 export function PieceSheet({
   piece: initial,
   stat,
   goes,
+  note: initialNote = null,
   generation,
   origin,
   onClosed,
@@ -96,6 +98,8 @@ export function PieceSheet({
   piece: Piece;
   stat: WearStat | undefined;
   goes: number;
+  /** La note déjà donnée au dessin, pour la rouvrir. */
+  note?: NoteDessin | null;
   generation: Generation | null;
   origin: RefObject<HTMLElement | null>;
   onClosed: () => void;
@@ -106,7 +110,9 @@ export function PieceSheet({
   const closeBtn = useRef<HTMLButtonElement>(null);
   const closing = useRef(false);
   const [piece, setPiece] = useState(initial);
-  const [mode, setMode] = useState<'fiche' | 'etiquette'>('fiche');
+  const [mode, setMode] = useState<'fiche' | 'etiquette' | 'note'>('fiche');
+  const [note, setNote] = useState<NoteDessin | null>(initialNote);
+  const [thanks, setThanks] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
   const [, start] = useTransition();
@@ -208,6 +214,23 @@ export function PieceSheet({
     });
   };
 
+  /** La note du dessin : affichée aussitôt ; si la base refuse, l'ancienne revient et l'erreur le dit. */
+  const rate = (n: NoteDessin) => {
+    const before = note;
+    setNote(n);
+    setMode('fiche');
+    setError(null);
+    setThanks(true);
+    start(async () => {
+      const res = await ratePieceDrawing(piece.id, n);
+      if (res?.error) {
+        setNote(before);
+        setThanks(false);
+        setError(res.error);
+      }
+    });
+  };
+
   const remove = () => {
     setError(null);
     start(async () => {
@@ -256,6 +279,8 @@ export function PieceSheet({
             onSave={(l) => save(l, () => setMode('fiche'))}
             error={error}
           />
+        ) : mode === 'note' ? (
+          <RatingForm initial={note} onCancel={() => setMode('fiche')} onSave={rate} />
         ) : (
           <>
             {/* La carte d'identité : état et gestes, marque, nom, ports, puis les caractéristiques. */}
@@ -320,6 +345,18 @@ export function PieceSheet({
               <div className="dk-group">
                 <SheetRow icon="pencil" label="Modifier l’étiquette" detail="Nom, couleur, matière, prix" onClick={() => setMode('etiquette')} />
                 <CleanImage id={piece.id} generation={generation} />
+                {/* Le dessin se note : seulement une pièce que Kodi a dessinée d'une photo, comme l'app. */}
+                {piece.url ? (
+                  <SheetRow
+                    icon="star"
+                    label="Noter le dessin"
+                    detail={note ? `Ta note : ${moyenne(note)} sur 5` : 'Le temps, la qualité, le rendu final'}
+                    onClick={() => {
+                      setThanks(false);
+                      setMode('note');
+                    }}
+                  />
+                ) : null}
                 {removing ? (
                   <div className="pid__confirm" role="group" aria-label="Retirer cette pièce du dressing ?">
                     <span className="small">Retirer cette pièce du dressing ?</span>
@@ -332,6 +369,7 @@ export function PieceSheet({
                   <SheetRow icon="trash" label="Retirer du dressing" detail="Elle quitte le dressing et les tenues du jour" onClick={() => setRemoving(true)} />
                 )}
               </div>
+              {thanks ? <p role="status" className="small muted" style={{ padding: '0 4px' }}>Merci pour ta note</p> : null}
             </section>
           </>
         )}
@@ -480,6 +518,70 @@ function LabelForm({ piece, onCancel, onSave, error }: { piece: Piece; onCancel:
       <div className="pid-form__two">
         <button type="button" className="btn btn-glass" onClick={onCancel}>Annuler</button>
         <button type="submit" className="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  );
+}
+
+const STAR = 'M12 3.6l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4 6.9 19.3 8 13.6l-4.3-4 5.8-.7Z';
+
+/**
+ * « Noter le dessin » (comme `RatingSheet` de l'app) : trois lignes de cinq
+ * étoiles (le temps, la qualité, le rendu final). Chaque ligne est un groupe
+ * de boutons radio : les flèches du clavier passent d'une étoile à l'autre.
+ * Le bouton ne s'allume que quand les trois notes sont données ; une pièce
+ * déjà notée rouvre ses notes.
+ */
+function RatingForm({ initial, onCancel, onSave }: { initial: NoteDessin | null; onCancel: () => void; onSave: (n: NoteDessin) => void }) {
+  const [n, setN] = useState<Partial<NoteDessin>>(initial ?? {});
+  const ready = complete(n);
+  return (
+    <form
+      className="pid-form piece-sheet-facts"
+      aria-label="Noter le dessin"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (complete(n)) onSave(n);
+      }}
+    >
+      <h2 id="fiche-titre" style={{ fontSize: 22 }}>Le dessin de Kodi</h2>
+      <div className="rate">
+        {CRITERES.map((k) => {
+          const v = n[k.id] ?? 0;
+          return (
+            <div key={k.id} className="rate__line" role="radiogroup" aria-labelledby={`rate-${k.id}`}>
+              <div className="rate__head">
+                <span id={`rate-${k.id}`} className="rate__label">{k.label}</span>
+                <span className="small muted" aria-live="polite">{v ? MOTS[v - 1] : k.detail}</span>
+              </div>
+              <div className="rate__stars">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <label key={i} className={`rate__star${i <= v ? ' is-on' : ''}`}>
+                    <input
+                      type="radio"
+                      className="sr-only"
+                      name={`note-${k.id}`}
+                      value={i}
+                      checked={v === i}
+                      onChange={() => {
+                        navigator.vibrate?.(6);
+                        setN((x) => ({ ...x, [k.id]: i }));
+                      }}
+                      aria-label={`${i} sur 5, ${MOTS[i - 1].toLowerCase()}`}
+                    />
+                    <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={STAR} strokeWidth="1.6" strokeLinejoin="round" />
+                    </svg>
+                  </label>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="pid-form__two">
+        <button type="button" className="btn btn-glass" onClick={onCancel}>Annuler</button>
+        <button type="submit" className="btn btn-primary" disabled={!ready}>{initial ? 'Mettre à jour' : 'Envoyer ma note'}</button>
       </div>
     </form>
   );

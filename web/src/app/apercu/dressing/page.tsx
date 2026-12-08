@@ -23,6 +23,8 @@ const LABEL: Record<string, Partial<Piece>> = {
   m1: { material: 'coton', size: 'M', fit: 'droite', season: 'mi_saison', price: 12900, liked: true },
   h1: { size: 'S', season: 'toute_annee', price: 3990 },
 };
+/** Une pièce déjà notée, pour voir « Ta note » et les notes qui se rouvrent. */
+const NOTES = { h1: { temps: 4, qualite: 5, rendu: 4 } };
 
 export default async function ApercuDressing({ searchParams }: { searchParams: Promise<{ cat?: string; vue?: string }> }) {
   if (process.env.DRESSY_APERCU !== '1') notFound();
@@ -55,7 +57,7 @@ export default async function ApercuDressing({ searchParams }: { searchParams: P
           count={shown.reduce((n, r) => n + r.pieces.length, 0)}
           base="/apercu/dressing"
         />
-        <DressingRails rails={shown} stats={stats} layout={layout} now={new Date(now).toISOString()} />
+        <DressingRails rails={shown} stats={stats} notes={NOTES} layout={layout} now={new Date(now).toISOString()} />
       </Screen>
       <TabBar active="/dressing" />
     </>

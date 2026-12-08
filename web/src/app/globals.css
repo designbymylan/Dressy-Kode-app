@@ -1241,6 +1241,20 @@ textarea.input { border-radius: 22px; padding: 14px 18px; }
 .pid-form__two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pid-form select.input { appearance: none; -webkit-appearance: none; }
 
+/* Noter le dessin : trois lignes de cinq étoiles, chacune une cible de 44 px. */
+.rate { display: grid; gap: 6px; }
+.rate__line { display: grid; gap: 2px; padding: 4px 0; }
+.rate__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.rate__label { font-size: 15px; font-weight: 600; }
+.rate__stars { display: flex; gap: 2px; margin-left: -7px; }
+.rate__star { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; cursor: pointer; color: var(--muted); transition: transform .18s var(--ease-spring); }
+.rate__star path { fill: none; stroke: currentColor; }
+.rate__star.is-on { color: var(--blue-ink); }
+.rate__star.is-on path { fill: currentColor; }
+.rate__star:active { transform: scale(.88); }
+.rate__star:has(input:focus-visible) { outline: 2px solid var(--blue-ink); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .rate__star { transition: none; } }
+
 
 @media (prefers-reduced-motion: reduce) {
   .hang-in, .piece-sheet-facts { animation: none; }

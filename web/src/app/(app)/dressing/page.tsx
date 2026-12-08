@@ -6,6 +6,7 @@ import { getViewer } from '@/lib/space';
 import { ACTIVE_STATUSES, JOB_SELECT, jobsFilter, type JobRow } from '@/lib/jobs';
 import { loadPieces, signAll } from '@/lib/garments';
 import { loadGeneration } from '@/lib/generations';
+import type { NoteDessin } from '@/lib/notes';
 import { CATEGORIES } from '@/lib/wardrobe';
 import { parisDay } from '@/lib/dates';
 import { usageLine, usageOf, WINDOW_DAYS } from '@/lib/usage';
@@ -27,7 +28,7 @@ export default async function Dressing({
   if (!viewer) redirect('/connexion');
   const supabase = await createClient();
 
-  const [items, { data: jobRows }, { data: statRows }, generation] = await Promise.all([
+  const [items, { data: jobRows }, { data: statRows }, generation, { data: noteRows }] = await Promise.all([
     loadPieces(supabase),
     supabase
       .from('ai_jobs')
@@ -37,10 +38,17 @@ export default async function Dressing({
       .order('created_at'),
     supabase.from('garment_stats').select('garment_id, wear_count, last_worn_on').eq('space_id', viewer.spaceId),
     loadGeneration(supabase, viewer.spaceId),
+    // Les notes données aux dessins (« Noter le dessin », fiche de la pièce).
+    supabase.from('piece_ratings').select('garment_id, speed, quality, result').eq('space_id', viewer.spaceId),
   ]);
   const stats: Record<string, WearStat> = Object.fromEntries(
     ((statRows ?? []) as { garment_id: string; wear_count: number | null; last_worn_on: string | null }[])
       .map((st) => [st.garment_id, { wears: st.wear_count ?? 0, last: st.last_worn_on }]),
+  );
+
+  const notes: Record<string, NoteDessin> = Object.fromEntries(
+    ((noteRows ?? []) as { garment_id: string; speed: number; quality: number; result: number }[])
+      .map((n) => [n.garment_id, { temps: n.speed, qualite: n.quality, rendu: n.result }]),
   );
 
   const jobs = (jobRows ?? []) as unknown as JobRow[];
@@ -154,7 +162,7 @@ export default async function Dressing({
             />
           </div>
 
-          <DressingRails rails={shown} stats={stats} generation={generation} layout={layout} now={new Date().toISOString()} />
+          <DressingRails rails={shown} stats={stats} notes={notes} generation={generation} layout={layout} now={new Date().toISOString()} />
 
           <div className="rise" style={{ '--i': 2 + rails.length, display: 'grid', gap: 10 } as CSSProperties}>
             <Link href="/dressing/ajouter" className="btn btn-primary btn-block">

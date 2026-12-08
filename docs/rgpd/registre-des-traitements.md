@@ -202,6 +202,8 @@ sur les clauses contractuelles types de son contrat (à vérifier, voir
   donnée par un geste.
 - **Données** : trois notes de 1 à 5 par pièce dessinée (le temps, la
   qualité, le rendu final). Aucun texte libre, aucune image.
+- **Où** : la fiche d'une pièce, dans l'app et, depuis le 08/12, sur le site
+  (même table, même donnée).
 - **Tables** : `piece_ratings` ; moyennes dans la vue `piece_ratings_summary`
   (fermée au client).
 - **Destinataires** : Supabase seulement. Kodi ne les lit pas.

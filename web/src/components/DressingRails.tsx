@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Piece } from '@/lib/garments';
 import type { Generation } from '@/lib/generations';
+import type { NoteDessin } from '@/lib/notes';
 import { COLOURS } from '@/lib/onboarding';
 import { PieceArt, pieceKindLabel } from '@/components/PieceArt';
 import { PieceSheet, type WearStat } from '@/components/PieceSheet';
@@ -58,12 +59,15 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('
 export function DressingRails({
   rails,
   stats,
+  notes = {},
   generation = null,
   layout = 'portants',
   now = '',
 }: {
   rails: RailView[];
   stats: Record<string, WearStat>;
+  /** Les notes déjà données aux dessins, par pièce. */
+  notes?: Record<string, NoteDessin>;
   generation?: Generation | null;
   /** « portants » : un portant par catégorie ; « grille » : toutes les pièces en vignettes, les plus récentes d'abord. */
   layout?: 'portants' | 'grille';
@@ -105,6 +109,7 @@ export function DressingRails({
       piece={open}
       stat={stats[open.id]}
       goes={goes(open)}
+      note={notes[open.id] ?? null}
       generation={generation}
       origin={origin}
       onClosed={() => {

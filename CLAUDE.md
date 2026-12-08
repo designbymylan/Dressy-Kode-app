@@ -1001,7 +1001,14 @@ dessin** (`ui/Rating.tsx`, `state/notes.ts`) : trois notes de 1 à 5 (le temps,
 la qualité, le rendu final), une fois par pièce dessinée, modifiables ; table
 `piece_ratings` (migration `note_dessin`, appliquée le 18/11, version `20261118171635`), moyennes
 dans la vue `piece_ratings_summary`. Kodi ne les lit pas. Registre RGPD §7
-quater, export `notes_des_dessins`. Les entrées « Partager » de la fiche
+quater, export `notes_des_dessins`. **Le site est aligné le 08/12** : « Noter le
+dessin » dans « Cette pièce » de la fiche (`PieceSheet.tsx`, `RatingForm`,
+`.rate*` dans `globals.css`), seulement pour une pièce qui a une image ; trois
+lignes de cinq étoiles en boutons radio (flèches du clavier, cibles de 44 px),
+bouton allumé quand les trois notes sont données, « Ta note : 4,3 sur 5 » dans
+la ligne ensuite. Action `ratePieceDrawing` (`app/actions.ts`, même upsert que
+l'app), notes lues par la page du dressing, règles dans `lib/notes.ts` (copie
+de `mobile/src/state/notes.ts`). Planche : `/apercu/dressing`, le sweat. Les entrées « Partager » de la fiche
 (icône de l'en-tête, « À une amie » sur la carte des pièces qui dorment) sont
 retirées aussi ; l'écran `Share` et sa route restent, sans entrée.
 
