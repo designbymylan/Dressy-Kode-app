@@ -7,6 +7,9 @@
 import type { Bloc, Contexte } from '@/lib/contexte';
 import type { OutfitPiece } from '@/lib/kode';
 import type { HomePiece } from '@/lib/outfits';
+import type { Piece } from '@/lib/garments';
+import type { NoteDessin } from '@/lib/notes';
+import type { WearStat } from '@/components/PieceSheet';
 import { parisDay } from '@/lib/dates';
 
 const piece = (
@@ -75,3 +78,26 @@ export function contexteFictif(): Contexte {
     fete: bloc({ prenoms: 'Hubert' }, 'Fête du jour : calendrier'),
   };
 }
+
+/** La couleur de l'étiquette de chaque pièce (fiche de la pièce). */
+const COULEUR_FICHE: Record<string, string> = { m1: 'camel', m6: 'anthracite', h1: 'gris', h2: 'creme', h3: 'ciel', b1: 'gris', b2: 'noir', b3: 'gris', r3: 'vert', c1: 'marron', c5: 'noir', a1: 'camel', a5: 'marron' };
+/** Quelques étiquettes remplies, pour voir la fiche avec et sans informations. */
+const ETIQUETTE: Record<string, Partial<Piece>> = {
+  m1: { material: 'coton', size: 'M', fit: 'droite', season: 'mi_saison', price: 12900, liked: true },
+  h1: { size: 'S', season: 'toute_annee', price: 3990 },
+};
+/** Une pièce déjà notée, pour voir « Ta note » et les notes qui se rouvrent. */
+export const NOTES_FICHE: Record<string, NoteDessin> = { h1: { temps: 4, qualite: 5, rendu: 4 } };
+
+/** Les pièces d'Alice telles que la fiche les lit (planches du dressing et de l'accueil). */
+export function piecesDeFiche(list: HomePiece[] = PIECES, now = Date.now()): Piece[] {
+  return list.map((p) => ({
+    id: p.id, name: p.name, category_id: p.category_id, kind: p.kind, colors: COULEUR_FICHE[p.id] ? [COULEUR_FICHE[p.id]] : [], url: p.url,
+    created_at: new Date(now - p.addedDaysAgo * 86_400_000).toISOString(), brand: null, size: null, fit: null, material: null, season: null, reports: 0,
+    price: p.price ?? null, liked: false,
+    ...ETIQUETTE[p.id],
+  }));
+}
+
+export const statsDeFiche = (list: HomePiece[] = PIECES): Record<string, WearStat> =>
+  Object.fromEntries(list.map((p) => [p.id, { wears: p.wears, last: p.lastWorn === null ? null : parisDay(-p.lastWorn) }]));

@@ -8,7 +8,7 @@ import { TabBar } from '@/components/TabBar';
 import { parisDay } from '@/lib/dates';
 import { AVIS } from '@/lib/politique';
 import { DEFAULT_MODULES, MODULES_COOKIE, parseModules } from '@/lib/modules';
-import { MOTS, PIECES, contexteFictif, outfit } from '../fixtures';
+import { MOTS, NOTES_FICHE, PIECES, contexteFictif, outfit, piecesDeFiche, statsDeFiche } from '../fixtures';
 
 /**
  * Planche de l'accueil, sans compte ni base : le même HomeView que
@@ -64,6 +64,7 @@ export default async function ApercuAccueil({ searchParams }: { searchParams: Pr
     week,
     trip: null,
     contexte,
+    fiche: { pieces: piecesDeFiche(pieces), stats: statsDeFiche(pieces), notes: NOTES_FICHE, generation: null },
   };
 
   return (

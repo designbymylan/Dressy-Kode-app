@@ -525,7 +525,16 @@ formes et les mêmes jetons :
   `/apercu/calendrier`, `/apercu/dressing`, nourries de `app/apercu/fixtures.ts`
   (fermées sauf `DRESSY_APERCU=1`).
 - Pas encore sur le web : création de voyage, recherche et filtres du
-  dressing, fiche d'une pièce depuis l'accueil.
+  dressing.
+- **Fiche d'une pièce depuis l'accueil (08/12)** : toucher une pièce d'À
+  redécouvrir, Tendance, Le plus porté ou Nouveautés ouvre la même feuille que
+  le dressing, sur l'accueil, née de la vignette (`HomePieces.tsx` :
+  `HomePieces` porte la feuille, `PieceLink` ouvre ; sans JavaScript, le lien
+  mène au dressing). `loadHome` lit aussi les générations et les notes
+  (`Home.fiche`). La règle « Va avec N pièces » vit dans `lib/wardrobe.ts`
+  (`goesWith`) et compte tout le dressing (elle ne comptait que l'onglet
+  ouvert). La tenue du jour garde ses gestes (glisser, voisines) et n'ouvre
+  pas de fiche.
 - **Sections et Personnaliser alignés le 08/12** : Le plus porté (classement à
   barres), Nouveautés (mosaïque, trois semaines au plus) et Ton mois (bloc
   plein : pièces sorties en 30 jours, part du dressing portée en 90 jours,

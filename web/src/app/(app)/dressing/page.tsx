@@ -162,7 +162,7 @@ export default async function Dressing({
             />
           </div>
 
-          <DressingRails rails={shown} stats={stats} notes={notes} generation={generation} layout={layout} now={new Date().toISOString()} />
+          <DressingRails rails={shown} everything={items} stats={stats} notes={notes} generation={generation} layout={layout} now={new Date().toISOString()} />
 
           <div className="rise" style={{ '--i': 2 + rails.length, display: 'grid', gap: 10 } as CSSProperties}>
             <Link href="/dressing/ajouter" className="btn btn-primary btn-block">

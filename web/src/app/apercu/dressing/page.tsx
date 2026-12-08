@@ -5,7 +5,7 @@ import { DressingBar } from '@/components/DressingBar';
 import { DressingRails, type WearStat } from '@/components/DressingRails';
 import { TabBar } from '@/components/TabBar';
 import { Screen, Title } from '@/components/ui';
-import { PIECES } from '../fixtures';
+import { NOTES_FICHE, PIECES, piecesDeFiche } from '../fixtures';
 
 /**
  * Planche du dressing, sans compte ni base : les onglets, le choix grille ou
@@ -16,26 +16,14 @@ import { PIECES } from '../fixtures';
  */
 export const dynamic = 'force-dynamic';
 
-const COLOUR: Record<string, string> = { m1: 'camel', m6: 'anthracite', h1: 'gris', h2: 'creme', h3: 'ciel', b1: 'gris', b2: 'noir', b3: 'gris', r3: 'vert', c1: 'marron', c5: 'noir', a1: 'camel', a5: 'marron' };
 const TAB_LABEL: Record<string, string> = { vestes: 'Manteaux' };
-/** Quelques étiquettes remplies, pour voir la fiche avec et sans informations. */
-const LABEL: Record<string, Partial<Piece>> = {
-  m1: { material: 'coton', size: 'M', fit: 'droite', season: 'mi_saison', price: 12900, liked: true },
-  h1: { size: 'S', season: 'toute_annee', price: 3990 },
-};
-/** Une pièce déjà notée, pour voir « Ta note » et les notes qui se rouvrent. */
-const NOTES = { h1: { temps: 4, qualite: 5, rendu: 4 } };
 
 export default async function ApercuDressing({ searchParams }: { searchParams: Promise<{ cat?: string; vue?: string }> }) {
   if (process.env.DRESSY_APERCU !== '1') notFound();
   const { cat, vue } = await searchParams;
   const now = Date.now();
 
-  const items: Piece[] = PIECES.map((p) => ({
-    id: p.id, name: p.name, category_id: p.category_id, kind: p.kind, colors: [COLOUR[p.id]], url: p.url,
-    created_at: new Date(now - p.addedDaysAgo * 86_400_000).toISOString(), brand: null, size: null, fit: null, material: null, season: null, reports: 0, price: null, liked: false,
-    ...LABEL[p.id],
-  }));
+  const items: Piece[] = piecesDeFiche(PIECES, now);
   const stats: Record<string, WearStat> = Object.fromEntries(PIECES.map((p) => [p.id, { wears: p.wears, last: null }]));
 
   const layout = vue === 'portants' ? 'portants' : 'grille';
@@ -57,7 +45,7 @@ export default async function ApercuDressing({ searchParams }: { searchParams: P
           count={shown.reduce((n, r) => n + r.pieces.length, 0)}
           base="/apercu/dressing"
         />
-        <DressingRails rails={shown} stats={stats} notes={NOTES} layout={layout} now={new Date(now).toISOString()} />
+        <DressingRails rails={shown} everything={items} stats={stats} notes={NOTES_FICHE} layout={layout} now={new Date(now).toISOString()} />
       </Screen>
       <TabBar active="/dressing" />
     </>

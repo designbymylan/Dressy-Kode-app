@@ -12,6 +12,7 @@ import { WeatherIcon } from '@/components/WeatherIcon';
 import { Icon } from '@/components/icons';
 import { Screen, Card } from '@/components/ui';
 import { AvisBand } from '@/components/AvisBand';
+import { HomePieces } from '@/components/HomePieces';
 import type { Avis } from '@/lib/avis';
 
 const WORD = { soleil: 'soleil', nuages: 'nuageux', pluie: 'pluie', averses: 'averses' } as const;
@@ -115,7 +116,7 @@ export function HomeView({
           <Link href="/dressing/ajouter" className="btn btn-primary btn-block">Ajouter la pièce qui manque</Link>
         </Card>
       ) : (
-        <>
+        <HomePieces data={home.fiche}>
           {modules.filter((m) => m.on).map((m, k) => {
             const i = k + 1;
             const section: Record<HomeModule, () => ReactNode> = {
@@ -134,7 +135,7 @@ export function HomeView({
             <Icon name="sliders" size={16} />
             Personnaliser l’accueil
           </Link>
-        </>
+        </HomePieces>
       )}
     </Screen>
   );

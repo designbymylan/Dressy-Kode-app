@@ -134,3 +134,21 @@ export function iconFor(categoryId: string, kind?: string | null): string {
 export function isKnownKind(categoryId: string, kind: string): boolean {
   return Boolean(kindOf(categoryId, kind));
 }
+
+/** Ce qui va avec une pièce : une règle simple et lisible (même esprit que l'app mobile). */
+const GOES: Record<string, string[]> = {
+  vestes: ['hauts', 'bas', 'robes'],
+  hauts: ['bas', 'vestes', 'chaussures'],
+  bas: ['hauts', 'vestes', 'chaussures'],
+  robes: ['vestes', 'chaussures', 'sacs', 'bijoux'],
+  chaussures: ['bas', 'robes'],
+  sacs: ['robes', 'hauts', 'bas', 'vestes'],
+  bijoux: ['robes', 'hauts', 'vestes'],
+  accessoires: ['hauts', 'bas', 'vestes', 'robes'],
+};
+
+/** Le nombre de pièces du dressing qui vont avec celle-ci (« Va avec 6 pièces », fiche de la pièce). */
+export function goesWith(p: { id: string; category_id: string }, all: { id: string; category_id: string }[]): number {
+  const ok = GOES[p.category_id] ?? [];
+  return all.filter((q) => q.id !== p.id && ok.includes(q.category_id)).length;
+}

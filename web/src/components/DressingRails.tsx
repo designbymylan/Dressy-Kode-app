@@ -5,6 +5,7 @@ import type { Piece } from '@/lib/garments';
 import type { Generation } from '@/lib/generations';
 import type { NoteDessin } from '@/lib/notes';
 import { COLOURS } from '@/lib/onboarding';
+import { goesWith } from '@/lib/wardrobe';
 import { PieceArt, pieceKindLabel } from '@/components/PieceArt';
 import { PieceSheet, type WearStat } from '@/components/PieceSheet';
 import { Icon } from '@/components/ui';
@@ -18,17 +19,6 @@ const FRESH_MS = 20 * 60 * 1000;
 const NEW_MS = 14 * 24 * 3600 * 1000;
 const SEEN_KEY = 'dk-portant-vues';
 
-/** Ce qui va avec une pièce : une règle simple et lisible (même esprit que l'app mobile). */
-const GOES: Record<string, string[]> = {
-  vestes: ['hauts', 'bas', 'robes'],
-  hauts: ['bas', 'vestes', 'chaussures'],
-  bas: ['hauts', 'vestes', 'chaussures'],
-  robes: ['vestes', 'chaussures', 'sacs', 'bijoux'],
-  chaussures: ['bas', 'robes'],
-  sacs: ['robes', 'hauts', 'bas', 'vestes'],
-  bijoux: ['robes', 'hauts', 'vestes'],
-  accessoires: ['hauts', 'bas', 'vestes', 'robes'],
-};
 
 function readSeen(): Set<string> {
   try {
@@ -59,6 +49,7 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('
 export function DressingRails({
   rails,
   stats,
+  everything,
   notes = {},
   generation = null,
   layout = 'portants',
@@ -66,6 +57,8 @@ export function DressingRails({
 }: {
   rails: RailView[];
   stats: Record<string, WearStat>;
+  /** Tout le dressing, pour « Va avec N pièces » (les portants montrés peuvent n'être qu'une catégorie). */
+  everything?: Piece[];
   /** Les notes déjà données aux dessins, par pièce. */
   notes?: Record<string, NoteDessin>;
   generation?: Generation | null;
@@ -92,7 +85,7 @@ export function DressingRails({
   }, [rails]);
 
   const all = rails.flatMap((r) => r.pieces);
-  const goes = (p: Piece) => all.filter((q) => q.id !== p.id && (GOES[p.category_id] ?? []).includes(q.category_id)).length;
+  const goes = (p: Piece) => goesWith(p, everything ?? all);
 
   // La grille : toutes les pièces choisies, les plus récentes d'abord, avec leur étiquette (Nouveau, Jamais portée) et leurs ports.
   const grid = [...all].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));

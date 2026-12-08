@@ -5,6 +5,7 @@ import { parisDay } from '@/lib/dates';
 import { usageRate, type HomePiece } from '@/lib/outfits';
 import { Icon } from '@/components/icons';
 import { PieceImage } from '@/components/HomeToday';
+import { PieceLink } from '@/components/HomePieces';
 
 /**
  * Les sections de l'accueil sous « Ta semaine » : la bulle de Kodi, les
@@ -38,10 +39,10 @@ export function Sleeping({ list, i }: { list: HomePiece[]; i: number }) {
           const days = p.lastWorn ?? p.addedDaysAgo;
           return (
             <li key={p.id}>
-              <Link href="/dressing" className="arch" aria-label={`${p.name}, ${p.lastWorn === null ? `jamais portée, ajoutée il y a ${days} jours` : `portée il y a ${days} jours`}`}>
-                <span className="arch__art"><PieceImage p={p} size={88} /></span>
+              <PieceLink id={p.id} className="arch" label={`${p.name}, ${p.lastWorn === null ? `jamais portée, ajoutée il y a ${days} jours` : `portée il y a ${days} jours`}`}>
+                <span className="arch__art" data-origin><PieceImage p={p} size={88} /></span>
                 <span className="arch__days"><span className="stat">{days}</span> <span className="home-kicker">jours</span></span>
-              </Link>
+              </PieceLink>
             </li>
           );
         })}
@@ -67,9 +68,9 @@ export function Trend({ trend, owned, i }: { trend: Tendance | null; owned: Home
       <p className="home-trend__line">{`${line} · ${n > 1 ? `${n} pièces chez toi` : 'une pièce chez toi'}`}</p>
       <div className="home-trend__circles" style={{ '--n': circles.length } as CSSProperties}>
         {circles.map((p, k) => (
-          <Link key={p.id} href="/dressing" className="trend-circle" aria-label={p.name} style={{ '--k': k } as CSSProperties}>
+          <PieceLink key={p.id} id={p.id} className="trend-circle" label={p.name} style={{ '--k': k } as CSSProperties}>
             <PieceImage p={p} size={74} />
-          </Link>
+          </PieceLink>
         ))}
         <Link href={`/tenues/nouvelle?avec=${owned[0].id}`} className="trend-compose" aria-label={`Composer une tenue : ${trend.libelle.toLowerCase()}`}>
           <Icon name="sparkle" size={22} />
@@ -93,9 +94,9 @@ export function MostWorn({ pieces, i }: { pieces: HomePiece[]; i: number }) {
       <ol className="home-rank">
         {list.map((p, k) => (
           <li key={p.id}>
-            <Link href="/dressing" className="home-rank__row" aria-label={`${k + 1}, ${p.name}, ${p.wears} port${p.wears > 1 ? 's' : ''}`}>
+            <PieceLink id={p.id} className="home-rank__row" label={`${k + 1}, ${p.name}, ${p.wears} port${p.wears > 1 ? 's' : ''}`}>
               <span className="stat home-rank__n" aria-hidden="true">{k + 1}</span>
-              <span className="home-rank__art"><PieceImage p={p} size={50} /></span>
+              <span className="home-rank__art" data-origin><PieceImage p={p} size={50} /></span>
               <span className="home-rank__body">
                 <span className="home-rank__line">
                   <span className="home-rank__name">{p.name}</span>
@@ -105,7 +106,7 @@ export function MostWorn({ pieces, i }: { pieces: HomePiece[]; i: number }) {
                   <span style={{ width: `${Math.round((p.wears / max) * 100)}%` }} />
                 </span>
               </span>
-            </Link>
+            </PieceLink>
           </li>
         ))}
       </ol>
@@ -113,16 +114,20 @@ export function MostWorn({ pieces, i }: { pieces: HomePiece[]; i: number }) {
   );
 }
 
-/** « Aujourd'hui », « Hier », le jour de la semaine, puis « Il y a 12 j » (comme l'app). */
-function addedLabel(n: number): string {
-  if (n <= 0) return 'Aujourd’hui';
-  if (n === 1) return 'Hier';
+/**
+ * « Aujourd'hui », « Hier », le jour de la semaine, puis « Il y a 12 j »
+ * (comme l'app). `long` : la même chose en toutes lettres, pour le lecteur
+ * d'écran (« ajoutée lundi », « ajoutée il y a 12 jours »).
+ */
+function addedLabel(n: number, long = false): string {
+  if (n <= 0) return long ? 'ajoutée aujourd’hui' : 'Aujourd’hui';
+  if (n === 1) return long ? 'ajoutée hier' : 'Hier';
   if (n < 7) {
     const d = new Date(`${parisDay(-n)}T12:00:00Z`);
-    const w = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' }).format(d);
-    return w.charAt(0).toUpperCase() + w.slice(1);
+    const w = new Intl.DateTimeFormat('fr-FR', { weekday: long ? 'long' : 'short', timeZone: 'UTC' }).format(d);
+    return long ? `ajoutée ${w}` : w.charAt(0).toUpperCase() + w.slice(1);
   }
-  return `Il y a ${n} j`;
+  return long ? `ajoutée il y a ${n} jours` : `Il y a ${n} j`;
 }
 
 /** Nouveautés : une mosaïque, une grande vignette et deux petites (trois semaines au plus). */
@@ -152,10 +157,10 @@ export function NewPieces({ pieces, i }: { pieces: HomePiece[]; i: number }) {
         {list.map((p) => {
           const when = addedLabel(p.addedDaysAgo);
           return (
-            <Link key={p.id} href="/dressing" className="home-mosaic__tile" aria-label={`${p.name}, ${when.toLowerCase()}`}>
+            <PieceLink key={p.id} id={p.id} className="home-mosaic__tile" label={`${p.name}, ${addedLabel(p.addedDaysAgo, true)}`}>
               <PieceImage p={p} size={110} />
               <span className="dk-tag home-mosaic__tag">{when}</span>
-            </Link>
+            </PieceLink>
           );
         })}
       </div>

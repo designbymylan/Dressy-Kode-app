@@ -15,6 +15,9 @@ import { outfitViews, OUTFIT_SELECT, type OutfitPiece, type OutfitRow } from '@/
 import { colourHex } from '@/lib/onboarding';
 import { ferieDu, loadContexte, maintenant, semaine, type Contexte, type Weather } from '@/lib/contexte';
 import { cleTenue, evite, suggestOutfits, type HomePiece, type Outfit } from '@/lib/outfits';
+import { loadGeneration } from '@/lib/generations';
+import type { NoteDessin } from '@/lib/notes';
+import type { FicheData } from '@/components/HomePieces';
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -54,6 +57,8 @@ export type Home = {
   week: WeekDay[];
   trip: HomeTrip | null;
   contexte: Contexte | null;
+  /** De quoi ouvrir la fiche d'une pièce sans quitter l'accueil (08/12). */
+  fiche: FicheData;
 };
 
 const DAY_MS = 86_400_000;
@@ -63,7 +68,7 @@ export async function loadHome(supabase: Db, viewer: Viewer): Promise<Home> {
   const today = parisDay(0);
   const since = new Date(Date.now() - 92 * DAY_MS).toISOString();
 
-  const [garments, stats, planned, events, trips, feedback, contexte, wornDays] = await Promise.all([
+  const [garments, stats, planned, events, trips, feedback, contexte, wornDays, generation, notes] = await Promise.all([
     loadPieces(supabase),
     supabase.from('garment_stats').select('garment_id, wear_count, last_worn_on').eq('space_id', viewer.spaceId),
     supabase
@@ -96,6 +101,9 @@ export async function loadHome(supabase: Db, viewer: Viewer): Promise<Home> {
     loadContexte(supabase),
     // Les jours où un port a été noté, sur deux mois : de quoi compter la série.
     supabase.from('wears').select('worn_on, garments!inner(space_id)').eq('garments.space_id', viewer.spaceId).gte('worn_on', parisDay(-62)).lt('worn_on', today),
+    // Pour la fiche d'une pièce ouverte depuis l'accueil : « Image propre » et « Noter le dessin ».
+    loadGeneration(supabase, viewer.spaceId),
+    supabase.from('piece_ratings').select('garment_id, speed, quality, result').eq('space_id', viewer.spaceId),
   ]);
 
   const statOf = new Map(
@@ -184,5 +192,16 @@ export async function loadHome(supabase: Db, viewer: Viewer): Promise<Home> {
     week,
     trip: ((trips.data ?? []) as HomeTrip[])[0] ?? null,
     contexte,
+    fiche: {
+      pieces: garments,
+      stats: Object.fromEntries([...statOf.values()].map((st) => [st.garment_id, { wears: st.wear_count ?? 0, last: st.last_worn_on }])),
+      notes: Object.fromEntries(
+        ((notes.data ?? []) as { garment_id: string; speed: number; quality: number; result: number }[]).map((n) => [
+          n.garment_id,
+          { temps: n.speed, qualite: n.quality, rendu: n.result } satisfies NoteDessin,
+        ]),
+      ),
+      generation,
+    },
   };
 }
