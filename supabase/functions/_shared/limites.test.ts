@@ -69,11 +69,13 @@ check('generation_quota et generation_log fermées au client',
 
 // Les conditions générales (07/11) annoncent les mêmes prix et limites que les offres.
 const conditions = read('../../../mobile/src/data/legal.ts');
-const cg = conditions.slice(conditions.indexOf('export const CONDITIONS'));
+// euros() met une espace insécable avant « € », les conditions une espace simple.
+const sp = (s: string) => s.replace(/\u00a0|\u202f/g, ' ');
+const cg = sp(conditions.slice(conditions.indexOf('export const CONDITIONS')));
 check('conditions : prix des abonnements',
-  web.PLANS.every((p) => cg.includes(`${p.name} à ${web.euros(p.cents.mois)}`)), true);
+  web.PLANS.every((p) => cg.includes(sp(`${p.name} à ${web.euros(p.cents.mois)}`))), true);
 check('conditions : prix des packs de places',
-  web.PLACE_PACKS.every((p) => cg.includes(`+${p.places} places à ${web.euros(p.cents)}`)), true);
+  web.PLACE_PACKS.every((p) => cg.includes(sp(`+${p.places} places à ${web.euros(p.cents)}`))), true);
 check('conditions : 15 / 50 / 100 pièces et 4 générations offertes',
   ['15 pièces', '50 pièces', '100 pièces', '4 générations offertes'].every((x) => cg.includes(x)), true);
 
