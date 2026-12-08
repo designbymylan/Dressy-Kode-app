@@ -11,8 +11,8 @@ import { CATEGORIES } from '@/lib/wardrobe';
 import { parisDay } from '@/lib/dates';
 import { usageLine, usageOf, WINDOW_DAYS } from '@/lib/usage';
 import { JobList } from '@/components/JobList';
-import { DressingRails, type WearStat } from '@/components/DressingRails';
-import { DressingBar } from '@/components/DressingBar';
+import type { WearStat } from '@/components/DressingRails';
+import { DressingBrowser } from '@/components/DressingBrowser';
 import { Screen, Title, Card, Cut, Icon, ICON, ProgressBar } from '@/components/ui';
 
 /** Les noms des onglets : courts, comme sur l'app mobile. */
@@ -72,8 +72,6 @@ export default async function Dressing({
   const layout = vue === 'portants' ? 'portants' : 'grille';
   const filled = rails.filter((r) => r.pieces.length > 0);
   const current = filled.some((r) => r.id === cat) ? (cat as string) : 'tout';
-  const shown = filled.filter((r) => current === 'tout' || r.id === current);
-  const shownCount = shown.reduce((n, r) => n + r.pieces.length, 0);
 
   // La barre de progression : la part du dressing portée ces 90 derniers jours.
   const usage = usageOf(items, Object.fromEntries(Object.entries(stats).map(([id, st]) => [id, st.last])), CATEGORIES, parisDay(-WINDOW_DAYS));
@@ -153,16 +151,17 @@ export default async function Dressing({
         </Card>
       ) : (
         <>
-          <div className="rise" style={{ '--i': 2, display: 'flex', flexDirection: 'column', gap: 12 } as CSSProperties}>
-            <DressingBar
-              tabs={filled.map((r) => ({ id: r.id, label: TAB_LABEL[r.id] ?? r.label }))}
-              current={current}
-              layout={layout}
-              count={shownCount}
-            />
-          </div>
-
-          <DressingRails rails={shown} everything={items} stats={stats} notes={notes} generation={generation} layout={layout} now={new Date().toISOString()} />
+          <DressingBrowser
+            rails={filled}
+            current={current}
+            tabs={filled.map((r) => ({ id: r.id, label: TAB_LABEL[r.id] ?? r.label }))}
+            layout={layout}
+            everything={items}
+            stats={stats}
+            notes={notes}
+            generation={generation}
+            now={new Date().toISOString()}
+          />
 
           <div className="rise" style={{ '--i': 2 + rails.length, display: 'grid', gap: 10 } as CSSProperties}>
             <Link href="/dressing/ajouter" className="btn btn-primary btn-block">

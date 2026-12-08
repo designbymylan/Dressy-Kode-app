@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
 import type { Piece } from '@/lib/garments';
 import { CATEGORIES } from '@/lib/wardrobe';
-import { DressingBar } from '@/components/DressingBar';
-import { DressingRails, type WearStat } from '@/components/DressingRails';
+import type { WearStat } from '@/components/DressingRails';
+import { DressingBrowser } from '@/components/DressingBrowser';
 import { TabBar } from '@/components/TabBar';
 import { Screen, Title } from '@/components/ui';
-import { NOTES_FICHE, PIECES, piecesDeFiche } from '../fixtures';
+import { NOTES_FICHE, PIECES, piecesDeFiche, statsDeFiche } from '../fixtures';
 
 /**
  * Planche du dressing, sans compte ni base : les onglets, le choix grille ou
@@ -24,13 +24,12 @@ export default async function ApercuDressing({ searchParams }: { searchParams: P
   const now = Date.now();
 
   const items: Piece[] = piecesDeFiche(PIECES, now);
-  const stats: Record<string, WearStat> = Object.fromEntries(PIECES.map((p) => [p.id, { wears: p.wears, last: null }]));
+  const stats: Record<string, WearStat> = statsDeFiche(PIECES);
 
   const layout = vue === 'portants' ? 'portants' : 'grille';
   const rails = CATEGORIES.map((c) => ({ id: c.id, label: c.label, icon: c.icon, pieces: items.filter((g) => g.category_id === c.id) }));
   const filled = rails.filter((r) => r.pieces.length > 0);
   const current = filled.some((r) => r.id === cat) ? (cat as string) : 'tout';
-  const shown = filled.filter((r) => current === 'tout' || r.id === current);
 
   return (
     <>
@@ -38,14 +37,17 @@ export default async function ApercuDressing({ searchParams }: { searchParams: P
         <Title sub={`${items.length} pièces dans l’espace d’Alice`}>
           <em className="accent">Dressing</em>
         </Title>
-        <DressingBar
-          tabs={filled.map((r) => ({ id: r.id, label: TAB_LABEL[r.id] ?? r.label }))}
+        <DressingBrowser
+          rails={filled}
           current={current}
+          tabs={filled.map((r) => ({ id: r.id, label: TAB_LABEL[r.id] ?? r.label }))}
           layout={layout}
-          count={shown.reduce((n, r) => n + r.pieces.length, 0)}
+          everything={items}
+          stats={stats}
+          notes={NOTES_FICHE}
+          now={new Date(now).toISOString()}
           base="/apercu/dressing"
         />
-        <DressingRails rails={shown} everything={items} stats={stats} notes={NOTES_FICHE} layout={layout} now={new Date(now).toISOString()} />
       </Screen>
       <TabBar active="/dressing" />
     </>

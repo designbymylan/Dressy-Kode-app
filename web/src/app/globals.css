@@ -2495,6 +2495,42 @@ a.home-chip::after { content: ''; position: absolute; inset: -6px 0; }
 .dress-view { display: flex; gap: 6px; }
 .dress-view .icon-btn { width: 44px; height: 44px; }
 .dress-view .icon-btn[aria-current='page'] { background: var(--blue-glass); color: #000000; border-color: rgba(255, 255, 255, 0.75); box-shadow: var(--blue-shadow); }
+/* Recherche et filtres du dressing (08/12, comme l'app). */
+.dress-tools { display: flex; align-items: center; gap: 6px; }
+.dress-filter { min-height: 44px; padding: 0 14px; }
+.dress-filter[data-on] { background: var(--blue-glass); color: #000000; border-color: rgba(255, 255, 255, 0.7); font-weight: 600; }
+.dress-search { display: flex; align-items: center; gap: 6px; animation: dress-search-in 240ms var(--ease); }
+.dress-search__field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--stage);
+  color: var(--muted);
+  transition: border-color 200ms var(--ease);
+}
+.dress-search__field:focus-within { border-color: var(--blue-ink); box-shadow: 0 0 0 4px var(--blue-soft); }
+.dress-search__field input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; outline: none; }
+.dress-search__field input::placeholder { color: var(--muted); }
+.dress-search__field input::-webkit-search-cancel-button { cursor: pointer; }
+.dress-search__cancel { min-height: 44px; padding: 0 10px; }
+@keyframes dress-search-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.dress-none { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 28px 20px; }
+.dress-none__icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--stage); color: var(--muted); margin-bottom: 4px; }
+.dress-none .btn { margin-top: 6px; }
+.dress-filters { display: flex; flex-direction: column; gap: 20px; }
+.dress-filters__group { display: flex; flex-direction: column; gap: 10px; }
+.dress-filters__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.dress-filters__chips .chip { min-height: 44px; }
+.dress-filters__dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18); }
+.dress-filters__count { font-family: var(--font-mono); font-size: 11px; opacity: 0.6; }
+.dress-filters__foot { display: flex; align-items: center; gap: 12px; position: sticky; bottom: -24px; padding-block: 12px 0; background: linear-gradient(to bottom, transparent, var(--glass-strong) 30%); }
+@media (prefers-reduced-motion: reduce) { .dress-search { animation: none; } }
 
 .dress-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .dress-grid .piece { text-align: left; align-items: stretch; }
