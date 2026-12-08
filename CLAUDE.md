@@ -524,8 +524,17 @@ formes et les mêmes jetons :
 - **Planches sans compte** pour contrôler ces écrans : `/apercu/accueil`,
   `/apercu/calendrier`, `/apercu/dressing`, nourries de `app/apercu/fixtures.ts`
   (fermées sauf `DRESSY_APERCU=1`).
-- Pas encore sur le web : création de voyage, recherche et filtres du
-  dressing.
+- Pas encore sur le web : création de voyage.
+- **Recherche et filtres du dressing (08/12)**, comme l'app : la loupe ouvre un
+  champ au-dessus des onglets (nom, couleurs, matière, marque, catégorie et
+  type, sans casse ni accents, chaque mot doit se trouver), « Filtrer » une
+  feuille (usage : jamais portées ou oubliées depuis 3 mois ; couleur parmi
+  celles du dressing ; saison ; tri) dont le bouton dit combien de pièces elle
+  montrera. Tout se fait dans le navigateur sur les pièces déjà chargées
+  (`DressingBrowser.tsx`, règles dans `lib/filtres.ts`, `npm run
+  test:dressing`) ; catégorie et vue restent dans l'adresse, la recherche et
+  les filtres suivent d'un onglet à l'autre mais pas d'une visite à l'autre.
+  Planche : `/apercu/dressing`.
 - **Fiche d'une pièce depuis l'accueil (08/12)** : toucher une pièce d'À
   redécouvrir, Tendance, Le plus porté ou Nouveautés ouvre la même feuille que
   le dressing, sur l'accueil, née de la vignette (`HomePieces.tsx` :

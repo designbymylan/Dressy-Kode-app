@@ -54,6 +54,7 @@ export function DressingRails({
   generation = null,
   layout = 'portants',
   now = '',
+  order,
 }: {
   rails: RailView[];
   stats: Record<string, WearStat>;
@@ -66,6 +67,8 @@ export function DressingRails({
   layout?: 'portants' | 'grille';
   /** L'instant du serveur : « Nouveau » se décide dessus, pour que le serveur et le navigateur disent la même chose. */
   now?: string;
+  /** L'ordre de la grille quand un tri ou une recherche le décide (identifiants) ; sinon les plus récentes d'abord. */
+  order?: string[];
 }) {
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<Piece | null>(null);
@@ -88,7 +91,8 @@ export function DressingRails({
   const goes = (p: Piece) => goesWith(p, everything ?? all);
 
   // La grille : toutes les pièces choisies, les plus récentes d'abord, avec leur étiquette (Nouveau, Jamais portée) et leurs ports.
-  const grid = [...all].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  const rank = order ? new Map(order.map((id, i) => [id, i])) : null;
+  const grid = [...all].sort(rank ? (a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0) : (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const isNew = (p: Piece) => !!now && Date.parse(now) - Date.parse(p.created_at) < NEW_MS;
   const sub = (p: Piece) => {
     const n = stats[p.id]?.wears ?? 0;
