@@ -24,6 +24,13 @@ export function PhotoScan({
   // Proportions réelles de la photo, lues au chargement : les cadres sont
   // placés en pourcentages, ils tombent juste quelle que soit la taille.
   const [ratio, setRatio] = useState(0.75);
+  const [broken, setBroken] = useState(false);
+
+  // Photo effacée (30 jours) ou illisible : un grand cadre vide avec un repère
+  // flottant ne montre rien. On ne garde le scan que s'il y a une photo, ou
+  // tant que Kodi la regarde. Les lignes des pièces, dessous, restent.
+  if ((!photo || broken) && !scanning) return null;
+
   const framed = pieces.filter((p) => p.box);
   const done = framed.filter((p) => p.state === 'done').length;
 
@@ -45,6 +52,7 @@ export function PhotoScan({
         <img
           src={photo}
           alt=""
+          onError={() => setBroken(true)}
           onLoad={(e) => {
             const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
             if (w && h) setRatio(w / h);
