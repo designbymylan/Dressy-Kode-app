@@ -1069,7 +1069,14 @@ Preppy, Gorpcore, Streetwear (`STYLE_CARDS`, `state/profile.ts`).
   Elles illustrent l'étape et n'entrent jamais dans un espace ; le dressing
   vide d'un compte garde ses cintres vides (règle du 03/10).
 - **Données** : identifiants `slug` du nom (`y2k`, `old_money`…), les mêmes sur
-  le site (`STYLES`, `web/src/lib/onboarding.ts`, encore avec des icônes). Un
+  le site (`STYLES`, `web/src/lib/onboarding.ts`). **Le site est aligné le
+  08/12** : `StyleGrid` (`components/Onboarding.tsx`, `.style-card` dans
+  `globals.css`), mêmes photos copiées dans `web/public/styles/` et listées
+  dans `web/src/lib/styles.ts` (à recopier si l'outil en change), tirage dans
+  le navigateur (le serveur rend la première tenue), trois styles au plus,
+  numérotés ; les tuiles Femme et Homme montrent les tenues de `RAYON_TENUES`.
+  « Je préfère ne pas dire » pioche dans les deux rayons. Planche :
+  `/apercu/questionnaire?rayon=femme|homme`. Un
   ancien style déjà enregistré reste lisible mais ne se choisit plus. Kodi
   connaît chaque style (`kode/prompt.ts`, « Les styles que la personne peut
   choisir »).

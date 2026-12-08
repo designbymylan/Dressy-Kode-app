@@ -10,6 +10,7 @@ import {
 import { saveStyleProfile } from '@/app/actions';
 import { GlossIcon } from '@/components/Gloss';
 import { ICON, Icon } from '@/components/ui';
+import { MAX_STYLES, RAYON_TENUES, STYLE_NOTES, premieresTenues, tirerTenues } from '@/lib/styles';
 
 const STEPS = [
   'identite', 'objectifs', 'style', 'pieces', 'bijoux', 'accessoires',
@@ -62,8 +63,8 @@ const tileStyle = (on: boolean, columns: number): CSSProperties => ({
 });
 
 function Tile({
-  option, on, onPick, columns, single, tone,
-}: { option: Option; on: boolean; onPick: () => void; columns: number; single?: boolean; tone: number }) {
+  option, on, onPick, columns, single, tone, photos,
+}: { option: Option; on: boolean; onPick: () => void; columns: number; single?: boolean; tone: number; photos?: string[] }) {
   return (
     <button
       type="button"
@@ -73,21 +74,98 @@ function Tile({
       style={tileStyle(on, columns)}
     >
       <Check on={on} />
-      {option.icon ? <GlossIcon d={option.icon} tone={tone} size={46} /> : null}
+      {photos?.length ? (
+        <Tenues sources={photos} height={128} />
+      ) : option.icon ? <GlossIcon d={option.icon} tone={tone} size={46} /> : null}
       <span style={{ fontSize: 12.5, textAlign: 'center', lineHeight: 1.25, fontWeight: 500 }}>{option.label}</span>
     </button>
   );
 }
 
 function TileGrid({
-  options, selected, toggle, columns = 2, single, toneFrom = 0,
-}: { options: Option[]; selected: string[]; toggle: (id: string) => void; columns?: number; single?: boolean; toneFrom?: number }) {
+  options, selected, toggle, columns = 2, single, toneFrom = 0, photos,
+}: { options: Option[]; selected: string[]; toggle: (id: string) => void; columns?: number; single?: boolean; toneFrom?: number; photos?: Record<string, string[]> }) {
   return (
     <div role={single ? 'radiogroup' : 'group'} style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: 10 }}>
       {options.map((o, i) => (
-        <Tile key={o.id} option={o} columns={columns} single={single} tone={toneFrom + i} on={selected.includes(o.id)} onPick={() => toggle(o.id)} />
+        <Tile key={o.id} option={o} columns={columns} single={single} tone={toneFrom + i} on={selected.includes(o.id)} onPick={() => toggle(o.id)} photos={photos?.[o.id]} />
       ))}
     </div>
+  );
+}
+
+/** De vraies tenues détourées, posées en éventail (« Quels vêtements je te montre ? », comme l'app). */
+function Tenues({ sources, height }: { sources: string[]; height: number }) {
+  const w = Math.round(height * 0.42);
+  const front = sources.length === 3 ? 1 : -1;
+  return (
+    <span aria-hidden="true" style={{ display: 'flex', alignItems: 'flex-end', height }}>
+      {sources.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt=""
+          loading="lazy"
+          style={{ width: w, height, objectFit: 'contain', marginLeft: i ? -Math.round(w * 0.22) : 0, position: 'relative', zIndex: i === front ? 2 : 1 }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Les neuf styles en vraies tenues (18/11 sur l'app, 08/12 sur le site) :
+ * une tenue tirée au hasard par style dans le rayon choisi, le nom et deux ou
+ * trois repères ; trois styles au plus, numérotés dans l'ordre du choix.
+ */
+function StyleGrid({
+  options, selected, onChange, rayon,
+}: { options: Option[]; selected: string[]; onChange: (next: string[]) => void; rayon: string | null }) {
+  const ids = options.map((o) => o.id);
+  // Le serveur rend la première tenue de chaque style ; le navigateur tire ensuite au hasard.
+  const [tenues, setTenues] = useState(() => premieresTenues(ids, rayon));
+  const [warn, setWarn] = useState(false);
+  useEffect(() => { setTenues(tirerTenues(ids, rayon)); }, [rayon]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toggle = (id: string) => {
+    const on = selected.includes(id);
+    if (!on && selected.length >= MAX_STYLES) { setWarn(true); return; }
+    setWarn(false);
+    onChange(on ? selected.filter((x) => x !== id) : [...selected, id]);
+  };
+
+  return (
+    <>
+      <div role="group" aria-label="Styles" className="style-grid">
+        {options.map((o) => {
+          const on = selected.includes(o.id);
+          const src = tenues[o.id];
+          return (
+            <button
+              key={o.id}
+              type="button"
+              role="checkbox"
+              aria-checked={on}
+              aria-label={`${o.label} : ${STYLE_NOTES[o.id] ?? ''}`}
+              onClick={() => toggle(o.id)}
+              className="style-card"
+            >
+              <span className="style-card__stage">
+                {src ? <img src={src} alt="" loading="lazy" /> : null}
+                {on ? <span className="style-card__order" aria-hidden="true">{selected.indexOf(o.id) + 1}</span> : null}
+              </span>
+              <span className="style-card__text">
+                <strong>{o.label}</strong>
+                <span>{STYLE_NOTES[o.id]}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p role="status" className="small center" style={{ color: 'var(--danger)', minHeight: 20 }}>
+        {warn ? 'Trois au maximum : retire-en un pour en choisir un autre.' : ''}
+      </p>
+    </>
   );
 }
 
@@ -501,7 +579,7 @@ export function Onboarding({ initial, adjusting = false }: { initial: Answers; a
               <span style={{ fontSize: 12, letterSpacing: 0, textTransform: 'uppercase', color: 'var(--muted)' }}>
                 Quels vêtements je te montre ?
               </span>
-              <TileGrid options={GENDERS} selected={a.gender ? [a.gender] : []} toggle={choose('gender')} single toneFrom={3} />
+              <TileGrid options={GENDERS} selected={a.gender ? [a.gender] : []} toggle={choose('gender')} single toneFrom={3} photos={RAYON_TENUES} />
               <button
                 type="button"
                 onClick={() => setA({ ...a, gender: a.gender === 'non_precise' ? null : 'non_precise' })}
@@ -528,8 +606,8 @@ export function Onboarding({ initial, adjusting = false }: { initial: Answers; a
 
         {key === 'style' && !done ? (
           <>
-            <Head title={<>Ton style, tu le décrirais <em className="accent">comment</em> ?</>} lead="Prends ce qui te ressemble." />
-            <TileGrid options={STYLES} selected={a.styles} toggle={toggle('styles')} columns={3} toneFrom={1} />
+            <Head title={<>Ton style, <em className="accent">en 1 à 3 mots</em></>} lead="Choisis ceux qui te ressemblent aujourd’hui." />
+            <StyleGrid options={STYLES} selected={a.styles} onChange={(styles) => setA((prev) => ({ ...prev, styles }))} rayon={a.gender} />
           </>
         ) : null}
 

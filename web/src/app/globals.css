@@ -667,6 +667,29 @@ textarea.input { border-radius: 22px; padding: 14px 18px; }
 }
 [data-file-pick]:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* ---------- Questionnaire : les styles en vraies tenues (08/12, comme l'app du 18/11) ---------- */
+.style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.style-card {
+  display: flex; flex-direction: column; overflow: hidden; padding: 0;
+  border-radius: 22px; border: 1px solid var(--glass-edge);
+  background: var(--glass); color: var(--ink); text-align: left; font: inherit; cursor: pointer;
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  transition: transform 300ms var(--ease-spring), border-color 200ms var(--ease);
+}
+.style-card[aria-checked='true'] { border: 2px solid var(--ink); }
+.style-card:active { transform: scale(0.97); }
+.style-card__stage { position: relative; display: block; flex: none; aspect-ratio: 1 / 1.32; overflow: hidden; background: var(--stage); }
+/* L'image est posée dans la scène, jamais l'inverse : toutes les cartes gardent la même hauteur. */
+.style-card__stage img { position: absolute; top: 12px; left: 0; width: 100%; height: calc(100% - 12px); object-fit: contain; display: block; }
+.style-card__order {
+  position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--blue); color: #000000; font-size: 12px; font-weight: 700;
+}
+.style-card__text { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px 10px; }
+.style-card__text strong { font-size: 15px; font-weight: 600; }
+.style-card__text span { font-size: 12px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
 /* ---------- Ajout d'une pièce en deux temps (08/12, comme l'app du 22/11) ---------- */
 .addp-cases { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .addp-case {
