@@ -977,6 +977,15 @@ le repli. Le diagnostic `?verifier` ne regardait pas fal : rien ne l'a signalé.
   automatique (Billing). Sans crédit, le repli marche mais rend moins net
   (contraste, et le dessin dépend de l'intermédiaire).
 - Tests : `deno test -A supabase/functions/dressy-agent/fal-refus.test.ts`.
+- **Deux pièces à la fois (08/12)** : en relançant les pièces en échec, six
+  passages réveillés ensemble ont dépassé le temps de calcul (« CPU Time
+  exceeded ») et ont tous été coupés. C'était aussi la cause des 40 échecs
+  « Kode n'a pas réussi à terminer cette pièce » des 21, 22 et 24/11 (photos
+  à plusieurs pièces). `claim_ai_job` (migration `deux_pieces_a_la_fois`) ne
+  prend une tâche que s'il y en a moins de deux en cours, les découpes avant
+  les dessins ; un passage qui a fini réveille le suivant (`reveillerLaSuite`,
+  `index.ts`). Ne jamais remettre plusieurs tâches en file en espérant
+  qu'elles passent ensemble.
 
 **Menu « Cette pièce » et note du dessin (18/11), demandés par l'utilisateur** :
 le menu de la fiche pièce ne garde que ce qui marche : « Modifier l'étiquette »,

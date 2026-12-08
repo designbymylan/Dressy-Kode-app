@@ -520,16 +520,18 @@ const ATTENTES_DESSIN_MIN = [1, 1, 3, 6, 10];
 /** Délai après lequel `ai_jobs_sweep` remet en file un passage resté en route. */
 const SWEEP_MIN = 4;
 
-async function runOnce() {
+/** Un passage : prend une tâche et la traite. Rend `true` si une tâche a été prise. */
+async function runOnce(): Promise<boolean> {
   if (!IA_ACTIVE) {
     console.log('AI_ENABLED=false : aucune tâche prise, les photos attendent en file');
-    return;
+    return false;
   }
   const started = Date.now();
   const { data, error } = await db.rpc('claim_ai_job');
   if (error) throw new Error(`prise de tâche : ${error.message}`);
   const job = (data as Job[] | null)?.[0];
-  if (!job) return; // file vide : un autre passage l'a déjà prise
+  // File vide, ou déjà deux pièces en cours (`claim_ai_job`, 08/12).
+  if (!job) return false;
 
   const log = (m: string) => console.log(`[${job.id.slice(0, 8)}] ${m} (+${Date.now() - started} ms)`);
   log(`passage ${job.runs}${job.redo ? `, reprise ${job.redo}` : ''}${job.parent_id ? `, pièce repérée sur ${job.parent_id.slice(0, 8)}` : ''}`);
@@ -540,7 +542,7 @@ async function runOnce() {
 
     if (job.garment_id && !job.redo && !job.clean && !job.dessin_auto) {
       await setJob(job, { status: 'done', error: null });
-      return;
+      return true;
     }
     if (job.runs > MAX_RUNS) throw new AgentError(SAY.failed, 'trop de passages');
 
@@ -595,21 +597,40 @@ async function runOnce() {
       log(`dessin en panne passagère, nouvel essai dans ${attente} min (passage ${job.runs}/${MAX_RUNS}) : ${detail}`);
       const reprise = Date.now() + (attente - SWEEP_MIN) * 60_000;
       await db.from('ai_jobs').update({ status: 'generating', error: null, claimed_at: new Date(reprise).toISOString() }).eq('id', job.id);
-      return;
+      return true;
     }
     if (passager(err) && job.runs < REPRISES_PASSAGERES) {
       log(`panne passagère, remise en file (passage ${job.runs}/${REPRISES_PASSAGERES}) : ${detail}`);
       await db.from('ai_jobs').update({ status: 'queued', error: null }).eq('id', job.id);
-      return;
+      return true;
     }
     log(`échec : ${detail}`);
     if (job.dessin_auto && job.garment_id) {
       // Le dessin après la découpe a échoué : la découpe reste, sans message pour la personne.
       await db.from('ai_jobs').update({ status: 'done', error: null, dessin_auto: false }).eq('id', job.id);
-      return;
+      return true;
     }
     // Une reprise ratée laisse la pièce telle qu'elle était : seule la tâche garde la trace.
     await db.from('ai_jobs').update({ status: job.garment_id ? 'done' : 'failed', error: message, clean: false }).eq('id', job.id);
+  }
+  return true;
+}
+
+/**
+ * 08/12 : `claim_ai_job` ne laisse que deux pièces en cours à la fois (six
+ * passages réveillés ensemble dépassaient le temps de calcul et étaient tous
+ * coupés : 40 pièces perdues les 21, 22 et 24/11). Les autres attendent en
+ * file ; un passage qui finit réveille donc le suivant, sans attendre le
+ * ménage de chaque minute. Un passage qui n'a rien pris ne réveille personne.
+ */
+async function reveillerLaSuite() {
+  try {
+    const { count } = await db.from('ai_jobs').select('id', { count: 'exact', head: true }).eq('status', 'queued');
+    if (!count) return;
+    const url = `${Deno.env.get('SUPABASE_URL')}/functions/v1/dressy-agent`;
+    await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(5_000) });
+  } catch (err) {
+    console.warn('réveil du passage suivant :', err instanceof Error ? err.message : err);
   }
 }
 
@@ -646,7 +667,9 @@ Deno.serve(async (req) => {
   if (input?.banc) return lancerBanc(db, input.banc, MODES_AGENT, (p) => EdgeRuntime.waitUntil(p));
 
   EdgeRuntime.waitUntil(
-    runOnce().catch((err) => console.error('passage :', err instanceof Error ? err.message : err)),
+    runOnce()
+      .catch((err) => { console.error('passage :', err instanceof Error ? err.message : err); return true; })
+      .then((pris) => (pris ? reveillerLaSuite() : undefined)),
   );
   return Response.json({ accepted: true }, { status: 202 });
 });
