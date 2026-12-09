@@ -5,15 +5,18 @@ import { createClient } from '@/lib/supabase/server';
 import { getViewer } from '@/lib/space';
 import { ACTIVE_STATUSES, JOB_SELECT, jobsFilter, type JobRow } from '@/lib/jobs';
 import { loadPieces, signAll } from '@/lib/garments';
-import { loadGeneration } from '@/lib/generations';
+import { isCreator, loadGeneration } from '@/lib/generations';
 import type { NoteDessin } from '@/lib/notes';
 import { CATEGORIES } from '@/lib/wardrobe';
 import { parisDay } from '@/lib/dates';
-import { usageLine, usageOf, WINDOW_DAYS } from '@/lib/usage';
+import { usageOf, WINDOW_DAYS } from '@/lib/usage';
 import { JobList } from '@/components/JobList';
 import type { WearStat } from '@/components/DressingRails';
 import { DressingBrowser } from '@/components/DressingBrowser';
-import { Screen, Title, Card, Cut, Icon, ICON, ProgressBar } from '@/components/ui';
+import { Screen, Card, Icon, ICON } from '@/components/ui';
+import { TabHeader } from '@/components/TabHeader';
+import { UsagePanel } from '@/components/UsagePanel';
+import { DressingSearchButton } from '@/components/DressingSearchButton';
 
 /** Les noms des onglets : courts, comme sur l'app mobile. */
 const TAB_LABEL: Record<string, string> = { vestes: 'Manteaux' };
@@ -28,7 +31,7 @@ export default async function Dressing({
   if (!viewer) redirect('/connexion');
   const supabase = await createClient();
 
-  const [items, { data: jobRows }, { data: statRows }, generation, { data: noteRows }] = await Promise.all([
+  const [items, { data: jobRows }, { data: statRows }, generation, { data: noteRows }, { data: limit }] = await Promise.all([
     loadPieces(supabase),
     supabase
       .from('ai_jobs')
@@ -40,6 +43,7 @@ export default async function Dressing({
     loadGeneration(supabase, viewer.spaceId),
     // Les notes données aux dessins (« Noter le dessin », fiche de la pièce).
     supabase.from('piece_ratings').select('garment_id, speed, quality, result').eq('space_id', viewer.spaceId),
+    supabase.rpc('piece_limit', { target: viewer.spaceId }),
   ]);
   const stats: Record<string, WearStat> = Object.fromEntries(
     ((statRows ?? []) as { garment_id: string; wear_count: number | null; last_worn_on: string | null }[])
@@ -71,46 +75,27 @@ export default async function Dressing({
   // La grille d'abord, comme sur l'app mobile ; les portants un toucher plus loin. Onglets : une catégorie, ou tout.
   const layout = vue === 'portants' ? 'portants' : 'grille';
   const filled = rails.filter((r) => r.pieces.length > 0);
-  const current = filled.some((r) => r.id === cat) ? (cat as string) : 'tout';
+  const current = cat === 'favoris' || filled.some((r) => r.id === cat) ? (cat as string) : 'tout';
 
   // La barre de progression : la part du dressing portée ces 90 derniers jours.
   const usage = usageOf(items, Object.fromEntries(Object.entries(stats).map(([id, st]) => [id, st.last])), CATEGORIES, parisDay(-WINDOW_DAYS));
-  const line = usageLine(usage);
+  const since = parisDay(-WINDOW_DAYS);
+  const worn = new Set(Object.entries(stats).filter(([, st]) => st.last && st.last >= since).map(([id]) => id));
+  // Le compte créateur n'a pas de limite (piece_limit rend null) : le compteur dit alors seulement le nombre.
+  const max = typeof limit === 'number' && !(generation && isCreator(generation)) ? limit : null;
+  const order = new Map(CATEGORIES.map((c, i) => [c.id, i]));
 
   return (
     <Screen>
-      <Title sub={`${items.length} pièce${items.length > 1 ? 's' : ''} dans ${viewer.spaceName.toLowerCase()}`}>
-        <em className="accent">Dressing</em>
-      </Title>
+      {/* La capsule du dressing (09/12, comme l'app) : le compteur de places, la loupe, l'ajout. */}
+      <TabHeader
+        title="Dressing"
+        meta={max === null ? `${items.length} pièce${items.length > 1 ? 's' : ''}` : `${items.length} / ${max}`}
+        extra={items.length ? <DressingSearchButton /> : null}
+        actions={[{ icon: 'plus', label: 'Ajouter une pièce', href: '/dressing/ajouter', solid: true }]}
+      />
 
-      {usage.total ? (
-        <Cut close label="Garde-robe exploitée" i={1}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span className="eyebrow">Garde-robe exploitée</span>
-            <p className="stat" style={{ fontSize: 26, lineHeight: 1.1 }}>
-              {usage.worn} sur {usage.total} pièce{usage.total > 1 ? 's' : ''}
-            </p>
-            <span className="small muted">portée{usage.worn > 1 ? 's' : ''} ces {WINDOW_DAYS} derniers jours</span>
-          </div>
-
-          <ProgressBar value={usage.pct} label={`Part de ta garde-robe portée ces ${WINDOW_DAYS} derniers jours`} />
-          <p className="small" style={{ color: 'var(--on-panel-muted)' }}>{line}</p>
-
-          {usage.categories.length > 1 ? (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px 14px', marginTop: 2 }}>
-              {usage.categories.map((c) => (
-                <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0 }}>
-                  <span style={{ display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: 13, fontWeight: 600 }}>
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.label}</span>
-                    <span style={{ color: 'var(--on-panel-muted)', fontWeight: 500 }}>{c.worn}/{c.total}</span>
-                  </span>
-                  <ProgressBar value={c.pct} size="sm" label={`${c.label} : part portée`} />
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </Cut>
-      ) : null}
+      <UsagePanel usage={usage} pieces={[...items].sort((a, b) => (order.get(a.category_id) ?? 99) - (order.get(b.category_id) ?? 99))} worn={worn} />
 
       {sent && working ? (
         <Card strong i={1}>

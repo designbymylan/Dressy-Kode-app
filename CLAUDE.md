@@ -1143,6 +1143,38 @@ Preppy, Gorpcore, Streetwear (`STYLE_CARDS`, `state/profile.ts`).
 - **Tenue du jour : rangées fixées et retirées** (`DressRows`, `ui/outfit.tsx` ; `rangees` dans `state/store.tsx`, gardé sur le téléphone avec `KEPT`, restauré au lancement pour le même espace). Le **cadenas fixe la rangée** sur sa pièce : plus de glissé, plus de voisines, et la pièce reste après « Une autre », l'actualisation et un relancement, jusqu'à ce qu'on la libère (il remplace l'ancien cadenas qui ne gardait que d'une tenue à l'autre, en mémoire). La **croix retire une rangée** de la tenue (au moins deux rangées restent) ; « Je la porte » ne note que les pièces affichées ; une rangée retirée ou absente se remet par une puce en pointillés (« + Veste »). Une tenue déjà portée se lit telle quelle. « Pas pour moi » libère la rangée dont la pièce est refusée, pas les autres.
 - **Fiche pièce** (`screens/Piece.tsx`) : une seule carte d'identité à la place du panneau et de la liste de puces : état, cœur, flèche « Composer » ; **marque** en petites capitales au-dessus du nom (« Ajouter la marque » si elle manque) ; **nom et marque se corrigent sur place** (un toucher, `InlineEdit`) ; puis une grille de caractéristiques (catégorie, couleur, matière, taille, coupe, saison, prix, ancienneté), « Ajouter » là où il manque une information, un toucher ouvre l'étiquette complète. **La marque d'une pièce s'affiche** quand la personne l'a donnée : c'est elle qui l'a écrite, ce n'est pas un texte de l'app. Kodi ne la déduit pas encore de la photo (le repérage l'exclut des noms).
 
+**Le site suit l'app, écran par écran (09/12), demandé par l'utilisateur**
+(« je veux la même version sur les deux »). L'app iPhone fait foi ; le site
+reprend ses formes avec ses propres jetons. Une seule exception, dans l'autre
+sens : **les vêtements de la grille du dressing sont grands, comme sur le
+site** ; l'app les agrandit (`PieceTile`, `ui/bits.tsx` : marge de 18 autour,
+12 en grille serrée, au lieu de 56 % de la vignette).
+
+- **En-tête en capsule sur les cinq onglets du site** (`components/TabHeader.tsx`,
+  `.tabhead` dans `globals.css`) : Accueil (la marque, Personnaliser), Dressing
+  (« 13 / 50 », loupe, ajout en bleu), Calendrier (« Aujourd'hui », le mois par
+  l'icône ; le mois s'appelle Planning, avec un retour), Kodi (questions du mois,
+  nouvelle conversation), Profil (la roue des Réglages). Plus de grand titre ni
+  de sélecteur Semaine / Mois. L'encoche clair / sombre se cache sur ces écrans :
+  le thème se règle dans Réglages.
+- **Profil = Moi de l'app** (`components/MeView.tsx`, calculs dans `lib/moi.ts`,
+  mêmes règles que `screens/Me.tsx`) : photo ronde et nom choisi, trois
+  chiffres (pièces, porté, coût par port ou précision), quatre raccourcis
+  (Ajouter, Habille-moi, Planning, Boutique ou Ton style), carte de membre
+  noire après la première tenue (le compte créateur s'y lit Sapologue sans
+  limite, comme l'app ; le site disait Découverte), Ton style avec l'anneau de
+  précision, Le plus porté. Moins de trois pièces : « Ta première tenue ».
+- **Réglages** (`/moi/reglages`) : ce que Profil gardait (ce que Kodi sait de
+  toi, Mon abonnement et le portail Stripe, apparence, ville, compte, données,
+  déconnexion). Les tarifs sont sur `/offres`.
+- **Dressing** : « Garde-robe exploitée » comme l'app (`components/UsagePanel.tsx` :
+  grand chiffre, une vignette par pièce allumée quand elle est portée, palier
+  suivant par `usageHint`, barres en segments) ; onglet **Favoris** (`?cat=favoris`) ;
+  vignettes à étiquette en verre et cœur (`TileHeart`) ; barre d'outils sans fond.
+- **Étiquettes et puces sans point** (`.home-tag`, `.dot-chip`), comme l'app.
+- Planches : `/apercu/profil` (et `?debut=1`), `/apercu/dressing`, `/apercu/accueil`,
+  `/apercu/calendrier`, `/apercu/kodi`.
+
 **Tenue du jour du site alignée sur l'app (09/12), demandée par l'utilisateur**
 (« le site n'est pas à jour » : la production servait bien le dernier `main`,
 mais la tenue du jour du site datait d'avant le 22/11). `HomeToday.tsx` reprend

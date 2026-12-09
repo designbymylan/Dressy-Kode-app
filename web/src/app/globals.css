@@ -2594,3 +2594,166 @@ a.home-chip::after { content: ''; position: absolute; inset: -6px 0; }
 .trip-bag__piece img { width: 100%; height: 100%; object-fit: contain; filter: var(--piece-shadow); }
 .trip-delete { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; background: var(--stage); }
 .trip-delete__open { align-self: center; }
+
+/* ============================================================
+   En-tête en capsule (09/12), comme l'app (`TabHeader`, ui/layout.tsx) :
+   une capsule de verre dense qui reste en haut de l'onglet, le mot de la
+   page, un compteur, des actions rondes. Sur ces écrans, l'encoche
+   clair / sombre laisse la place : le thème se règle dans Réglages.
+   ============================================================ */
+.screen:has(> .tabhead) { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
+body:has(.tabhead) .dk-notch { display: none; }
+.tabhead {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  z-index: 30;
+  margin-bottom: -6px;
+}
+/* La bande floutée derrière la barre d'état (`ScrollEdge`) : la page ne passe jamais nette sous la capsule. */
+.tabhead::before {
+  content: '';
+  position: absolute;
+  left: -16px; right: -16px;
+  top: calc(-6px - env(safe-area-inset-top, 0px));
+  height: calc(env(safe-area-inset-top, 0px) + 34px);
+  background: linear-gradient(var(--bg) 40%, transparent);
+  pointer-events: none;
+}
+.tabhead__shell {
+  position: relative;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 20px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-glass);
+}
+.tabhead__title { font-family: var(--font-display); font-weight: 300; font-size: 22px; line-height: 26px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tabhead__title--long { font-size: 18px; }
+.tabhead__brand { display: inline-flex; align-items: center; gap: 10px; margin-left: -6px; }
+.tabhead__meta { font-family: var(--font-mono); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 3px; }
+.tabhead__action {
+  width: 44px; height: 44px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background: var(--stage);
+  color: var(--ink);
+  border: 0;
+  cursor: pointer;
+  transition: transform 160ms var(--ease);
+}
+.tabhead__action:active { transform: scale(0.94); }
+.tabhead__action[aria-pressed='true'] { background: var(--blue); color: #000; }
+.tabhead__action--solid { background: var(--blue-glass); box-shadow: var(--blue-shadow); color: #000; }
+
+/* ============================================================
+   Profil (09/12), comme l'écran Moi de l'app (screens/Me.tsx).
+   ============================================================ */
+.me { gap: 14px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.me-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.me-kicker { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.me-edit { padding: 10px 0 10px 12px; margin: -10px 0; }
+.me-who { display: flex; align-items: center; gap: 14px; padding: 4px 4px 0; color: inherit; }
+.me-avatar {
+  position: relative; flex: none; width: 72px; height: 72px; border-radius: 999px;
+  display: grid; place-items: center; background: var(--blue); color: #000;
+  font-family: var(--font-display); font-weight: 300; font-size: 30px;
+}
+.me-avatar img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; }
+.me-avatar__badge {
+  position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 999px;
+  display: grid; place-items: center; background: var(--bg); color: var(--ink); border: 1px solid var(--rule);
+}
+.me-name { font-family: var(--font-display); font-weight: 300; font-size: 26px; line-height: 30px; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.me-handle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-first { gap: 12px; padding: 16px; }
+.me-bar { height: 3px; border-radius: 2px; background: var(--rule); overflow: hidden; }
+.me-bar span { display: block; height: 3px; background: var(--ink); }
+.me-stats { display: flex; padding: 14px 6px; border-radius: var(--r-card); }
+.me-stat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.me-stat + .me-stat { border-left: 1px solid var(--rule); }
+.me-stat__v { font-family: var(--font-display); font-weight: 300; font-size: 26px; line-height: 30px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.me-shortcuts { display: flex; justify-content: space-between; padding: 0 4px; }
+.me-shortcut { width: 76px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; text-align: center; }
+.me-shortcut__ico {
+  width: 48px; height: 48px; border-radius: 999px; display: grid; place-items: center;
+  background: var(--glass-strong); border: 1px solid var(--glass-edge); box-shadow: var(--shadow-glass); color: var(--ink);
+  transition: transform 160ms var(--ease);
+}
+.me-shortcut:active .me-shortcut__ico { transform: scale(0.95); }
+.me-shortcut__ico--solid { background: var(--blue-glass); box-shadow: var(--blue-shadow); border-color: transparent; color: #000; }
+.me-member {
+  display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: var(--r-card);
+  background: var(--panel); color: var(--on-panel);
+}
+.me-member__plan { font-family: var(--font-display); font-weight: 300; font-size: 30px; line-height: 34px; }
+.me-gauge { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.me-gauge__track { position: relative; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--on-panel) 25%, transparent); overflow: hidden; }
+.me-gauge__track span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--on-panel); }
+.me-style { gap: 14px; }
+.me-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.me-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 14px; border-radius: 999px; background: var(--stage); font-size: 13px; font-weight: 500; }
+.me-chip i { width: 9px; height: 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.me-precision { display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--rule); color: inherit; font-weight: 500; }
+.me-ring { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
+.me-ring svg { position: absolute; inset: 0; }
+.me-most { gap: 12px; padding: 14px; }
+.me-most__row { display: flex; gap: 8px; }
+.me-most__tile { position: relative; flex: 1; height: 96px; border-radius: 18px; background: var(--stage); display: grid; place-items: center; padding: 12px; }
+.me-most__tile img { max-width: 100%; max-height: 72px; object-fit: contain; }
+.me-most__count { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--glass-strong); font-size: 11px; font-weight: 600; }
+
+/* « Garde-robe exploitée » (09/12), comme le panneau de l'app (ui/usage.tsx). */
+.usage-big { font-family: var(--font-display); font-weight: 300; font-size: 48px; line-height: 54px; color: var(--on-panel); font-variant-numeric: tabular-nums; }
+.usage-big span { font-size: 22px; color: var(--on-panel-muted); }
+.usage-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.usage-tile {
+  position: relative; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; overflow: hidden;
+  background: color-mix(in srgb, var(--on-panel) 7%, transparent); border: 1px solid color-mix(in srgb, var(--on-panel) 15%, transparent);
+}
+.usage-tile img { width: 30px; height: 30px; object-fit: contain; opacity: 0.38; }
+.usage-tile svg { opacity: 0.38; }
+.usage-tile[data-lit='true'] { background: color-mix(in srgb, var(--on-panel) 88%, transparent); border-color: transparent; }
+.usage-tile[data-lit='true'] img, .usage-tile[data-lit='true'] svg { opacity: 1; }
+.usage-tile__check { position: absolute; right: 3px; bottom: 3px; width: 15px; height: 15px; border-radius: 999px; background: var(--blue); color: #000; display: grid; place-items: center; }
+.usage-tile__check svg { opacity: 1; }
+.usage-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+.usage-cat { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.usage-seg { display: flex; gap: 3px; }
+.usage-seg i { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--on-panel) 15%, transparent); }
+.usage-seg i[data-on='true'] { background: var(--on-panel); }
+
+/* Dressing (09/12), comme l'app : vignette à étiquette en verre et cœur, barre d'outils sans fond. */
+.dress-grid__cell { position: relative; display: flex; }
+.dress-grid__cell > .piece { flex: 1; min-width: 0; }
+.dress-grid__tag {
+  position: absolute; left: 10px; top: 10px; z-index: 1;
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 16px;
+  background: var(--glass-strong); color: var(--ink); box-shadow: var(--shadow-glass);
+}
+.dress-grid__heart {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  width: 34px; height: 34px; border-radius: 999px; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: var(--glass-strong); color: var(--ink); box-shadow: var(--shadow-glass);
+}
+/* Cible tactile de 44 pt autour du rond de 34. */
+.dress-grid__heart::after { content: ''; position: absolute; inset: -5px; }
+.dress-grid__heart svg path { fill: none; stroke: currentColor; stroke-width: 1.9; }
+.dress-grid__heart[aria-pressed='true'] svg path { fill: var(--danger); stroke: var(--danger); }
+.dress-grid__heart:active { transform: scale(0.92); }
+.dress-tab svg { margin-right: 5px; }
+.dress-tab svg path { fill: none; stroke: currentColor; stroke-width: 2; }
+.dress-view .icon-btn { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+.dress-view .icon-btn[aria-current='page'] { background: transparent; border-color: transparent; box-shadow: none; color: var(--ink); }
+.dress-filter { background: transparent; border-color: transparent; box-shadow: none; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.me-member .brand { color: var(--on-panel); }
+
+/* Étiquettes et puces sans point (09/12) : l'app n'en met plus (`Tag`, `DotChip`, ui/bits.tsx). */
+.home-tag::before { content: none; }
+.dot-chip i { display: none; }

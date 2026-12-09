@@ -8,6 +8,7 @@ import type { KodeMessage, KodeUsage } from '@/lib/kode';
 import { OutfitCard } from '@/components/OutfitCard';
 import { ErrorNote, buttonPrimary, buttonQuiet } from '@/components/ui';
 import { KodeThinking } from '@/components/KodeThinking';
+import { TabHeader } from '@/components/TabHeader';
 import { Icon } from '@/components/icons';
 import { THINKING } from '@/lib/thinking';
 
@@ -169,33 +170,16 @@ export function KodeChat({
   return (
     <main
       style={{
-        maxWidth: 390, margin: '0 auto', minHeight: '100dvh',
-        padding: 'calc(env(safe-area-inset-top, 0px) + 44px) 20px 250px', display: 'flex', flexDirection: 'column', gap: 16,
+        maxWidth: 430, margin: '0 auto', minHeight: '100dvh',
+        padding: 'calc(env(safe-area-inset-top, 0px) + 6px) 16px 250px', display: 'flex', flexDirection: 'column', gap: 16,
       }}
     >
-      <header style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textAlign: 'center', paddingTop: 12 }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-          <h1 style={{ fontSize: 26 }}>Kodi</h1>
-          <span className="dk-tag dk-tag--butter">IA</span>
-        </span>
-        <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
-          {busy
-            ? 'Kodi réfléchit…'
-            : unlimited
-              ? 'Ton styliste de poche · questions illimitées'
-              : `${left} question${left > 1 ? 's' : ''} restante${left > 1 ? 's' : ''} ce mois-ci`}
-        </span>
-        <button
-          type="button"
-          onClick={reset}
-          disabled={busy}
-          aria-label="Nouvelle conversation"
-          className="btn btn-glass btn-icon"
-          style={{ position: 'absolute', top: 0, right: 0, width: 44, height: 44, minHeight: 44 }}
-        >
-          <Icon name="plus" size={18} />
-        </button>
-      </header>
+      {/* La capsule de Kodi (09/12, comme l'app) : les questions du mois, et « Nouvelle conversation ». */}
+      <TabHeader
+        title="Kodi"
+        meta={busy ? 'réfléchit…' : unlimited ? undefined : `${usage.used} / ${usage.quota}`}
+        actions={messages.length ? [{ icon: 'plus', label: 'Nouvelle conversation', onClick: () => { if (!busy) reset(); } }] : []}
+      />
 
       <div role="log" aria-live="polite" aria-busy={busy} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <p

@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
+import { TabHeader } from '@/components/TabHeader';
 import type { Home } from '@/lib/accueil';
 import { parisDateLabel, parisDay, parisHour } from '@/lib/dates';
 import { tendancesChezToi } from '@/lib/contexte';
@@ -59,6 +60,8 @@ export function HomeView({
 
   return (
     <Screen className="home">
+      {/* La capsule de l'accueil (09/12, comme l'app) : la marque, et Personnaliser, l'action propre à cet onglet. */}
+      <TabHeader brand actions={[{ icon: 'sliders', label: 'Personnaliser l’accueil', href: customize }]} />
       {/* Le salut : la date et la ville, une phrase fine, la météo et la journée en puces. */}
       <header className="home-hello rise" data-testid="home-hello">
         <p className="eyebrow">{dateLine}</p>
@@ -80,7 +83,7 @@ export function HomeView({
             ) : null}
             {/* Sans ville, pas de météo : les tenues ne savent pas s'il faut une veste. Un geste pour la donner. */}
             {!meteoTxt && !hasCity ? (
-              <Link href="/moi#ville" className="home-chip">
+              <Link href="/moi/reglages#ville" className="home-chip">
                 <Icon name="cloud" size={15} />
                 Ajoute ta ville pour la météo
               </Link>

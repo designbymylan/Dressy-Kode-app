@@ -32,8 +32,10 @@ export function DressingBar({
   return (
     <>
       <nav className="dress-tabs" aria-label="Catégories">
-        {[{ id: 'tout', label: 'Tout' }, ...tabs].map((t) => (
+        {[{ id: 'tout', label: 'Tout' }, { id: 'favoris', label: 'Favoris' }, ...tabs].map((t) => (
           <Link key={t.id} href={href(t.id, layout)} className="dress-tab" aria-current={t.id === current ? 'page' : undefined} scroll={false}>
+            {/* Les favoris (05/11 sur l'app) : les pièces au cœur, toutes catégories confondues. */}
+            {t.id === 'favoris' ? <Icon name="heart" size={13} /> : null}
             {t.label}
           </Link>
         ))}

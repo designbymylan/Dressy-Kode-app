@@ -8,8 +8,8 @@ import { DaySummary, CalendarWeek } from '@/components/CalendarWeek';
 import { DayEvents } from '@/components/DayEvents';
 import { DayOutfit } from '@/components/DayOutfit';
 import { Icon } from '@/components/icons';
-import { Segment } from '@/components/Segment';
-import { Screen, Title } from '@/components/ui';
+import { TabHeader } from '@/components/TabHeader';
+import { Screen } from '@/components/ui';
 
 /** La pièce que la case du mois montre : la plus haute de la tenue, sans les chaussures ni les petits accessoires. */
 const NOT_MAIN = new Set(['chaussures', 'sacs', 'accessoires', 'bijoux']);
@@ -61,20 +61,15 @@ export function CalendarView({ a, base = '/calendrier', trip = '/calendrier/voya
 
   return (
     <Screen>
-      <Title sub="Prévois tes tenues, jour après jour.">
-        <em className="accent">Calendrier</em>
-      </Title>
-
-      <div className="rise" style={{ '--i': 1 } as CSSProperties}>
-        <Segment
-          label="Vue du calendrier"
-          value={a.vue}
-          options={[
-            { value: 'semaine', label: 'Semaine', href: weekHref },
-            { value: 'mois', label: 'Mois', href: monthHref },
-          ]}
+      {/* La capsule (09/12, comme l'app) : la semaine est l'Agenda, le mois le Planning, ouvert par l'icône. */}
+      {month ? (
+        <TabHeader
+          title="Planning"
+          lead={<Link href={weekHref} className="tabhead__action" aria-label="Retour à la semaine" style={{ marginLeft: -14 }}><Icon name="chevronLeft" size={19} /></Link>}
         />
-      </div>
+      ) : (
+        <TabHeader title="Calendrier" meta={a.day === a.today ? 'Aujourd’hui' : undefined} actions={[{ icon: 'calendar', label: 'Le mois', href: monthHref }]} />
+      )}
 
       {month ? (
         <>

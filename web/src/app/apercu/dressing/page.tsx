@@ -4,7 +4,12 @@ import { CATEGORIES } from '@/lib/wardrobe';
 import type { WearStat } from '@/components/DressingRails';
 import { DressingBrowser } from '@/components/DressingBrowser';
 import { TabBar } from '@/components/TabBar';
-import { Screen, Title } from '@/components/ui';
+import { Screen } from '@/components/ui';
+import { TabHeader } from '@/components/TabHeader';
+import { UsagePanel } from '@/components/UsagePanel';
+import { DressingSearchButton } from '@/components/DressingSearchButton';
+import { usageOf, WINDOW_DAYS } from '@/lib/usage';
+import { parisDay } from '@/lib/dates';
 import { NOTES_FICHE, PIECES, piecesDeFiche, statsDeFiche } from '../fixtures';
 
 /**
@@ -23,20 +28,24 @@ export default async function ApercuDressing({ searchParams }: { searchParams: P
   const { cat, vue } = await searchParams;
   const now = Date.now();
 
-  const items: Piece[] = piecesDeFiche(PIECES, now);
+  const items: Piece[] = piecesDeFiche(PIECES, now).map((p, i) => ({ ...p, liked: i % 4 === 1 }));
   const stats: Record<string, WearStat> = statsDeFiche(PIECES);
 
   const layout = vue === 'portants' ? 'portants' : 'grille';
   const rails = CATEGORIES.map((c) => ({ id: c.id, label: c.label, icon: c.icon, pieces: items.filter((g) => g.category_id === c.id) }));
   const filled = rails.filter((r) => r.pieces.length > 0);
-  const current = filled.some((r) => r.id === cat) ? (cat as string) : 'tout';
+  const current = cat === 'favoris' || filled.some((r) => r.id === cat) ? (cat as string) : 'tout';
 
   return (
     <>
       <Screen>
-        <Title sub={`${items.length} pièces dans l’espace d’Alice`}>
-          <em className="accent">Dressing</em>
-        </Title>
+        <TabHeader
+          title="Dressing"
+          meta={`${items.length} / 50`}
+          extra={<DressingSearchButton />}
+          actions={[{ icon: 'plus', label: 'Ajouter une pièce', href: '/apercu/ajouter', solid: true }]}
+        />
+        <UsagePanel usage={usageOf(items, Object.fromEntries(Object.entries(stats).map(([id, st]) => [id, st.last])), CATEGORIES, parisDay(-WINDOW_DAYS))} pieces={items} worn={new Set(Object.entries(stats).filter(([, st]) => st.last && st.last >= parisDay(-WINDOW_DAYS)).map(([id]) => id))} />
         <DressingBrowser
           rails={filled}
           current={current}

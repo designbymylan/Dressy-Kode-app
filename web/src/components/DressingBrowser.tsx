@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Piece } from '@/lib/garments';
 import type { Generation } from '@/lib/generations';
 import type { NoteDessin } from '@/lib/notes';
@@ -11,6 +11,7 @@ import { DressingBar } from '@/components/DressingBar';
 import { DressingRails, type RailView, type WearStat } from '@/components/DressingRails';
 import { Sheet } from '@/components/Sheet';
 import { Icon } from '@/components/icons';
+import { OPEN_SEARCH } from '@/components/DressingSearchButton';
 
 const SEASONS: { id: string; label: string }[] = [
   { id: 'mi_saison', label: 'Mi-saison' },
@@ -71,7 +72,6 @@ export function DressingBrowser({
   const [sheet, setSheet] = useState(false);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
-  const searchBtn = useRef<HTMLButtonElement>(null);
 
   const ctx = useMemo(() => {
     const today = now ? Date.parse(now) : Date.now();
@@ -79,7 +79,18 @@ export function DressingBrowser({
     return { ports: (id: string) => stats[id]?.wears ?? 0, dernier: (id: string) => stats[id]?.last ?? null, oubli, mots };
   }, [stats, now]);
 
-  const inTab = useMemo(() => rails.filter((r) => current === 'tout' || r.id === current), [rails, current]);
+  const inTab = useMemo(
+    () => current === 'favoris'
+      ? rails.map((r) => ({ ...r, pieces: r.pieces.filter((p) => p.liked) })).filter((r) => r.pieces.length)
+      : rails.filter((r) => current === 'tout' || r.id === current),
+    [rails, current],
+  );
+  // La loupe vit dans la capsule de l'en-tête (09/12, comme l'app) : elle ouvre le champ ici.
+  useEffect(() => {
+    const open = () => setSearching(true);
+    window.addEventListener(OPEN_SEARCH, open);
+    return () => window.removeEventListener(OPEN_SEARCH, open);
+  }, []);
   const pool = useMemo(() => inTab.flatMap((r) => r.pieces), [inTab]);
   const run = (f: Filtres) => filtrer(pool, f, query, ctx);
   const list = useMemo(() => run(filters), [pool, filters, query, ctx]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -100,7 +111,7 @@ export function DressingBrowser({
   const closeSearch = () => {
     setSearching(false);
     setQuery('');
-    requestAnimationFrame(() => searchBtn.current?.focus());
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[data-open-search]')?.focus());
   };
   const reset = () => {
     setFilters(AUCUN_FILTRE);
@@ -137,13 +148,6 @@ export function DressingBrowser({
           layout={layout}
           count={narrowed ? list.length : pool.length}
           base={base}
-          tools={
-            searching ? null : (
-              <button ref={searchBtn} type="button" className="icon-btn" aria-label="Rechercher une pièce" onClick={() => setSearching(true)}>
-                <Icon name="search" size={18} />
-              </button>
-            )
-          }
           after={
             <button
               type="button"

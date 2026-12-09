@@ -8,7 +8,9 @@ import { COLOURS } from '@/lib/onboarding';
 import { goesWith } from '@/lib/wardrobe';
 import { PieceArt, pieceKindLabel } from '@/components/PieceArt';
 import { PieceSheet, type WearStat } from '@/components/PieceSheet';
+import { togglePieceLike } from '@/app/actions';
 import { Icon } from '@/components/ui';
+import { Icon as SolidIcon } from '@/components/icons';
 
 export type { WearStat };
 export type RailView = { id: string; label: string; icon: string; pieces: Piece[] };
@@ -124,25 +126,28 @@ export function DressingRails({
           {grid.map((p, i) => {
             const tag = isNew(p) ? 'Nouveau' : stats[p.id]?.wears ? null : 'Jamais portée';
             return (
-              <button
-                key={p.id}
-                type="button"
-                className={`piece piece-button ${fresh.has(p.id) ? 'hang-in' : 'pop'}`}
-                style={{ '--i': Math.min(i, 12) } as CSSProperties}
-                aria-label={`${p.name}, ouvrir sa fiche`}
-                aria-haspopup="dialog"
-                onClick={(e) => {
-                  origin.current = e.currentTarget.querySelector('.piece-frame');
-                  setOpen(p);
-                }}
-              >
-                <div className="piece-frame dress-grid__frame">
-                  <PieceArt piece={p} size={64} />
-                  {tag ? <span className="dk-tag dk-tag--butter dress-grid__tag">{tag}</span> : null}
-                </div>
-                <span className="piece-name dress-grid__name">{p.name}</span>
-                <span className="piece-kind">{sub(p)}</span>
-              </button>
+              <div key={p.id} className="dress-grid__cell">
+                <button
+                  type="button"
+                  className={`piece piece-button ${fresh.has(p.id) ? 'hang-in' : 'pop'}`}
+                  style={{ '--i': Math.min(i, 12) } as CSSProperties}
+                  aria-label={`${p.name}, ouvrir sa fiche`}
+                  aria-haspopup="dialog"
+                  onClick={(e) => {
+                    origin.current = e.currentTarget.querySelector('.piece-frame');
+                    setOpen(p);
+                  }}
+                >
+                  <div className="piece-frame dress-grid__frame">
+                    <PieceArt piece={p} size={64} />
+                    {tag ? <span className="dress-grid__tag">{tag}</span> : null}
+                  </div>
+                  <span className="piece-name dress-grid__name">{p.name}</span>
+                  <span className="piece-kind">{sub(p)}</span>
+                </button>
+                {/* Le cœur sur la vignette (comme l'app) : un geste, sans ouvrir la fiche. */}
+                <TileHeart piece={p} />
+              </div>
             );
           })}
         </div>
@@ -191,5 +196,28 @@ export function DressingRails({
 
       {sheet}
     </>
+  );
+}
+
+/** Le cœur d'une vignette : posé tout de suite, rendu si la base refuse. */
+function TileHeart({ piece }: { piece: Piece }) {
+  const [on, setOn] = useState(piece.liked);
+  useEffect(() => setOn(piece.liked), [piece.liked]);
+  return (
+    <button
+      type="button"
+      className="dress-grid__heart"
+      aria-pressed={on}
+      aria-label={on ? `Retirer ${piece.name} de tes favoris` : `Ajouter ${piece.name} à tes favoris`}
+      onClick={async () => {
+        const next = !on;
+        setOn(next);
+        navigator.vibrate?.(8);
+        const res = await togglePieceLike(piece.id, next);
+        if (res?.error) setOn(!next);
+      }}
+    >
+      <SolidIcon name="heart" size={16} />
+    </button>
   );
 }

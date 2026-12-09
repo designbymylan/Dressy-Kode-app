@@ -131,7 +131,10 @@ export function measureOrigin(view: ViewInstance | null, then: (from?: Origin) =
  */
 export function PieceTile({ piece, width, onPress, dense, liked, onLike, arriving = null, hold = false, onLanded }: { piece: Piece; width: number; onPress: (from?: Origin) => void; dense?: boolean; liked?: boolean; onLike?: () => void; arriving?: number | null; /** L'écran n'est pas devant : la pièce attend pour se poser sous les yeux. */ hold?: boolean; onLanded?: () => void }) {
   const { scheme, c } = useTheme();
-  const art = width * (dense ? 0.62 : 0.56);
+  // La pièce remplit sa vignette (09/12, demandé par l'utilisateur sur le modèle du site) : une marge de 18
+  // (12 en grille serrée) tout autour, l'image étant 1,25 fois plus haute que large (`Garment`).
+  const pad = dense ? 12 : 18;
+  const art = Math.round(Math.min(width - pad * 2, (width * (dense ? 1.05 : 1.12) - pad * 2) / 1.25));
   const frame = useRef<ViewInstance>(null);
   const reduced = useReducedMotion();
   const landing = arriving !== null;

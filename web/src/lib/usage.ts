@@ -45,3 +45,20 @@ export function usageLine(u: Pick<Usage, 'total' | 'worn' | 'pct'>): string {
   if (u.pct < 80) return 'Tu fais tourner ton dressing, c’est beau à voir.';
   return 'Presque tout ton dressing vit. Bravo !';
 }
+
+/**
+ * Ce que dit le panneau (comme `usageHint` de l'app, ui/usage.tsx) : le geste
+ * à faire à zéro, ce qui reste avant le prochain palier (25, 50, 75 %), puis
+ * un mot sobre quand tout est porté.
+ */
+export function usageHint(u: Pick<Usage, 'total' | 'worn'>): { title: string; sub?: string } {
+  const left = u.total - u.worn;
+  if (!u.worn) return { title: 'Porte ta première pièce', sub: 'Touche une pièce, puis « Je l’ai portée aujourd’hui ».' };
+  if (!left) return { title: 'Tout ton dressing vit', sub: `Chaque pièce a été portée ces ${WINDOW_DAYS} derniers jours.` };
+  const next = [25, 50, 75].find((m) => u.worn * 100 < m * u.total);
+  if (next) {
+    const need = Math.ceil((next * u.total) / 100) - u.worn;
+    return { title: `Plus ${need > 1 ? `que ${need} pièces` : 'qu’une pièce'} pour passer à ${next} %` };
+  }
+  return { title: `Plus ${left > 1 ? `que ${left} pièces` : 'qu’une pièce'} et tout ton dressing vit` };
+}
