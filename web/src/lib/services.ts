@@ -29,9 +29,15 @@ export async function etatDesServices(supabase: SupabaseClient): Promise<EtatSer
     if (!res.ok) return null;
     const v = (await res.json()) as Verif;
     const problemes = new Set<string>();
+    // 09/12 : avec une clé fal.ai valide, la découpe passe par SAM 3 et les
+    // modèles de masque Gemini ne sont jamais appelés (decoupage.ts). Les
+    // sonder disait « Kodi est à l'arrêt » alors que les pièces arrivaient.
+    const ignorees = new Set(v.fal?.cle === 'valide' ? ['decoupe', 'decoupeFort'] : []);
+    let enDoute = false;
     for (const [etape, secret] of Object.entries(SECRET)) {
       const s = v[etape as keyof Verif] as Sonde | undefined;
-      if (!s) continue;
+      if (!s || ignorees.has(etape)) continue;
+      if (s.cle !== 'valide' || s.modele_trouve !== true) enDoute = true;
       if (s.cle === 'refusée') problemes.add(`${secret} est refusée`);
       else if (s.cle === 'absente') problemes.add(`${secret} manque`);
       else if (s.cle === 'valide' && s.modele_trouve === false) problemes.add(`le modèle ${s.modele} n’est pas disponible avec ${secret}`);
@@ -41,7 +47,9 @@ export async function etatDesServices(supabase: SupabaseClient): Promise<EtatSer
     if (fal?.solde_epuise) problemes.add('le solde fal.ai est épuisé : recharge-le sur fal.ai (Billing)');
     else if (fal?.cle === 'refusée') problemes.add('FAL_KEY est refusée');
     else if (fal?.solde_bas && typeof fal.solde === 'number') problemes.add(`le solde fal.ai est bas (${fal.solde.toFixed(2).replace('.', ',')} $)`);
-    return { pret: Boolean(v.pret) && !fal?.solde_bas, problemes: [...problemes] };
+    // L'agent se dit « pas prêt » à cause d'une sonde ignorée : on ne le croit que si une sonde utile doute.
+    const pret = (Boolean(v.pret) || (ignorees.size > 0 && !enDoute && fal?.cle === 'valide' && !fal.solde_epuise)) && !fal?.solde_bas;
+    return { pret, problemes: [...problemes] };
   } catch {
     return null;
   }

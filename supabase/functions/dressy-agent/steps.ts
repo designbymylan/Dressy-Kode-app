@@ -26,7 +26,7 @@ import { parseSegments, type Segment } from './segment.ts';
 import { alleger, sniffMime } from './codec.ts';
 import { course as courseRelais } from '../_shared/relais.ts';
 import { dessinerFal, DESSIN_FAL_DEFAUT, FalError } from './fal.ts';
-import { accesGoogle, anthropicBase, anthropicViaIntermediaire, geminiBase, geminiUrl, geminiViaIntermediaire, GEMINI_OFFICIEL } from '../_shared/fournisseurs.ts';
+import { accesGoogle, anthropicBase, anthropicViaIntermediaire, geminiBase, geminiUrl, geminiViaIntermediaire, GEMINI_OFFICIEL, lireCle } from '../_shared/fournisseurs.ts';
 
 export type Img = { bytes: Uint8Array; mime: string };
 export type Usage = Record<string, unknown> | null;
@@ -781,9 +781,13 @@ export async function checkSetup() {
 
   // La découpe a parfois sa propre clé, chez Google (GOOGLE_API_KEY) ; le dessin garde la sienne.
   const dec = accesGoogle();
+  // Les masques Gemini ne servent que sans fal.ai et avec une clé Google directe
+  // (decoupage.ts). Les sonder quand ils ne servent pas disait « Kodi est à
+  // l'arrêt » (09/12) alors que les pièces arrivaient par SAM 3.
+  const masques = !lireCle('FAL_KEY') && dec.base === GEMINI_OFFICIEL;
   const [decoupe, decoupeFort, dessin, repérage] = await Promise.all([
-    geminiProbe(MODELS.segment, dec.nomCle, dec.base),
-    geminiProbe(MODELS.segmentStrong, dec.nomCle, dec.base),
+    masques ? geminiProbe(MODELS.segment, dec.nomCle, dec.base) : Promise.resolve(undefined),
+    masques ? geminiProbe(MODELS.segmentStrong, dec.nomCle, dec.base) : Promise.resolve(undefined),
     geminiProbe(MODELS.gemini, 'GEMINI_API_KEY', gemini),
     claudeProbe(MODELS.survey),
   ]);
@@ -791,7 +795,7 @@ export async function checkSetup() {
   const fal = await sondeFal();
   // Sans clé fal.ai, la découpe et le dessin passent par Gemini : seule une clé
   // posée puis refusée (ou un solde à zéro) rend l'agent « pas prêt ».
-  const pret = [decoupe, decoupeFort, dessin, repérage].every((p) => p.cle === 'valide' && p.modele_trouve === true)
+  const pret = [decoupe, decoupeFort, dessin, repérage].every((p) => !p || (p.cle === 'valide' && p.modele_trouve === true))
     && fal.cle !== 'refusée' && fal.solde_epuise !== true;
   // Seul le fait de passer par un intermédiaire se dit : jamais son adresse
   // (cette route est ouverte).
