@@ -1037,6 +1037,29 @@ le repli. Le diagnostic `?verifier` ne regardait pas fal : rien ne l'a signalé.
   `index.ts`). Ne jamais remettre plusieurs tâches en file en espérant
   qu'elles passent ensemble.
 
+**Panne des e-mails d'inscription (09/12), signalée par l'utilisateur** : une
+personne n'a pas pu créer son compte (deux essais, Auth répond 500, rien n'est
+créé). Cause, lue dans les journaux d'Auth : Resend refuse l'envoi (« The
+associated domain with your API key is not verified »). La clé « Supabase
+Integration » (créée le 28/11) visait un domaine remplacé le 29/11 par
+`mail.dresskode.online`, le seul vérifié. Aucun e-mail d'Auth n'était jamais
+passé par Resend : la panne datait du branchement du 28/11, et seules les
+inscriptions par Google ou Apple y échappaient.
+
+- **Réglage à tenir** : l'envoi d'Auth (Supabase › Authentication › Emails ›
+  SMTP) passe par une clé Resend qui a le droit d'envoyer depuis
+  `mail.dresskode.online`, et une adresse d'expédition sur ce domaine. **Qui
+  change ou supprime un domaine chez Resend refait l'intégration Supabase**
+  (ou la clé), puis essaie une inscription. Essai sans vraie adresse :
+  `delivered@resend.dev`, puis retirer le compte d'essai.
+- **Plus de panne muette** : site (`authEchec`, `envoiEnPanne`,
+  `app/actions.ts`) et app (`authMessage`, `state/remote.ts`) disent « On
+  n'arrive pas à t'envoyer d'e-mail pour l'instant » au lieu de « Réessaie »
+  ou du message brut en anglais ; « Mot de passe oublié » ne répond plus
+  « envoyé » quand rien n'est parti. Chaque échec laisse une ligne
+  `[auth:e-mail]` dans les journaux Vercel ; les journaux d'Auth de Supabase
+  donnent la cause (`could not send email`).
+
 **Menu « Cette pièce » et note du dessin (18/11), demandés par l'utilisateur** :
 le menu de la fiche pièce ne garde que ce qui marche : « Modifier l'étiquette »,
 « Noter le dessin », « Retirer du dressing ». « Image propre », « Rendu

@@ -53,6 +53,27 @@ function readable(code: string | undefined, fallback: string) {
 }
 
 /**
+ * L'e-mail d'Auth (confirmation, nouveau lien, mot de passe) n'a pas pu
+ * partir : Auth répond 500 et n'enregistre rien. Panne du 09/12 : la clé du
+ * service d'envoi visait un domaine supprimé, et la personne ne lisait que
+ * « Réessaie ». Le message le dit, et la ligne `[auth:e-mail]` des journaux
+ * Vercel donne la cause.
+ */
+const EMAIL_EN_PANNE = "On n'arrive pas à t'envoyer d'e-mail pour l'instant. Rien n'est perdu : réessaie un peu plus tard.";
+
+function envoiEnPanne(error: { status?: number; message?: string }, quoi: string): boolean {
+  if (error.status !== 500 && !/sending .*email/i.test(error.message ?? '')) return false;
+  console.error('[auth:e-mail]', quoi, error.status ?? '', error.message ?? '');
+  return true;
+}
+
+function authEchec(error: { code?: string; status?: number; message?: string }, quoi: string, fallback: string): string {
+  if (envoiEnPanne(error, quoi)) return EMAIL_EN_PANNE;
+  if (!error.code || !AUTH_ERRORS[error.code]) console.error('[auth]', quoi, error.code ?? '', error.status ?? '', error.message ?? '');
+  return readable(error.code, fallback);
+}
+
+/**
  * Création de compte : e-mail et mot de passe seulement. Le prénom se donne
  * ensuite, dans le questionnaire. Si le projet confirme les e-mails, le lien
  * reçu ramène directement au questionnaire (/auth/callback), sans repasser
@@ -78,7 +99,7 @@ export async function signUp(_prev: FormResult, formData: FormData): Promise<For
     },
   });
 
-  if (error) return { error: readable(error.code, "L'inscription n'a pas abouti. Réessaie.") };
+  if (error) return { error: authEchec(error, 'inscription', "L'inscription n'a pas abouti. Réessaie.") };
   // Adresse déjà inscrite et confirmée : Supabase répond sans erreur, mais
   // sans identité, pour ne pas révéler l'existence du compte.
   if (data.user && !data.user.identities?.length) return { error: AUTH_ERRORS.user_already_exists };
@@ -132,7 +153,7 @@ export async function resendConfirmation(_prev: FormResult | { sent: true }, for
     email,
     options: { emailRedirectTo: `${await siteOrigin()}/auth/callback?next=/demarrage` },
   });
-  if (error) return { error: readable(error.code, "L'e-mail n'est pas reparti. Réessaie dans un instant.") };
+  if (error) return { error: authEchec(error, 'nouveau lien', "L'e-mail n'est pas reparti. Réessaie dans un instant.") };
   return { sent: true };
 }
 
@@ -148,6 +169,8 @@ export async function requestPasswordReset(_prev: FormResult | { sent: true }, f
     redirectTo: `${await siteOrigin()}/auth/callback?next=/mot-de-passe/nouveau`,
   });
   if (error && error.code?.startsWith('over_')) return { error: readable(error.code, '') };
+  // Une panne d'envoi se dit : sinon la personne attendrait un e-mail qui ne viendra pas.
+  if (error && envoiEnPanne(error, 'mot de passe')) return { error: EMAIL_EN_PANNE };
   return { sent: true };
 }
 

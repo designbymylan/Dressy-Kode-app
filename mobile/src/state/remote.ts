@@ -280,7 +280,15 @@ function authMessage(error: { code?: string; message: string; status?: number })
       return 'Cette adresse e-mail n’est pas acceptée.';
   }
   if (!error.status) return 'Pas de connexion. Réessaie quand tu as du réseau.';
-  return error.message;
+  // E-mail de confirmation qui ne part pas (panne du 09/12 : clé du service
+  // d'envoi liée à un domaine supprimé). Auth répond 500 et ne crée rien.
+  if (error.status >= 500 || /sending .*email/i.test(error.message)) {
+    console.warn('[auth:e-mail]', error.status, error.message);
+    return 'On n’arrive pas à t’envoyer d’e-mail pour l’instant. Rien n’est perdu : réessaie un peu plus tard.';
+  }
+  // Jamais le message brut d'Auth (en anglais) à l'écran.
+  console.warn('[auth]', error.code, error.status, error.message);
+  return 'Ça n’a pas marché. Réessaie dans un instant.';
 }
 
 export async function signIn(email: string, password: string): Promise<Result> {
