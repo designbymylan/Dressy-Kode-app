@@ -52,6 +52,8 @@ export type Home = {
   /** Une ville est donnée dans les réglages (même si la météo n'a pas encore répondu). */
   hasCity: boolean;
   eventsToday: number;
+  /** Le premier rendez-vous d'aujourd'hui (heure « 14:00 » ou null pour « dans la journée »), pour « Ta journée » (09/12). */
+  nextEvent: { title: string; time: string | null } | null;
   /** Ce que la personne a dit vivre : « travail », « sorties »… (questionnaire). */
   /** Aujourd'hui puis les six jours suivants (index 0 : aujourd'hui). */
   week: WeekDay[];
@@ -189,6 +191,10 @@ export async function loadHome(supabase: Db, viewer: Viewer): Promise<Home> {
     city: contexte?.ville.valeur?.nom ?? null,
     hasCity: Boolean(viewer.settings.city),
     eventsToday: eventList.filter((e) => e.day === today).length,
+    nextEvent: (() => {
+      const e = eventList.filter((x) => x.day === today).sort((x, z) => (x.time ?? '99').localeCompare(z.time ?? '99'))[0];
+      return e ? { title: e.title, time: e.time } : null;
+    })(),
     week,
     trip: ((trips.data ?? []) as HomeTrip[])[0] ?? null,
     contexte,

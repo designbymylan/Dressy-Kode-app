@@ -63,6 +63,7 @@ export default async function ApercuAccueil({ searchParams }: { searchParams: Pr
     city: 'Paris',
     hasCity: true,
     eventsToday: 1,
+    nextEvent: { title: 'Entretien d’embauche', time: '14:00' },
     week,
     trip: null,
     contexte,

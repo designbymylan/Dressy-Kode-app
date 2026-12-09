@@ -1213,6 +1213,23 @@ tenue prévue, et après « Je la porte », « Préparer demain »
 (`/tenues/nouvelle?jour=`) ou « Demain est prête » (`/calendrier?jour=`).
 Planche : `/apercu/accueil`, et `?etat=portee`.
 
+**Salut de l'accueil refait (09/12), demandé par l'utilisateur** (« plus
+ergonomique et esthétique »), app et site. Il remplace le salut du 09/10
+(phrase de trois lignes « ta tenue du jour est prête » et deux puces) :
+
+- **Une ligne** : la date et la ville en étiquette, puis « Bonjour Alice »
+  (rôle `hero`, sur une ligne). La phrase est retirée : la carte de la tenue
+  du jour, juste dessous, le dit déjà ; la tenue remonte d'environ 100 px.
+- **Ta journée** (`DayStrip`, `screens/Home.tsx` ; `.home-journee*`,
+  `HomeView.tsx`) : une carte de verre en deux moitiés. À gauche la météo
+  (icône, température en grand, le ciel en une ligne), à sa largeur ; à
+  droite le premier rendez-vous du jour (heure ou « Dans la journée »,
+  « +1 autre » s'il y en a plusieurs, titre sur deux lignes au plus,
+  chevron). Chaque moitié mène au calendrier. Sans ville (compte connecté),
+  la moitié météo propose de l'ajouter ; sans rien à dire, pas de carte. Le
+  site lit `Home.nextEvent` (`lib/accueil.ts`).
+- Planche : `/apercu/accueil`.
+
 **Fiche pièce du site alignée sur l'app (08/12), demandée par l'utilisateur.**
 La fiche reste une feuille qui naît de la vignette (29/09), mais son contenu
 suit la fiche du mobile du 22/11 (`components/PieceSheet.tsx`, `.pid*` dans

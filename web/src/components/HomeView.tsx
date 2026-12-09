@@ -11,6 +11,7 @@ import { MostWorn, Month, NewPieces, Sleeping, Trend } from '@/components/HomeSe
 import { DEFAULT_MODULES, type HomeModule, type ModuleState } from '@/lib/modules';
 import { WeatherIcon } from '@/components/WeatherIcon';
 import { Icon } from '@/components/icons';
+import { timeLabel } from '@/lib/planning';
 import { Screen, Card } from '@/components/ui';
 import { AvisBand } from '@/components/AvisBand';
 import { HomePieces } from '@/components/HomePieces';
@@ -45,12 +46,14 @@ export function HomeView({
   /** Où mène « Personnaliser l'accueil » (la planche a la sienne). */
   customize?: string;
 }) {
-  const { pieces, outfits, worn, now, city, hasCity, eventsToday, week, trip, contexte } = home;
+  const { pieces, outfits, worn, now, city, hasCity, eventsToday, nextEvent, week, trip, contexte } = home;
   const n = pieces.length;
   const ready = outfits.length > 0;
   const missing = missingForOutfit(pieces);
 
-  const meteoTxt = now ? `${now.t}°, ${now.mot ?? WORD[now.kind]}` : null;
+  // Le ciel du moment, en un mot ou deux (« Averses »).
+  const skyWord = now ? now.mot ?? WORD[now.kind] : '';
+  const sky = skyWord ? skyWord[0].toUpperCase() + skyWord.slice(1) : '';
   const dateLine = [parisDateLabel(), city].filter(Boolean).join(' · ');
   // Le salut suit l'heure (10/11) : « Bonjour » à 22 h sonne faux.
   const heure = parisHour();
@@ -62,41 +65,46 @@ export function HomeView({
     <Screen className="home">
       {/* La capsule de l'accueil (09/12, comme l'app) : la marque, et Personnaliser, l'action propre à cet onglet. */}
       <TabHeader brand actions={[{ icon: 'sliders', label: 'Personnaliser l’accueil', href: customize }]} />
-      {/* Le salut : la date et la ville, une phrase fine, la météo et la journée en puces. */}
+      {/* Le salut (09/12, comme l'app) : la date et la ville, le prénom sur une ligne. La tenue arrive juste dessous. */}
       <header className="home-hello rise" data-testid="home-hello">
         <p className="eyebrow">{dateLine}</p>
-        <h1 className="home-hero">
-          {salut}{name ? ` ${name}` : ''},<br />
-          {ready ? (
-            <>ta tenue du jour<br />est <b>{worn ? 'portée' : 'prête'}</b>.</>
-          ) : (
-            <>ton dressing<br />t’attend.</>
-          )}
-        </h1>
-        {meteoTxt || eventsToday > 0 || !hasCity ? (
-          <div className="home-chips">
-            {meteoTxt && now ? (
-              <span className="home-chip">
-                <WeatherIcon kind={now.kind} size={15} />
-                {meteoTxt}
-              </span>
-            ) : null}
-            {/* Sans ville, pas de météo : les tenues ne savent pas s'il faut une veste. Un geste pour la donner. */}
-            {!meteoTxt && !hasCity ? (
-              <Link href="/moi/reglages#ville" className="home-chip">
-                <Icon name="cloud" size={15} />
-                Ajoute ta ville pour la météo
-              </Link>
-            ) : null}
-            {eventsToday > 0 ? (
-              <Link href="/calendrier" className="home-chip" aria-label={`${eventsToday} rendez-vous aujourd’hui`}>
-                <Icon name="calendar" size={15} />
-                {`${eventsToday} rendez-vous`}
-              </Link>
-            ) : null}
-          </div>
-        ) : null}
+        <h1 className="home-hero">{salut}{name ? ` ${name}` : ''}</h1>
       </header>
+
+      {/* Ta journée (09/12) : la météo et le prochain rendez-vous, côte à côte, chacun mène au calendrier. */}
+      {now || nextEvent || !hasCity ? (
+        <div className="home-journee glass rise" data-testid="home-journee">
+          {now ? (
+            <Link href="/calendrier" className="home-journee-half home-journee-meteo" aria-label={`${now.t} degrés, ${sky}. Voir la semaine`}>
+              <span className="home-journee-temp">
+                <WeatherIcon kind={now.kind} size={22} />
+                {now.t}°
+              </span>
+              <span className="home-journee-sub">{sky}</span>
+            </Link>
+          ) : !hasCity ? (
+            /* Sans ville, pas de météo : les tenues ne savent pas s'il faut une veste. Un geste pour la donner. */
+            <Link href="/moi/reglages#ville" className="home-journee-half home-journee-meteo">
+              <Icon name="cloud" size={22} />
+              <span className="home-journee-sub">Ajoute ta ville pour la météo</span>
+            </Link>
+          ) : null}
+          {nextEvent ? (
+            <Link
+              href="/calendrier"
+              className="home-journee-half home-journee-event"
+              aria-label={`${eventsToday > 1 ? `${eventsToday} rendez-vous aujourd’hui, d’abord ` : ''}${nextEvent.title}${nextEvent.time ? ` à ${timeLabel(nextEvent.time)}` : ''}. Voir le calendrier`}
+              data-testid="home-today-events"
+            >
+              <span className="home-journee-text">
+                <span className="eyebrow">{`${timeLabel(nextEvent.time) ?? 'Dans la journée'}${eventsToday > 1 ? ` · +${eventsToday - 1} autre${eventsToday > 2 ? 's' : ''}` : ''}`}</span>
+                <span className="home-journee-title">{nextEvent.title}</span>
+              </span>
+              <Icon name="chevronRight" size={16} />
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Un changement des conditions ou de la politique (12/11) : prévenu avant tout le reste. */}
       {avis ? <AvisBand avis={avis} today={parisDay()} /> : null}

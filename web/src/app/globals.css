@@ -1988,26 +1988,36 @@ details[open] > .dk-row .dk-ico[data-anim='nudge'] { transform: rotate(90deg); }
 .home-link::after { content: '\2192'; margin-left: 6px; }
 .credit { font-size: 11px; line-height: 1.4; color: var(--muted); padding: 0 4px; }
 
-/* Le salut. */
-.home-hello { display: flex; flex-direction: column; gap: 8px; padding: 8px 4px 0; margin-bottom: -12px; }
-.home-hero { font-size: 30px; line-height: 34px; letter-spacing: -0.3px; }
-.home-hero b { font-weight: 600; }
-.home-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-.home-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: 16px;
-  background: var(--glass-strong);
-  border: 1px solid var(--glass-edge);
-  font-size: 12px;
-  font-weight: 500;
+/* Le salut (09/12) : la date, puis le prénom sur une ligne. */
+.home-hello { display: flex; flex-direction: column; gap: 6px; padding: 8px 4px 0; margin-bottom: -14px; }
+.home-hero { font-size: 30px; line-height: 34px; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Ta journée (09/12) : une carte de verre en deux moitiés, la météo et le prochain rendez-vous. */
+.home-journee { display: flex; padding: 0; overflow: hidden; }
+.home-journee-half {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 76px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
 }
-/* Une puce qui se touche garde une cible de 44 px, sans grossir. */
-a.home-chip::after { content: ''; position: absolute; inset: -6px 0; }
+.home-journee-half:hover { background: var(--glass-strong); }
+.home-journee-half:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; border-radius: inherit; }
+.home-journee-half + .home-journee-half { border-left: 1px solid var(--rule); }
+/* La météo prend sa largeur, le rendez-vous le reste ; seule, elle remplit la carte. */
+.home-journee-meteo:not(:only-child) { flex: 0 0 auto; max-width: 46%; padding-right: 22px; }
+.home-journee-temp { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 300; font-size: 26px; line-height: 30px; font-variant-numeric: tabular-nums; }
+.home-journee-sub { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-journee-event { flex-direction: row; align-items: center; gap: 8px; }
+.home-journee-event > svg { flex: none; color: var(--muted); }
+.home-journee-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.home-journee-title { font-size: 15px; line-height: 20px; font-weight: 500; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 /* Petit bouton rond (« Une autre tenue »). */
 .icon-btn {
