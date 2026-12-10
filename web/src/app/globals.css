@@ -1463,9 +1463,9 @@ textarea.input { border-radius: 22px; padding: 14px 18px; }
 
 /* ============================================================
    L'intro (25/10, components/Intro.tsx), une fois par visite : l'orbe
-   apparaît, son reflet fait le tour de la sphère, KWAMET se resserre,
+   apparaît, son reflet fait le tour de la sphère, Kwamet se resserre,
    puis la caméra plonge dans l'orbe et le rideau s'efface.
-   0,1 s l'orbe apparaît · 0,6 s son reflet tourne · 1,1 s KWAMET se
+   0,1 s l'orbe apparaît · 0,6 s son reflet tourne · 1,1 s Kwamet se
    resserre · 1,95 s la caméra plonge · 2,25 s le rideau s'efface.
    ============================================================ */
 .intro {

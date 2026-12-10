@@ -11,7 +11,7 @@ import './globals.css';
  */
 const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : 'https://dresskode-app.vercel.app';
+  : 'https://app.kwamet.store';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

@@ -1,8 +1,8 @@
 # Dressy, consignes pour Claude
 
-Dressy (appelée **Kwamet** dans l'app depuis le 10/12/2026, ancien nom Dresskode, abandonné car une app concurrente « DressCode » existait) : garde-robe
+Dressy (appelée **Kwamet** dans l'app depuis le 10/12/2026) : garde-robe
 numérique et styliste IA, **Kodi** (il s'appelait Kode jusqu'au 21/10 ; les
-décisions plus anciennes plus bas gardent l'ancien nom). Projet entièrement
+décisions plus anciennes plus bas gardent l'ancien nom de Kodi). Projet entièrement
 en français : interface, textes, commentaires, documentation.
 
 ## État du projet
@@ -308,7 +308,7 @@ même que l'orbe au repos. Dessin : `design/logo/orbe.svg` (logo) et
 `app/apple-icon.png`, `app/opengraph-image.png`, `public/icons/`. Mobile :
 `src/ui/Logo.tsx` (`Monogram`, `BrandMark`), icônes et écran de lancement
 dans `mobile/assets/`. Le dégradé de l'orbe est permis dans le logo (il
-déroge à « ni dégradé » de `design/logo/README.md`). Le mot DRESSKODE reste
+déroge à « ni dégradé » de `design/logo/README.md`). Le mot KWAMET reste
 en Inter Tight.
 
 **Logo Kwamet (10/12), demandé par l'utilisateur** : l'orbe ne change pas ;
@@ -323,7 +323,7 @@ modification, ni conversion de format, ni redistribution du fichier.
 
 **Intro (25/10)**, demandée par l'utilisateur : à l'arrivée, une fois par
 visite (web, `sessionStorage`) ou par lancement (mobile), l'orbe apparaît,
-son reflet fait le tour de la sphère, DRESSKODE se resserre, puis la caméra
+son reflet fait le tour de la sphère, KWAMET se resserre, puis la caméra
 plonge dans l'orbe (2,7 s). Fond noir ou blanc selon le thème ; un toucher la
 passe ; « Réduire les animations » la réduit à un fondu. Web :
 `components/Intro.tsx` et `.intro` dans `globals.css` ; mobile :
@@ -396,7 +396,7 @@ disparu avec la mascotte, voir plus bas, 25/10).
 deux modèles de connexion envoyés : photo de mode verticale en plein écran
 (tirée au hasard parmi sept, `data/welcome.ts`, `mobile/assets/welcome/`,
 issues du dossier « Image fashion ref »), et par-dessus une carte aux couleurs
-de l'app (jetons du thème) : DRESSKODE, « Commencer », « Se connecter »,
+de l'app (jetons du thème) : KWAMET, « Commencer », « Se connecter »,
 Google et Apple (visibles mais désactivés, « Bientôt disponible » : la
 liaison des comptes n'est pas faite), « Voir la démo ». Le portant, Kodi et
 les puces de l'ancien accueil sont retirés. Remplace l'accueil du 05/10 et
@@ -412,7 +412,7 @@ mascotte Kodi (sa boutique, ses humeurs, ses bras, ses yeux, décidée le
 21/10) prenait trop de temps à entretenir et a été entièrement retirée,
 web et mobile, avec ses animations (`globals.css`, `kodi-*`) et ses
 composants (`components/Kodi.tsx`, `ui/Kodi.tsx`, supprimés). Il ne reste
-qu'un visage à Kodi, **l'orbe** (canevas « Mouvements Dresskode »,
+qu'un visage à Kodi, **l'orbe** (canevas « Mouvements Kwamet »,
 https://claude.ai/artifact/CP7u7B729GJzenhW6eBqNH, démonstration 7) :
 une sphère qui tourne, dont la couleur dit l'étape quand il travaille
 (lavande au repérage, pêche au dessin, ciel au contrôle, menthe au
@@ -430,7 +430,7 @@ le travail de Kodi, rien de plus.
 
 **Décisions du 08/11, juridique et paiement, demandées par l'utilisateur :**
 
-- **Éditeur** : Mylan Francois, entrepreneur individuel, sous le nom commercial « Agence E-commerce Mylan Francois » (INPI). Dresskode appartient à cette agence ; c'est dit dans les conditions et la politique. Source : `mobile/src/data/legal.ts`.
+- **Éditeur** : Mylan Francois, entrepreneur individuel, sous le nom commercial « Agence E-commerce Mylan Francois » (INPI). Kwamet appartient à cette agence ; c'est dit dans les conditions et la politique. Source : `mobile/src/data/legal.ts`.
 - **Textes légaux** : tutoiement. Les fournisseurs d'IA (Anthropic, Google) y sont nommés : c'est une exception à la règle « Aucun nom de fournisseur d'IA à l'écran », qui vaut pour l'interface.
 - **Cases à cocher** : inscription (15 ans, lecture et acceptation des conditions et de la politique), abonnement (début immédiat, rétractation réduite au temps écoulé), packs de places (renonciation à la rétractation une fois les places ajoutées). Obligatoires dans l'app et sur le site.
 - **Résilier** : Réglages › « Mon abonnement » (app) ouvre le portail Stripe, où l'on résilie ; le site a « Gérer mon abonnement ».
@@ -509,7 +509,7 @@ Remplace les prix, les limites et l'annuel du 21/10, web et mobile.
 **Accueil, calendrier et dressing du web alignés sur le mobile (03/11), demandé
 par l'utilisateur.** Ses captures montraient le site, dont l'accueil se
 réduisait à une carte et le calendrier à une grille de points, alors que
-l'aperçu de l'app mobile (le zip « Dresskode, l'app ») avait l'accueil
+l'aperçu de l'app mobile (le zip « Kwamet, l'app ») avait l'accueil
 complet : le web n'avait jamais eu ces écrans. Il les reprend, avec les mêmes
 formes et les mêmes jetons :
 
@@ -854,7 +854,7 @@ repérage, pas seulement la sienne. Correctifs (`steps.ts`, `index.ts`) :
   sortiraient l'IA de l'intermédiaire, qui reste le point fragile : s'il tombe
   en entier, toutes les chaînes tombent avec lui.
 
-**Détourage par SAM 3 (20/11), demandé par l'utilisateur** (plan « Dresskode,
+**Détourage par SAM 3 (20/11), demandé par l'utilisateur** (plan « Kwamet,
 plan technique complet », décisions 1 et 2 : détourage par défaut, génération
 en option ; aucune boucle IA automatique). Il remplace « le dessin revient par
 défaut » du 18/11. Constat en base avant le changement : 100 s et plus par
@@ -1052,13 +1052,13 @@ personne n'a pas pu créer son compte (deux essais, Auth répond 500, rien n'est
 créé). Cause, lue dans les journaux d'Auth : Resend refuse l'envoi (« The
 associated domain with your API key is not verified »). La clé « Supabase
 Integration » (créée le 28/11) visait un domaine remplacé le 29/11 par
-`mail.dresskode.online`, le seul vérifié. Aucun e-mail d'Auth n'était jamais
+`mail.kwamet.store`, le seul vérifié. Aucun e-mail d'Auth n'était jamais
 passé par Resend : la panne datait du branchement du 28/11, et seules les
 inscriptions par Google ou Apple y échappaient.
 
 - **Réglage à tenir** : l'envoi d'Auth (Supabase › Authentication › Emails ›
   SMTP) passe par une clé Resend qui a le droit d'envoyer depuis
-  `mail.dresskode.online`, et une adresse d'expédition sur ce domaine. **Qui
+  `mail.kwamet.store`, et une adresse d'expédition sur ce domaine. **Qui
   change ou supprime un domaine chez Resend refait l'intégration Supabase**
   (ou la clé), puis essaie une inscription. Essai sans vraie adresse :
   `delivered@resend.dev`, puis retirer le compte d'essai.
@@ -1306,12 +1306,12 @@ Git : chaque étape terminée et vérifiée est commitée et poussée sur GitHub
 aussitôt, sans attendre la fin de la demande.
 
 **Déploiement (demande du 18/10)** : le site est sur Vercel
-(https://dresskode-app.vercel.app, projet `dresskode-app`, Root Directory
+(https://app.kwamet.store, projet `kwamet-app`, Root Directory
 `web`), qui met en production chaque push sur `main`. Toute modification
 demandée sur l'app finit donc sur `main` une fois vérifiée (`npm run
 typecheck`, `npm run build`), puis on contrôle que la production sert la
 nouvelle version. Une branche `claude/…` seule n'est qu'une Preview :
-c'est ainsi que la version Dresskode est restée hors ligne jusqu'au 18/10.
+c'est ainsi que la version Kwamet est restée hors ligne jusqu'au 18/10.
 
 ## Commandes
 
@@ -1353,7 +1353,7 @@ Ordre de priorité, du plus fort au plus faible :
 3. **Les maquettes Claude Design** (`design/_projet/*.dc.html`) pour le
    contenu et les fonctions d'un écran que ni l'app ni la refonte ne
    couvrent. Leur apparence est remplacée par la galerie.
-4. **Le brief v0.2** (`Brief_Dresskode_Claude_Design.docx`) pour le reste.
+4. **Le brief v0.2** (`Brief_Kwamet_Claude_Design.docx`) pour le reste.
    Sa typographie est périmée.
 5. Les skills de design, en dernier (voir plus bas).
 
@@ -1489,7 +1489,7 @@ techniques ou visuels (Tailwind, Lucide, Recharts, palettes) sans demander.
   vêtement de marque, le logo reste visible tel quel (décision du 07/10).
 - Jamais de pop-up : les offres apparaissent en contexte, les feuilles ne
   s'ouvrent que sur un geste.
-- Le nom de l'app est **Kwamet** (décidé le 10/12/2026, remplace Dresskode ; les décisions plus anciennes de ce fichier gardent l'ancien nom). Le styliste s'appelle **Kodi** depuis
+- Le nom de l'app est **Kwamet** (décidé le 10/12/2026 ; un ancien nom a été abandonné, toute trace en est retirée du dépôt). Le styliste s'appelle **Kodi** depuis
   le 21/10 (demande de l'utilisateur) ; la fonction `kode` et les noms de
   code internes (`KodeChat`, `askKode`…) gardent l'ancien nom.
 
