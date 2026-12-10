@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EAF0F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="assets/img/orbe.svg">
+<title>Politique de confidentialité · Dresskode</title>
+<!-- Page écrite par tools/politique.mjs à partir de mobile/src/data/legal.ts : ne pas modifier ici. -->
+<style>
+@font-face{font-family:'Gambarino';src:url('assets/fonts/Gambarino-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Satoshi';src:url('assets/fonts/Satoshi-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Satoshi';src:url('assets/fonts/Satoshi-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Satoshi';src:url('assets/fonts/Satoshi-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{--desk:#EAF0F4;--ground:#FFFFFF;--tile:#F3F3F3;--line:#E9E9E9;--ink:#000000;--muted:#5E5E5E;--hi:#2B5F86;
+  --display:'Gambarino',Georgia,'Times New Roman',serif;--body:'Satoshi',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+@media (prefers-color-scheme: dark){:root{--desk:#000000;--ground:#111113;--tile:#1A1A1C;--line:#2A2A2A;--ink:#FFFFFF;--muted:#A6A6A6;--hi:#C4DAE8;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2{margin:0;font-weight:400} p{margin:0} a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:8px}
+.sheet{background:var(--ground);border-radius:clamp(26px,3.4vw,46px);margin:clamp(8px,1.4vw,20px) auto;width:calc(100% - 2*clamp(8px,1.4vw,20px));max-width:1480px}
+.wrap{max-width:760px;margin-inline:auto;padding:clamp(20px,4vw,48px) max(20px,env(safe-area-inset-left,0px)) clamp(40px,6vw,80px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(28px,5vw,56px)}
+.logo{display:inline-flex;align-items:center;gap:9px;font-family:var(--display);font-size:24px;letter-spacing:-.03em;line-height:1;text-decoration:none}
+.mark{width:24px;height:24px;border-radius:999px;background:radial-gradient(circle at 32% 28%,#b9adff,#9fd0ff 85%)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none} .back:hover{color:var(--ink)}
+.lab{font:500 11px/1.2 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-size:clamp(2.2rem,5vw,3.4rem);letter-spacing:-.025em;line-height:1.05;margin:10px 0 8px}
+h1 em{font-style:normal;color:var(--hi)}
+.small{font-size:14px} .muted{color:var(--muted)} .b{font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:24px 0 14px}
+.bref{background:var(--tile);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card{background:var(--tile);border-radius:28px;padding:clamp(18px,3vw,26px);display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.card h2.lab{color:var(--ink)}
+.item{display:flex;flex-direction:column;gap:3px} .item+.item{padding-top:10px;border-top:1px solid var(--line)}
+.foot{margin-top:32px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13px;color:var(--muted)}
+.foot span:last-child{display:flex;gap:18px} .foot a{text-decoration:none} .foot a:hover{color:var(--ink)}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <main class="wrap">
+    <div class="top">
+      <a class="logo" href="/"><span class="mark" aria-hidden="true"></span>Dresskode</a>
+      <a class="back" href="/">Retour au site</a>
+    </div>
+    <header>
+      <p class="lab">Politique de confidentialité</p>
+      <h1>Tes données, <em>en clair</em>.</h1>
+      <p class="small muted">Version 1.7 du 29 novembre 2026</p>
+    </header>
+    <div class="grid">
+      <div class="bref"><p class="b">Une seule raison</p><p class="small muted">Tes données servent à t’habiller avec ce que tu as. Rien n’est vendu, rien ne sert à de la publicité, aucun traceur publicitaire.</p></div>
+      <div class="bref"><p class="b">Ton corps, avec ton accord</p><p class="small muted">Ta taille, ta silhouette et tes mesures ne sont demandées qu’avec ton accord explicite, retirable à tout moment. Ton poids n’est plus demandé.</p></div>
+      <div class="bref"><p class="b">Tout reprendre</p><p class="small muted">Tu peux tout télécharger ou tout effacer depuis Réglages › Tes données dans l’app, ou Profil › Paramètres sur le site.</p></div>
+      <div class="bref"><p class="b">En Europe</p><p class="small muted">Ton compte et ton dressing sont hébergés dans l’Union européenne, en Irlande.</p></div>
+    </div>
+      <section class="card">
+        <h2 class="lab">Qui est responsable</h2>
+        <p>Le responsable du traitement est Mylan Francois, entrepreneur individuel, qui exerce sous le nom commercial Agence E-commerce Mylan Francois. Dresskode appartient à cette agence. Ses coordonnées figurent en bas de cette page.</p>
+        <p>Nous n’avons pas de délégué à la protection des données. Pour toute question sur tes données ou pour exercer tes droits, écris à l’adresse de contact indiquée en bas de page.</p>
+        </section>
+      <section class="card">
+        <h2 class="lab">Ce que nous gardons, et pourquoi</h2>
+        <div class="item"><p class="b">Ton compte</p><p class="small muted">E-mail, mot de passe (chiffré, illisible même pour nous), prénom, nom, pseudo et photo de profil, si tu les donnes. Pour créer et protéger ton compte. Base : le contrat qui nous lie (art. 6.1.b du RGPD).</p></div>
+        <div class="item"><p class="b">Ton dressing</p><p class="small muted">Les photos que tu confies à Kodi, les pièces qu’il en dessine, leurs étiquettes, leurs prix, tes ports et tes prêts (avec le prénom de la personne, tel que tu l’écris). Pour ranger ton dressing et composer tes tenues. Base : le contrat. Les photos confiées sont effacées 30 jours après l’envoi ; les pièces restent jusqu’à ce que tu les retires.</p></div>
+        <div class="item"><p class="b">Ton style</p><p class="small muted">Styles, couleurs aimées et évitées, occasions, tailles de vêtements, ville et tranche d’âge. Pour des tenues à ton goût et adaptées à ta météo. Base : le contrat.</p></div>
+        <div class="item"><p class="b">Mes choix</p><p class="small muted">Les pièces et les tenues que tu aimes (cœurs). Pour les retrouver dans « Mes choix ». Base : le contrat. Si tu acceptes que Kodi apprenne de tes choix, il garde aussi, en phrases, ce que tu aimes, ce que tu écartes et ce que tu lui dis de tes goûts (deux faits courts au plus par message, jamais ta santé, ton corps, tes opinions ni une autre personne), pour mieux te proposer. Base : ton accord « Kodi apprend de mes choix », que tu retires d’un geste : ces souvenirs sont alors effacés aussitôt.</p></div>
+        <div class="item"><p class="b">Ta silhouette</p><p class="small muted">Ta taille, ta silhouette et tes mesures, seulement si tu as donné ton accord. Pour choisir tes coupes et tes longueurs. Base : ton consentement explicite (art. 9.2.a), que tu retires d’un geste : tout est alors effacé.</p></div>
+        <div class="item"><p class="b">Ton agenda et Kodi</p><p class="small muted">Tes rendez-vous, voyages, tenues prévues et conversations avec Kodi. Pour préparer tes tenues. Base : le contrat. Conversations gardées 12 mois (2 mois une fois archivées).</p></div>
+        <div class="item"><p class="b">Tes « Pas pour moi »</p><p class="small muted">Les tenues que tu écartes et leur raison. Pour ne plus te proposer ce qui ne te plaît pas. Base : le contrat. Gardées 6 mois.</p></div>
+        <div class="item"><p class="b">Ton abonnement</p><p class="small muted">Ton offre et ton historique de paiement. Pour te facturer. Base : le contrat et nos obligations comptables. Tes coordonnées bancaires ne passent jamais par nous : elles restent chez le prestataire de paiement, qui garde les factures 10 ans comme la loi l’exige.</p></div>
+        <div class="item"><p class="b">Les rappels et les notifications</p><p class="small muted">Si tu les acceptes, ton téléphone programme lui-même les rappels de ton planning : rien ne part de nos serveurs pour ceux-là. Avec « Oui, préviens-moi » ou « Seulement mon planning », nous t’envoyons aussi un message quand Kodi a fini de ranger ta photo (par exemple « 3 pièces sont dans ton dressing »). Pour cela, nous gardons un identifiant de ton téléphone, fourni par Expo et Apple et rattaché à ton compte. Le message passe par Expo et Apple, qui l’acheminent ; il peut citer le nom d’une pièce, tel qu’il figure sur sa fiche, jamais ton prénom ni ton e-mail. Base : ton accord, que tu changes dans Réglages : l’identifiant est alors effacé, comme quand tu te déconnectes, que tu supprimes ton compte ou que ton téléphone ne se connecte plus pendant 6 mois.</p></div>
+        <div class="item"><p class="b">La sécurité</p><p class="small muted">Des journaux techniques (erreurs, connexions) gardés quelques jours chez notre hébergeur. Pour faire fonctionner et protéger le service. Base : notre intérêt légitime.</p></div>
+        <div class="item"><p class="b">Des chiffres d’ensemble</p><p class="small muted">Pour savoir si Dresskode tient sa promesse, nous comptons combien de comptes portent une première tenue, reviennent le lendemain ou dans la semaine, et posent une question à Kodi. Ces chiffres se calculent sur nos serveurs, à partir de dates déjà gardées : création du compte, pièce ajoutée, port noté, question posée. Il n’en sort que des totaux, jamais ton nom, ton e-mail ni le contenu de ton dressing. Rien de nouveau n’est collecté, rien n’est gardé en plus, et rien ne part chez un prestataire de mesure. Base : notre intérêt légitime à améliorer le service. Tu peux t’y opposer en nous écrivant : ton compte sort alors du calcul.</p></div>
+        <div class="item"><p class="b">La liste d’attente</p><p class="small muted">Si tu laisses ton adresse e-mail sur notre site, nous la gardons pour te prévenir de l’ouverture de ta place et t’envoyer nos nouvelles, rien d’autre : ni prénom, ni compte, ni suivi de ce que tu lis. Base : ton consentement, donné en t’inscrivant, que tu retires en un clic par le lien présent dans chaque e-mail : ton adresse est alors effacée. Les e-mails partent par Resend, notre service d’envoi.</p></div>
+        </section>
+      <section class="card">
+        <h2 class="lab">Ce que tu n’es pas obligé de donner</h2>
+        <p>Pour créer un compte, il faut une adresse e-mail et un mot de passe. Sans compte, rien ne quitte ton téléphone.</p>
+        <p>Tout le reste est facultatif : prénom, ville, silhouette, mesures, âge, photo de profil. Sans ta ville, Dresskode ne peut pas te donner la météo ; sans ta silhouette, les coupes qu’il te propose sont moins précises. Le service fonctionne quand même.</p>
+        </section>
+      <section class="card">
+        <h2 class="lab">Kodi est une intelligence artificielle</h2>
+        <p>Pour te répondre, Kodi envoie à Anthropic, qui fournit son intelligence artificielle (États-Unis) : la liste de tes pièces (avec leur type, leur saison, leur matière, leur coupe, leurs détails et les notes que tu as écrites dessus), ton profil de style, ton agenda des deux semaines à venir, les pièces portées ces sept derniers jours, tes tenues écartées, la météo du jour, tes cœurs et tes souvenirs les plus récents ; ta silhouette, ta taille, tes tailles habituelles et la taille de tes pièces si tu as donné ton accord. Jamais ton nom, ton e-mail, ton poids ni tes mesures.</p>
+        <p>Pour ranger tes pièces, les photos que tu confies sont analysées par Google (Gemini, États-Unis), qui repère chaque pièce, puis chaque pièce est découpée dans ta photo par fal (fal.ai, États-Unis), qui ne garde pas ta photo dans son historique. Google (Gemini) redessine ensuite la pièce en photo produit, à partir de la découpe et de ta photo, directement ou par l’intermédiaire de fal, qui ne garde pas non plus ces images ; c’est aussi lui qui la redessine quand tu demandes une image propre.</p>
+        <p>Ces prestataires agissent pour nous, sous contrat : ils n’utilisent pas tes données pour entraîner leurs modèles et les effacent au plus tard 30 jours après le traitement, sauf obligation légale.</p>
+        <p>Kodi peut se tromper : ses tenues sont des idées, jamais des décisions qui t’engagent. Kodi ne prend aucune décision automatisée qui produise un effet juridique ou comparable à ton égard (art. 22 du RGPD) : ce que Kodi te propose ne vaut que si tu le valides.</p>
+        <p>Un conseil : évite de montrer ton visage sur les photos de vêtements, et ne note pas d’information de santé dans tes rendez-vous, dans les notes de tes pièces ni dans tes questions à Kodi.</p>
+        </section>
+      <section class="card">
+        <h2 class="lab">Qui reçoit tes données</h2>
+        <p>Seulement les prestataires qui font tourner Dresskode, liés par contrat et tenus à la confidentialité : Supabase (base de données et fichiers, Union européenne, Irlande), Vercel (site, États-Unis), Anthropic (intelligence artificielle de Kodi, États-Unis), Google (repérage des pièces sur tes photos et dessin des pièces, États-Unis), fal (découpe des pièces dans tes photos et transmission à Google pour leur dessin, États-Unis), Stripe (paiement), Resend (envoi des e-mails de la liste d’attente : ton adresse seulement, États-Unis), Expo (distribution des mises à jour de l’app, sans aucune donnée de ton compte, et, si tu acceptes les notifications, acheminement du message « tes pièces sont prêtes », États-Unis) et Apple (service de notifications de ton iPhone, États-Unis).</p>
+        <p>Les données du jour (météo, lieux, jours fériés, vacances scolaires) viennent de services publics et ouverts, dont la liste et les licences sont dans Réglages › Sources des données. Nos serveurs leur envoient la position de la ville de ton compte, ou celle d’un voyage, jamais ton nom ni ton e-mail.</p>
+        <p>La liste nominative de nos prestataires t’est envoyée sur simple demande. Personne d’autre : aucune vente, aucun partage publicitaire.</p>
+        </section>
+      <section class="card">
+        <h2 class="lab">Hors de l’Union européenne</h2>
+        <p>Anthropic, Google, fal, Stripe, Vercel, Resend, Expo et Apple traitent des données aux États-Unis : l’intelligence artificielle de Kodi, le repérage et la découpe des pièces sur tes photos, le paiement, l’hébergement du site (Vercel ne garde que des journaux techniques), l’envoi des e-mails de la liste d’attente (Resend : ton adresse e-mail), la distribution des mises à jour de l’app (Expo, sans donnée de ton compte ni de ton dressing) et l’acheminement des notifications (Expo et Apple : l’identifiant de ton téléphone et le texte du message).</p>
+        <p>Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne et, quand le prestataire y adhère, par le cadre de protection des données entre l’Union européenne et les États-Unis.</p>
+        </section>
+      <section class="card">
+        <h2 class="lab">Combien de temps</h2>
+        <div class="item"><p class="b">Ton compte et ton dressing</p><p class="small muted">Tant que ton compte existe. Supprimé, tout est effacé de nos bases aussitôt ; les copies de sauvegarde disparaissent au plus tard 30 jours après.</p></div>
+        <div class="item"><p class="b">Les photos confiées à Kodi</p><p class="small muted">30 jours après l’envoi.</p></div>
+        <div class="item"><p class="b">Les conversations avec Kodi</p><p class="small muted">12 mois, 2 mois une fois archivées.</p></div>
+        <div class="item"><p class="b">Les tenues écartées</p><p class="small muted">6 mois.</p></div>
+        <div class="item"><p class="b">Les souvenirs de Kodi</p><p class="small muted">12 mois, ou jusqu’à ce que tu les effaces ou retires ton accord.</p></div>
+        <div class="item"><p class="b">Les demandes de dessin</p><p class="small muted">90 jours (la pièce dessinée reste dans ton dressing).</p></div>
+        <div class="item"><p class="b">L’identifiant de ton téléphone (notifications)</p><p class="small muted">6 mois sans que ton téléphone se connecte, ou jusqu’à ce que tu coupes les notifications ou te déconnectes.</p></div>
+        <div class="item"><p class="b">Ton adresse sur la liste d’attente</p><p class="small muted">Jusqu’à ta désinscription, au plus 3 ans après ton inscription.</p></div>
+        <div class="item"><p class="b">Les factures</p><p class="small muted">10 ans, chez le prestataire de paiement, comme le code de commerce l’exige.</p></div>
+        </section>
+      <section class="card">
+        <h2 class="lab">Comment elles sont protégées</h2>
+        <p>Échanges chiffrés, données chiffrées sur nos serveurs, chaque dressing cloisonné : seule sa propriétaire peut le lire. Tes photos ne sont jamais publiques ; elles s’affichent par des liens qui expirent. Aucune clé secrète n’est dans l’app.</p>
+        <p>En cas de violation de données susceptible de te toucher, nous prévenons la CNIL sous 72 heures et toi sans tarder.</p>
+        </section>
+      <section class="card">
+        <h2 class="lab">Tes droits</h2>
+        <p>Tu peux accéder à tes données, les corriger, les effacer, les emporter (portabilité), en limiter l’usage, t’opposer à un traitement fondé sur notre intérêt légitime, retirer ton accord à tout moment, et laisser des directives sur ce qu’elles deviennent après ton décès.</p>
+        <p>Dans l’app : Réglages › Tes données pour tout télécharger, retirer ton accord, effacer ta silhouette ou supprimer ton compte ; Moi › ton profil pour corriger. Sur le site : Profil › Paramètres pour tout télécharger ou supprimer ton compte. Pour le reste, écris-nous : nous répondons dans un délai d’un mois.</p>
+        <p>Si tu estimes que tes droits ne sont pas respectés, tu peux saisir la CNIL (cnil.fr, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07).</p>
+        </section>
+      <section class="card">
+        <h2 class="lab">À partir de 15 ans</h2>
+        <p>Dresskode est ouverte à partir de 15 ans, l’âge auquel la loi française permet de consentir seul au traitement de ses données en ligne.</p>
+        </section>
+      <section class="card">
+        <h2 class="lab">Sans compte</h2>
+        <p>Sans compte, tout reste sur ton téléphone : rien n’est envoyé à nos serveurs. Supprimer l’app ou « Effacer ce téléphone » dans Tes données efface tout.</p>
+        </section>
+      <section class="card">
+        <h2 class="lab">Cookies et traceurs</h2>
+        <p>L’app iPhone n’utilise aucun traceur publicitaire ni de mesure d’audience.</p>
+        <p>Les chiffres d’ensemble décrits plus haut ne passent par aucun traceur : ils se calculent sur nos serveurs, sans rien lire sur ton téléphone ni dans ton navigateur.</p>
+        <p>Le site n’utilise que des cookies strictement nécessaires : ta connexion, et ton choix de thème clair ou sombre. Ils ne demandent pas d’accord. Il n’y a ni cookie publicitaire, ni mesure d’audience.</p>
+        </section>
+      <section class="card">
+        <h2 class="lab">Si ce texte change</h2>
+        <p>Pour tout changement important, nous te prévenons dans l’app avant qu’il s’applique.</p>
+        </section>
+      <section class="card">
+        <h2 class="lab">Sources des données</h2>
+        <div class="item"><p class="b">Météo et soleil</p><p class="small muted">MET Norway · CC BY 4.0</p></div>
+        <div class="item"><p class="b">Météo de repli, lieux et voyages</p><p class="small muted">Open-Meteo.com, GeoNames · CC BY 4.0</p></div>
+        <div class="item"><p class="b">Air et pollens</p><p class="small muted">Open-Meteo.com, Copernicus CAMS · CC BY 4.0</p></div>
+        <div class="item"><p class="b">Fête du jour</p><p class="small muted">nameday.abalin.net</p></div>
+        <div class="item"><p class="b">Jours fériés</p><p class="small muted">caldays.com · CC BY 4.0</p></div>
+        <div class="item"><p class="b">Jours fériés en France</p><p class="small muted">calendrier.api.gouv.fr · Licence Ouverte Etalab</p></div>
+        <div class="item"><p class="b">Jours fériés (repli)</p><p class="small muted">Nager.Date</p></div>
+        <div class="item"><p class="b">Vacances scolaires</p><p class="small muted">ministère de l’Éducation nationale (data.education.gouv.fr), OpenHolidays API</p></div>
+        <div class="item"><p class="b">Lever et coucher du soleil (repli)</p><p class="small muted">sunrise-sunset.org</p></div>
+        <div class="item"><p class="b">Lieux</p><p class="small muted">IGN Géoplateforme, © les contributeurs d’OpenStreetMap · ODbL pour OpenStreetMap</p></div>
+        <div class="item"><p class="b">Photos des lieux</p><p class="small muted">Wikimedia Commons, via Wikipédia</p></div>
+        <div class="item"><p class="b">Tendances</p><p class="small muted">consultations de Wikipédia</p></div>
+        </section>
+        <section class="card">
+        <h2 class="lab">Éditeur et contact</h2>
+        <p>Agence E-commerce Mylan Francois · Mylan Francois, entrepreneur individuel, SIRET 983 972 662 00016 · 69 bis avenue de Strasbourg, 77120 Coulommiers, France · SIREN 983 972 662</p>
+        <p class="muted">L’adresse de contact sera indiquée ici avant la sortie de l’app.</p>
+        </section>
+    <div class="foot"><span>© 2026 Dresskode. Porte mieux ce que tu as.</span><span><a href="conditions.html">Conditions et mentions légales</a><a href="confidentialite.html">Confidentialité</a></span></div>
+  </main>
+</div>
+</body>
+</html>
