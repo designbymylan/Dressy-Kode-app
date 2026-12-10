@@ -1213,22 +1213,37 @@ tenue prévue, et après « Je la porte », « Préparer demain »
 (`/tenues/nouvelle?jour=`) ou « Demain est prête » (`/calendrier?jour=`).
 Planche : `/apercu/accueil`, et `?etat=portee`.
 
-**Salut de l'accueil refait (09/12), demandé par l'utilisateur** (« plus
-ergonomique et esthétique »), app et site. Il remplace le salut du 09/10
-(phrase de trois lignes « ta tenue du jour est prête » et deux puces) :
+**Accueil en tuiles (09/12, variante B), validé par l'utilisateur** (canevas
+https://claude.ai/artifact/567rw3h2pTQGMMnYnEMUrs, B parmi A, B et C), app et
+site. Il remplace le salut du 09/10 (phrase de trois lignes et deux puces) :
 
-- **Une ligne** : la date et la ville en étiquette, puis « Bonjour Alice »
-  (rôle `hero`, sur une ligne). La phrase est retirée : la carte de la tenue
-  du jour, juste dessous, le dit déjà ; la tenue remonte d'environ 100 px.
-- **Ta journée** (`DayStrip`, `screens/Home.tsx` ; `.home-journee*`,
-  `HomeView.tsx`) : une carte de verre en deux moitiés. À gauche la météo
-  (icône, température en grand, le ciel en une ligne), à sa largeur ; à
-  droite le premier rendez-vous du jour (heure ou « Dans la journée »,
-  « +1 autre » s'il y en a plusieurs, titre sur deux lignes au plus,
-  chevron). Chaque moitié mène au calendrier. Sans ville (compte connecté),
-  la moitié météo propose de l'ajouter ; sans rien à dire, pas de carte. Le
-  site lit `Home.nextEvent` (`lib/accueil.ts`).
-- Planche : `/apercu/accueil`.
+- **La date du jour en titre** (« Jeudi 10 décembre », rôle `hero`,
+  `DayTitle` dans `screens/Home.tsx`, `.home-hero` sur le site). **Le salut
+  au prénom est retiré** : on ne le lit plus dès le deuxième jour. Un
+  bonjour éphémère (première ouverture du jour, 2 ou 3 s, puis la date, sans
+  fenêtre) reste possible si l'utilisateur le demande : il se pose dans
+  `DayTitle` / l'en-tête de `HomeView.tsx`, rien d'autre à toucher.
+- **Les tuiles** (`DayTiles` ; `.home-tile*`, `HomeView.tsx`) : à gauche la
+  météo en grande tuile (ville, icône, température en 64 px, le ciel, min et
+  max) ; à droite le premier rendez-vous du jour en tuile pleine (noire en
+  clair, blanche en sombre ; heure, « +1 », titre sur deux lignes ; « Rien de
+  prévu » en verre sans rendez-vous) et la **série**. Toucher une tuile mène
+  au calendrier (le toucher du rendez-vous qui ouvre sa tenue est l'étape
+  suivante). Sans ville, la tuile météo propose de l'ajouter ; sans météo, les
+  tuiles de droite se rangent sur une ligne.
+- **La série de jours actifs** (décision du 09/12) : un jour compte s'il a un
+  port, une pièce ajoutée ou une question à Kodi, la définition du « retour »
+  de `usage_funnel` ; **jamais les ouvertures de l'app** (ce serait une
+  nouvelle donnée personnelle). Aucune nouvelle collecte. App :
+  `joursActifs` et `serieActive` (`state/bilan.ts`, journal, `addedDaysAgo`,
+  `KodeMessage.day` lu de `created_at`) ; site : `lib/serie.ts`
+  (`npm run test:accueil`), `Home.actifs` lu dans `wears`, `garments` et
+  `kode_messages` (archivés compris) sur deux mois. Elle se montre dès deux
+  jours (« 3e jour de suite », ou « 2 jours de suite » tant qu'aujourd'hui
+  ne compte pas encore). Sans série, la tuile dit « Demain : Prête » ou
+  « À prévoir » ; pour une débutante sans tenue possible, elle disparaît.
+  Icône `flame` ajoutée (web, mobile au trait et pleine).
+- Planche : `/apercu/accueil` (`?serie=0`, `?rdv=0`, `?meteo=0`).
 
 **Fiche pièce du site alignée sur l'app (08/12), demandée par l'utilisateur.**
 La fiche reste une feuille qui naît de la vignette (29/09), mais son contenu

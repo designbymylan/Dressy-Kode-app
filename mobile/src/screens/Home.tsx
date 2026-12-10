@@ -19,7 +19,7 @@ import { ScrollEdge, TabHeader, useTabScroll, useTabTop } from '../ui/layout';
 import { DressRows, FlatLay, ROW_NAME, ROW_ORDER, assembleDelay, headToToe, rowOf, type RowId } from '../ui/outfit';
 import { Card, Tag, WeatherIcon } from '../ui/bits';
 import { NotForMeSheet } from '../ui/ecart';
-import { bilanDe, jourDeBilan, motDuPort, serie } from '../state/bilan';
+import { bilanDe, jourDeBilan, joursActifs, motDuPort, serie, serieActive } from '../state/bilan';
 import { useOnce } from '../state/once';
 import { useAvis } from '../state/avis';
 import { CONDITIONS_URL, avisQuand } from '../data/legal';
@@ -34,11 +34,6 @@ import { F } from '../theme/fonts';
 import { usePullRefresh } from '../ui/refresh';
 
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
-/** Le salut suit l'heure (10/11) : « Bonjour » à 22 h sonne faux. */
-const salut = () => {
-  const h = new Date().getHours();
-  return h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour';
-};
 /** « jeudi 9 octobre » : la date du jour en toutes lettres. */
 const longDate = () => {
   const d = new Date();
@@ -81,18 +76,11 @@ export function Home() {
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingTop: top, paddingHorizontal: space.gutter, paddingBottom: TAB_CLEARANCE + insets.bottom, gap: 28 }}
       >
-        {/* Le salut (09/12) : la date et la ville, le prénom sur une ligne. La tenue arrive juste dessous. */}
-        <View style={{ gap: 6, paddingHorizontal: 4, marginBottom: -14 }} testID="home-hello">
-          <T v="label" tone="ink2" numberOfLines={1}>
-            {[capital(longDate()), city].filter(Boolean).join(' · ')}
-          </T>
-          <T v="hero" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-            {`${salut()}${s.profile.name ? ` ${s.profile.name}` : ''}`}
-          </T>
-        </View>
+        {/* Le titre (09/12, variante B) : la date du jour en grand, sans salut. */}
+        <DayTitle />
 
-        {/* Ta journée (09/12) : la météo et le prochain rendez-vous, côte à côte, chacun mène au calendrier. */}
-        <DayStrip />
+        {/* Les tuiles du jour (09/12) : la météo, le rendez-vous, la série. */}
+        <DayTiles />
 
         {/* Un changement des conditions ou de la politique (12/11) : prévenu avant tout le reste, jusqu'à « Compris ». */}
         <AvisCard />
@@ -113,64 +101,149 @@ export function Home() {
 }
 
 /**
- * Ta journée (09/12) : une carte de verre en deux moitiés, la météo à gauche
- * (température en grand, le ciel en une ligne), le prochain rendez-vous à
- * droite (heure, titre). Chaque moitié mène au calendrier. Sans ville, la
- * moitié météo propose de la donner ; sans rien à dire, pas de carte.
+ * Le titre de l'accueil (09/12, variante B validée) : la date du jour en
+ * grand, « Mercredi 9 décembre ». Le salut au prénom est retiré : on ne le
+ * lit plus dès le deuxième jour, et ce qui rend l'accueil personnel, c'est la
+ * tenue, la météo et le rendez-vous.
+ * Pour un bonjour éphémère (à la première ouverture du jour, qui laisse la
+ * place à la date au bout de 2 ou 3 s, sans fenêtre), c'est ici : un `useOnce`
+ * par jour et un fondu entre les deux textes, rien d'autre à toucher.
  */
-function DayStrip() {
+function DayTitle() {
+  return (
+    <View style={{ paddingHorizontal: 4, marginBottom: -14 }} testID="home-hello">
+      <T v="hero" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        {capital(longDate())}
+      </T>
+    </View>
+  );
+}
+
+/**
+ * Les tuiles du jour (09/12, variante B) : la météo en grande tuile à gauche
+ * (température en grand, le ciel, min et max), à droite le premier rendez-vous
+ * en tuile pleine (noire en clair, blanche en sombre) et la série de jours
+ * actifs. Rien d'inventé : sans série (moins de deux jours), la tuile dit si
+ * demain est prête ou à prévoir ; sans ville, la météo propose de l'ajouter ;
+ * sans rendez-vous, « Rien de prévu ». Toucher une tuile mène au calendrier.
+ */
+function DayTiles() {
   const { s } = useStore();
   const nav = useNavigation<Nav>();
   const { c } = useTheme();
   const meteo = useMeteo();
+  const outfits = useTodayOutfits();
   const now = meteo.now;
+  const jour = meteo.jours[0];
   const events = eventsOn(s.events, isoOf(0));
   const ev = events[0];
   const needCity = s.account === 'connecte' && !s.profile.city && !now;
-  if (!now && !ev && !needCity) return null;
+  const { jours, aujourdhui } = serieActive(joursActifs(s.journal, s.pieces, s.messages));
+  const demain = !!s.planned[isoOf(1)];
   const agenda = () => nav.navigate('Tabs', { screen: 'Agenda' });
-  // Le ciel du moment ; la démo, sans vraie mesure, lit le résumé du jour (« averses vers midi »).
-  const sky = now ? now.mot ?? (meteo.reelle ? WEATHER_WORD[now.kind] : meteo.jours[0]?.label ?? WEATHER_WORD[now.kind]) : null;
+  // La troisième tuile : la série dès deux jours ; sinon demain, si une tenue est possible ; sinon rien.
+  const third: 'serie' | 'demain' | null = jours >= 2 ? 'serie' : outfits.length ? 'demain' : null;
+  const sky = now ? now.mot ?? (meteo.reelle ? WEATHER_WORD[now.kind] : jour?.label ?? WEATHER_WORD[now.kind]) : null;
   const icon = now ? (now.kind === 'soleil' ? 'sun' : now.kind === 'nuages' ? 'cloud' : now.kind === 'pluie' ? 'rain' : 'showers') : 'cloud';
-  const half = { flex: 1, minHeight: 76, paddingVertical: 14, paddingHorizontal: 16, justifyContent: 'center' as const };
-  const plus = events.length > 1 ? ` · +${events.length - 1} autre${events.length > 2 ? 's' : ''}` : '';
-  // La météo prend sa largeur, le rendez-vous le reste ; seule, elle remplit la carte.
-  const meteoOuter = ev ? undefined : { flex: 1 };
-  const meteoPad = ev ? { flex: 0, paddingRight: 22 } : null;
+  const meteoTile = !!now || needCity;
+  const H = 88;
+  const GAP = 10;
+  const glass = { borderRadius: 28, borderWidth: 1, borderColor: c['card-edge'], backgroundColor: c.card };
+  const tile = { height: H, paddingVertical: 14, paddingHorizontal: 16, justifyContent: 'space-between' as const };
+
+  const rdv = (
+    <Tap
+      key="rdv"
+      onPress={agenda}
+      scaleTo={0.98}
+      outerStyle={{ flex: 1 }}
+      style={[tile, { borderRadius: 28, backgroundColor: ev ? c.ink : undefined }, !ev && glass]}
+      accessibilityLabel={ev ? `${events.length > 1 ? `${events.length} rendez-vous aujourd’hui, d’abord ` : ''}${ev.title}${ev.time ? ` à ${timeLabel(ev.time)}` : ''}. Voir le calendrier` : 'Aucun rendez-vous aujourd’hui. Voir le calendrier'}
+      testID="home-today-events"
+    >
+      <View className="flex-row items-center justify-between" style={{ gap: 6 }}>
+        <T v="label" numberOfLines={1} style={{ color: ev ? c.paper : c.ink2, opacity: ev ? 0.72 : 1, flexShrink: 1, ...(ev ? { textTransform: 'none' as const, letterSpacing: 0.3 } : null) }}>
+          {ev ? `${timeLabel(ev.time) ?? 'Aujourd’hui'}${events.length > 1 ? ` · +${events.length - 1}` : ''}` : 'Aujourd’hui'}
+        </T>
+        <Icon name="chevron" size={14} color={ev ? c.paper : c.ink2} />
+      </View>
+      <T v="caption" numberOfLines={2} style={{ color: ev ? c.paper : c.ink2 }}>
+        {ev ? ev.title : 'Rien de prévu'}
+      </T>
+    </Tap>
+  );
+
+  const extra =
+    third === 'serie' ? (
+      <Tap key="serie" onPress={agenda} scaleTo={0.98} outerStyle={{ flex: 1 }} style={[tile, glass]} accessibilityLabel={`${aujourdhui ? `${jours}e jour actif de suite` : `${jours} jours actifs de suite, jusqu’à hier`}`} testID="home-serie">
+        <View className="flex-row items-center justify-between">
+          <T v="label" tone="ink2">Série</T>
+          <Icon name="flame" size={16} color={c['blue-ink']} />
+        </View>
+        <View className="flex-row items-baseline" style={{ gap: 6 }}>
+          <T v="stat">{aujourdhui ? `${jours}e jour` : `${jours} jours`}</T>
+          <T v="small" tone="ink2">de suite</T>
+        </View>
+      </Tap>
+    ) : third === 'demain' ? (
+      <Tap
+        key="demain"
+        onPress={() => (demain ? nav.navigate('Planning', { date: isoOf(1) }) : nav.navigate('Compose', { day: 1 }))}
+        scaleTo={0.98}
+        outerStyle={{ flex: 1 }}
+        style={[tile, glass]}
+        accessibilityLabel={demain ? 'Demain : tenue prête. Voir la tenue prévue' : 'Demain : tenue à prévoir. Préparer demain'}
+        testID="home-demain"
+      >
+        <View className="flex-row items-center justify-between">
+          <T v="label" tone="ink2">Demain</T>
+          <Icon name={demain ? 'check' : 'plus'} size={16} color={demain ? c.positive : c.ink2} />
+        </View>
+        <T v="stat">{demain ? 'Prête' : 'À prévoir'}</T>
+      </Tap>
+    ) : null;
+
+  const right = [rdv, extra].filter(Boolean);
+  // Sans météo, les tuiles de droite se rangent côte à côte, sur une ligne.
+  if (!meteoTile)
+    return (
+      <View className="flex-row" style={{ gap: GAP }} testID="home-day">
+        {right}
+      </View>
+    );
+  // Une seule tuile à droite : elle prend toute la hauteur, à côté de la météo.
+  const tall = right.length === 1;
   return (
-    <Card style={{ padding: 0, flexDirection: 'row', overflow: 'hidden' }} testID="home-day">
+    <View className="flex-row" style={{ gap: GAP }} testID="home-day">
       {now ? (
-        <Tap onPress={agenda} scaleTo={1} outerStyle={meteoOuter} style={[half, meteoPad, { gap: 2 }]} accessibilityLabel={`${now.t} degrés, ${sky}. Voir la semaine`} testID="home-day-meteo">
-          <View className="flex-row items-center" style={{ gap: 8 }}>
+        <Tap
+          onPress={agenda}
+          scaleTo={0.98}
+          outerStyle={{ flex: 1 }}
+          style={[glass, { height: H * 2 + GAP, padding: 16, justifyContent: 'space-between' }]}
+          accessibilityLabel={`${s.profile.city ? `${s.profile.city}, ` : ''}${now.t} degrés, ${sky}${jour ? `, minimum ${jour.low}, maximum ${jour.t}` : ''}. Voir la semaine`}
+          testID="home-day-meteo"
+        >
+          <View className="flex-row items-center justify-between" style={{ gap: 6 }}>
+            <T v="label" tone="ink2" numberOfLines={1} style={{ flexShrink: 1 }}>{s.profile.city || 'Météo'}</T>
             <Icon name={icon} size={22} color={c.ink} />
-            <T v="stat">{`${now.t}°`}</T>
           </View>
-          <T v="caption" tone="ink2" numberOfLines={1}>{capital(sky!)}</T>
+          <View style={{ gap: 2 }}>
+            <T allowFontScaling={false} style={{ ...F.display, fontWeight: '200', fontSize: 64, lineHeight: 64, letterSpacing: -2, color: c.ink }}>{`${now.t}°`}</T>
+            <T v="caption" numberOfLines={1}>{capital(sky!)}</T>
+            {jour ? <T v="small" tone="ink2">{`Min ${jour.low}° · max ${jour.t}°`}</T> : null}
+          </View>
         </Tap>
-      ) : needCity ? (
-        <Tap onPress={() => nav.navigate('ProfileEdit')} scaleTo={1} outerStyle={meteoOuter} style={[half, meteoPad, { gap: 4, maxWidth: 170 }]} accessibilityLabel="Ajouter ta ville pour la météo" testID="home-day-ville">
+      ) : (
+        <Tap onPress={() => nav.navigate('ProfileEdit')} scaleTo={0.98} outerStyle={{ flex: 1 }} style={[glass, { height: H * 2 + GAP, padding: 16, justifyContent: 'space-between' }]} accessibilityLabel="Ajouter ta ville pour la météo" testID="home-day-ville">
           <Icon name="cloud" size={22} color={c.ink} />
           <T v="caption" tone="ink2">Ajoute ta ville pour la météo</T>
         </Tap>
-      ) : null}
-      {ev && (now || needCity) ? <View style={{ width: 1, marginVertical: 14, backgroundColor: c.rule }} /> : null}
-      {ev ? (
-        <Tap
-          onPress={agenda}
-          scaleTo={1}
-          outerStyle={{ flex: 1 }}
-          style={[half, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}
-          accessibilityLabel={`${events.length > 1 ? `${events.length} rendez-vous aujourd’hui, d’abord ` : ''}${ev.title}${ev.time ? ` à ${timeLabel(ev.time)}` : ''}. Voir le calendrier`}
-          testID="home-today-events"
-        >
-          <View style={{ flex: 1, gap: 4 }}>
-            <T v="label" tone="ink2" numberOfLines={1}>{`${timeLabel(ev.time) ?? 'Dans la journée'}${plus}`}</T>
-            <T v="body" numberOfLines={2}>{ev.title}</T>
-          </View>
-          <Icon name="chevron" size={16} color={c.ink2} />
-        </Tap>
-      ) : null}
-    </Card>
+      )}
+      <View style={{ flex: 1, gap: GAP }}>
+        {tall ? <View style={{ flex: 1 }}>{right}</View> : right}
+      </View>
+    </View>
   );
 }
 

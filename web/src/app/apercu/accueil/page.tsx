@@ -20,6 +20,9 @@ import { MOTS, NOTES_FICHE, PIECES, contexteFictif, outfit, piecesDeFiche, stats
  *   ?etat=vide    espace sans aucune pièce
  *   ?etat=debut   quelques pièces, pas encore de tenue possible
  *   ?etat=portee  la tenue du jour déjà portée (« Demain est prête »)
+ *   ?serie=0      pas de série : la tuile dit si demain est prête (09/12)
+ *   ?rdv=0        aucun rendez-vous aujourd'hui
+ *   ?meteo=0      sans météo : les tuiles sur une ligne
  *   (sans)        le dressing d'Alice, accueil complet
  *   &avis=1       avec l'avis de changement le plus récent en tête
  *   &sections=tout toutes les sections, sans passer par Personnaliser
@@ -28,9 +31,9 @@ import { MOTS, NOTES_FICHE, PIECES, contexteFictif, outfit, piecesDeFiche, stats
  */
 export const dynamic = 'force-dynamic';
 
-export default async function ApercuAccueil({ searchParams }: { searchParams: Promise<{ etat?: string; avis?: string; sections?: string }> }) {
+export default async function ApercuAccueil({ searchParams }: { searchParams: Promise<{ etat?: string; avis?: string; sections?: string; serie?: string; rdv?: string; meteo?: string }> }) {
   if (process.env.DRESSY_APERCU !== '1') notFound();
-  const { etat, avis, sections } = await searchParams;
+  const { etat, avis, sections, serie, rdv, meteo: sansMeteo } = await searchParams;
   const modules = sections === 'tout' ? DEFAULT_MODULES.map((m) => ({ ...m, on: true })) : parseModules((await cookies()).get(MODULES_COOKIE)?.value);
 
   // Quelques prix d'achat, pour que « Ton mois » montre le coût par port.
@@ -58,12 +61,13 @@ export default async function ApercuAccueil({ searchParams }: { searchParams: Pr
     // ?etat=portee : la tenue du jour déjà portée (coche, série, « Demain est prête »).
     worn: etat === 'portee',
     streak: 2,
-    weather,
-    now: { t: 14, kind: 'averses' },
+    actifs: serie === '0' ? { jours: 1, today: true } : { jours: 3, today: true },
+    weather: sansMeteo === '0' ? null : weather,
+    now: sansMeteo === '0' ? null : { t: 14, kind: 'averses' },
     city: 'Paris',
     hasCity: true,
-    eventsToday: 1,
-    nextEvent: { title: 'Entretien d’embauche', time: '14:00' },
+    eventsToday: rdv === '0' ? 0 : 2,
+    nextEvent: rdv === '0' ? null : { title: 'Entretien d’embauche', time: '14:00' },
     week,
     trip: null,
     contexte,

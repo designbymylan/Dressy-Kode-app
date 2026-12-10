@@ -208,7 +208,13 @@ type MessageMeta = {
   variante?: { direction: string; titre: string; pieces: { id: string }[] } | null;
   variante_servie?: { reply_id?: string } | null;
 };
-type MessageRow = { id: string; author: string; body: string; meta: MessageMeta | null; outfits: OutfitEmbed };
+type MessageRow = { id: string; author: string; body: string; meta: MessageMeta | null; outfits: OutfitEmbed; created_at?: string };
+
+/** Le jour local d'un horodatage (« 2026-12-09 »). */
+function localDay(at: string) {
+  const d = new Date(at);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 function toMessage(m: MessageRow): KodeMessage {
   const pieces = (m.outfits?.outfit_items ?? []).map((i) => i.garment_id);
@@ -216,6 +222,7 @@ function toMessage(m: MessageRow): KodeMessage {
     id: m.id,
     from: m.author === 'user' ? 'me' : 'kode',
     text: m.body,
+    ...(m.created_at ? { day: localDay(m.created_at) } : {}),
     outfit: m.author === 'kode' && pieces.length >= 2
       ? { title: m.meta?.titre || m.outfits?.name || 'Proposée par Kodi', pieces, why: m.meta?.pourquoi ?? '' }
       : undefined,
@@ -380,7 +387,7 @@ export async function loadAccount(): Promise<Account | null> {
       .gte('day', isoDay(-31))
       .lte('day', isoDay(400)),
     sb.from('kode_messages')
-      .select('id, author, body, meta, outfits(name, outfit_items(garment_id))')
+      .select('id, author, body, meta, created_at, outfits(name, outfit_items(garment_id))')
       .eq('space_id', spaceId)
       .eq('archived', false)
       .order('created_at', { ascending: false })

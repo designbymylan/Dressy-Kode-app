@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
 import { TabHeader } from '@/components/TabHeader';
 import type { Home } from '@/lib/accueil';
-import { parisDateLabel, parisDay, parisHour } from '@/lib/dates';
+import { parisDateLabel, parisDay } from '@/lib/dates';
 import { tendancesChezToi } from '@/lib/contexte';
 import { canCompose, missingForOutfit, sleeping } from '@/lib/outfits';
 import { HomeToday } from '@/components/HomeToday';
@@ -31,7 +31,6 @@ const WORD = { soleil: 'soleil', nuages: 'nuageux', pluie: 'pluie', averses: 'av
  */
 export function HomeView({
   home,
-  name,
   avis = null,
   modules = DEFAULT_MODULES,
   customize = '/accueil/personnaliser',
@@ -40,13 +39,14 @@ export function HomeView({
   home: Home;
   /** L'espace de la personne : ses rangées fixées sont gardées pour lui (la planche a le sien). */
   space: string;
+  /** Le prénom n'est plus affiché depuis le 09/12 (variante B : la date en titre) ; gardé pour un bonjour éphémère. */
   name: string | null;
   avis?: Avis | null;
   modules?: ModuleState[];
   /** Où mène « Personnaliser l'accueil » (la planche a la sienne). */
   customize?: string;
 }) {
-  const { pieces, outfits, worn, now, city, hasCity, eventsToday, nextEvent, week, trip, contexte } = home;
+  const { pieces, outfits, worn, now, city, hasCity, eventsToday, nextEvent, week, trip, contexte, weather, actifs } = home;
   const n = pieces.length;
   const ready = outfits.length > 0;
   const missing = missingForOutfit(pieces);
@@ -54,10 +54,10 @@ export function HomeView({
   // Le ciel du moment, en un mot ou deux (« Averses »).
   const skyWord = now ? now.mot ?? WORD[now.kind] : '';
   const sky = skyWord ? skyWord[0].toUpperCase() + skyWord.slice(1) : '';
-  const dateLine = [parisDateLabel(), city].filter(Boolean).join(' · ');
-  // Le salut suit l'heure (10/11) : « Bonjour » à 22 h sonne faux.
-  const heure = parisHour();
-  const salut = heure >= 18 || heure < 5 ? 'Bonsoir' : 'Bonjour';
+  // La troisième tuile : la série dès deux jours ; sinon demain, si une tenue est possible ; sinon rien.
+  const third: 'serie' | 'demain' | null = actifs.jours >= 2 ? 'serie' : ready ? 'demain' : null;
+  const demain = !!week[1]?.outfit;
+  const meteoTile = !!now || !hasCity;
 
   const trend = tendancesChezToi(contexte, pieces)[0] ?? null;
 
@@ -65,46 +65,81 @@ export function HomeView({
     <Screen className="home">
       {/* La capsule de l'accueil (09/12, comme l'app) : la marque, et Personnaliser, l'action propre à cet onglet. */}
       <TabHeader brand actions={[{ icon: 'sliders', label: 'Personnaliser l’accueil', href: customize }]} />
-      {/* Le salut (09/12, comme l'app) : la date et la ville, le prénom sur une ligne. La tenue arrive juste dessous. */}
+      {/*
+        Le titre (09/12, variante B validée) : la date du jour en grand, sans salut.
+        Pour un bonjour éphémère (première ouverture du jour, 2 ou 3 s, puis la date, sans fenêtre),
+        c'est ici : un drapeau du jour dans localStorage et un fondu entre les deux textes.
+      */}
       <header className="home-hello rise" data-testid="home-hello">
-        <p className="eyebrow">{dateLine}</p>
-        <h1 className="home-hero">{salut}{name ? ` ${name}` : ''}</h1>
+        <h1 className="home-hero">{parisDateLabel()}</h1>
       </header>
 
-      {/* Ta journée (09/12) : la météo et le prochain rendez-vous, côte à côte, chacun mène au calendrier. */}
-      {now || nextEvent || !hasCity ? (
-        <div className="home-journee glass rise" data-testid="home-journee">
-          {now ? (
-            <Link href="/calendrier" className="home-journee-half home-journee-meteo" aria-label={`${now.t} degrés, ${sky}. Voir la semaine`}>
-              <span className="home-journee-temp">
-                <WeatherIcon kind={now.kind} size={22} />
-                {now.t}°
+      {/* Les tuiles du jour (09/12, comme l'app) : la météo, le rendez-vous, la série. Chacune mène au calendrier. */}
+      <div className={`home-tiles rise${meteoTile ? '' : ' home-tiles-flat'}`} data-testid="home-day">
+        {now ? (
+          <Link
+            href="/calendrier"
+            className="home-tile home-tile-meteo glass"
+            aria-label={`${city ? `${city}, ` : ''}${now.t} degrés, ${sky}${weather?.low != null ? `, minimum ${weather.low}, maximum ${weather.t}` : ''}. Voir la semaine`}
+            data-testid="home-day-meteo"
+          >
+            <span className="home-tile-head">
+              <span className="eyebrow">{city ?? 'Météo'}</span>
+              <WeatherIcon kind={now.kind} size={22} />
+            </span>
+            <span className="home-tile-meteo-body">
+              <span className="home-tile-temp">{now.t}°</span>
+              <span className="home-tile-sky">{sky}</span>
+              {weather?.low != null ? <span className="home-tile-sub">{`Min ${weather.low}° · max ${weather.t}°`}</span> : null}
+            </span>
+          </Link>
+        ) : !hasCity ? (
+          /* Sans ville, pas de météo : les tenues ne savent pas s'il faut une veste. Un geste pour la donner. */
+          <Link href="/moi/reglages#ville" className="home-tile home-tile-meteo glass" data-testid="home-day-ville">
+            <Icon name="cloud" size={22} />
+            <span className="home-tile-sub">Ajoute ta ville pour la météo</span>
+          </Link>
+        ) : null}
+        <div className={`home-tiles-col${third ? '' : ' home-tiles-col-one'}`}>
+          <Link
+            href="/calendrier"
+            className={`home-tile${nextEvent ? ' home-tile-rdv' : ' glass'}`}
+            aria-label={nextEvent ? `${eventsToday > 1 ? `${eventsToday} rendez-vous aujourd’hui, d’abord ` : ''}${nextEvent.title}${nextEvent.time ? ` à ${timeLabel(nextEvent.time)}` : ''}. Voir le calendrier` : 'Aucun rendez-vous aujourd’hui. Voir le calendrier'}
+            data-testid="home-today-events"
+          >
+            <span className="home-tile-head">
+              <span className="eyebrow">{nextEvent ? `${timeLabel(nextEvent.time) ?? 'Aujourd’hui'}${eventsToday > 1 ? ` · +${eventsToday - 1}` : ''}` : 'Aujourd’hui'}</span>
+              <Icon name="chevronRight" size={14} />
+            </span>
+            <span className="home-tile-title">{nextEvent ? nextEvent.title : 'Rien de prévu'}</span>
+          </Link>
+          {third === 'serie' ? (
+            <Link href="/calendrier" className="home-tile glass" aria-label={actifs.today ? `${actifs.jours}e jour actif de suite` : `${actifs.jours} jours actifs de suite, jusqu’à hier`} data-testid="home-serie">
+              <span className="home-tile-head">
+                <span className="eyebrow">Série</span>
+                <Icon name="flame" size={16} className="home-tile-flame" />
               </span>
-              <span className="home-journee-sub">{sky}</span>
+              <span className="home-tile-stat">
+                <span className="home-tile-big">{actifs.today ? `${actifs.jours}e jour` : `${actifs.jours} jours`}</span>
+                <span className="home-tile-sub">de suite</span>
+              </span>
             </Link>
-          ) : !hasCity ? (
-            /* Sans ville, pas de météo : les tenues ne savent pas s'il faut une veste. Un geste pour la donner. */
-            <Link href="/moi/reglages#ville" className="home-journee-half home-journee-meteo">
-              <Icon name="cloud" size={22} />
-              <span className="home-journee-sub">Ajoute ta ville pour la météo</span>
-            </Link>
-          ) : null}
-          {nextEvent ? (
+          ) : third === 'demain' ? (
             <Link
-              href="/calendrier"
-              className="home-journee-half home-journee-event"
-              aria-label={`${eventsToday > 1 ? `${eventsToday} rendez-vous aujourd’hui, d’abord ` : ''}${nextEvent.title}${nextEvent.time ? ` à ${timeLabel(nextEvent.time)}` : ''}. Voir le calendrier`}
-              data-testid="home-today-events"
+              href={demain ? `/calendrier?jour=${week[1].day}` : `/tenues/nouvelle?jour=${week[1]?.day ?? ''}`}
+              className="home-tile glass"
+              aria-label={demain ? 'Demain : tenue prête. Voir la tenue prévue' : 'Demain : tenue à prévoir. Préparer demain'}
+              data-testid="home-demain"
             >
-              <span className="home-journee-text">
-                <span className="eyebrow">{`${timeLabel(nextEvent.time) ?? 'Dans la journée'}${eventsToday > 1 ? ` · +${eventsToday - 1} autre${eventsToday > 2 ? 's' : ''}` : ''}`}</span>
-                <span className="home-journee-title">{nextEvent.title}</span>
+              <span className="home-tile-head">
+                <span className="eyebrow">Demain</span>
+                <Icon name={demain ? 'check' : 'plus'} size={16} className={demain ? 'home-tile-ok' : undefined} />
               </span>
-              <Icon name="chevronRight" size={16} />
+              <span className="home-tile-big">{demain ? 'Prête' : 'À prévoir'}</span>
             </Link>
           ) : null}
         </div>
-      ) : null}
+      </div>
 
       {/* Un changement des conditions ou de la politique (12/11) : prévenu avant tout le reste. */}
       {avis ? <AvisBand avis={avis} today={parisDay()} /> : null}

@@ -1023,7 +1023,7 @@ function useActions(dispatch: (a: Action) => void, getState: () => State) {
         // Répondre à la question de Kodi ne compte pas (13/11) : ni quota, ni compteur.
         const free = !!live() && reponseGratuite(s.messages);
         if (!free && quota !== null && s.kodeUsed >= quota) return false;
-        dispatch({ t: 'ask', message: { id: `m${Date.now()}`, from: 'me', text }, free });
+        dispatch({ t: 'ask', message: { id: `m${Date.now()}`, from: 'me', day: isoOf(0), text }, free });
         if (live()) {
           // Kodi répond depuis la fonction `kode` ; sans réponse, la question ne compte pas.
           remote
@@ -1122,7 +1122,7 @@ function useActions(dispatch: (a: Action) => void, getState: () => State) {
       serveVariante: (m: KodeMessage) => {
         const s = getState();
         if (!m.variante || m.variante.servie || s.kodeTyping || !live()) return;
-        dispatch({ t: 'ask', message: { id: `m${Date.now()}`, from: 'me', text: VARIANTE_LIBELLES[m.variante.direction] ?? 'Une variante' }, free: true });
+        dispatch({ t: 'ask', message: { id: `m${Date.now()}`, from: 'me', day: isoOf(0), text: VARIANTE_LIBELLES[m.variante.direction] ?? 'Une variante' }, free: true });
         dispatch({ t: 'varianteServie', id: m.id });
         remote
           .serveVariante(m.id)
