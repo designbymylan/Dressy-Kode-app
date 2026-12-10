@@ -124,6 +124,7 @@ Ce qui ne peut pas venir du code, dans l'ordre où cela bloque :
    jusqu'à la licence Apple. La soumission à l'App Store exigera ensuite le
    paiement Apple, ou l'autorisation externe de l'Union européenne (guideline
    3.1.1) : c'est un prérequis de la sortie iPhone, pas une option.
+   Note de préparation pour les crédits : `docs/paiement-apple.md` (10/12).
 9. **Apple, le reste.** Liens vers les conditions et la politique dans la fiche
    de l'app ; « Se connecter avec Apple » dès qu'une autre connexion (Google)
    est proposée sur iPhone.
@@ -132,11 +133,22 @@ Ce qui ne peut pas venir du code, dans l'ordre où cela bloque :
     le compte). Pour garder aussi la case d'un abonnement ou d'un pack avec la
     commande, il faut ajouter le paramètre à la fonction `billing` et la
     redéployer.
+    **Crédits (10/12)** : la case d'un pack dit « crédits » (conditions 1.4).
+    La loi (art. L221-13 du code de la consommation) demande aussi de
+    **confirmer** l'accord exprès et la renonciation à la rétractation sur un
+    support durable (l'e-mail de confirmation de la commande) : à vérifier
+    dans le reçu Stripe, ou à ajouter.
 11. **Domaine propre.** Quand le domaine est acheté : changer `CONDITIONS_URL`
     (`legal.ts`), `APP_URL` (secret Supabase) et l'adresse dans la fiche App
     Store.
 12. **Régime de TVA** (franchise en base ou non) : à confirmer, il change la
     mention sur les factures.
+13. **Crédits (10/12)** : conditions 1.4 (« Les crédits », date d'effet
+    supposée le 15/01/2027, avis `conditions-1.4` prêt en commentaire dans
+    `legal.ts`), politique 1.8 (journal des crédits, sans avis), registre §7.
+    Reste : `credit_ledger` dans l'export de `compte` ; relecture juridique
+    de la perte des crédits à la suppression du compte et de la qualification
+    « contenu numérique » des crédits.
 
 ## Modifier la politique
 

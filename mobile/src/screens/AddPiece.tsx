@@ -6,7 +6,7 @@ import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSh
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { CATEGORIES, GALLERY, type Found, type Piece, type Season } from '../data/wardrobe';
-import { PLACE_PACKS, pieceLimit, useStore } from '../state/store';
+import { CREDIT_PACKS, creditsOf, pieceLimit, useStore } from '../state/store';
 import { euros } from '../data/wardrobe';
 import * as remote from '../state/remote';
 import { CAMERA_BLOCKED, cameraAccess, shootBurst, type Shot } from '../lib/camera';
@@ -75,7 +75,10 @@ export function AddPiece() {
   const names = new Set(s.pieces.map((p) => p.name));
   const gallery = [...GALLERY.filter((g) => !names.has(g.name)), ...GALLERY.filter((g) => names.has(g.name))];
   const limit = pieceLimit(s);
-  const full = limit !== null && s.pieces.length >= limit;
+  const cr = creditsOf(s);
+  // Places de l'offre utilisées : chaque pièce prend alors un crédit ; plein seulement sans crédit (09/12).
+  const horsOffre = limit !== null && s.pieces.length >= limit;
+  const full = horsOffre && cr.achetes <= 0;
   const tile = (width - space.gutter * 2 - 20) / 3;
 
   useEffect(() => {
@@ -283,25 +286,31 @@ export function AddPiece() {
               </View>
             ) : limit !== null && (
               <View style={{ gap: 8 }}>
-                <T v="kicker" tone={full ? 'caution' : 'ink2'}>
+                <T v="kicker" tone="ink2">
                   {`${s.pieces.length} / ${limit} places`}
                 </T>
                 <Gauge value={s.pieces.length} max={limit} label="Places utilisées dans le dressing" />
+                {horsOffre && !full && (
+                  <T v="small" tone="ink2" testID="add-credit-line">
+                    {`Les places de ton offre sont utilisées : chaque pièce prend 1 crédit. Il t’en reste ${cr.achetes}.`}
+                  </T>
+                )}
               </View>
             )}
 
             {full ? (
               <Card className="bg-butter" style={{ gap: 10 }} testID="add-full">
-                <T v="cardTitle">Ton dressing est plein.</T>
+                <T v="cardTitle">Ton dressing est plein et il ne te reste aucun crédit.</T>
                 <T v="body" tone="ink2">
                   {s.plan === 'atelier' || s.plan === 'couture'
-                    ? 'Tu pourrais ajouter des places à ton dressing.'
-                    : `Tu pourrais passer à ${s.plan === 'capsule' ? 'Sapologue : 100 pièces' : 'Fashion : 50 pièces'}, ou seulement ajouter des places.`}
+                    ? 'Tu pourrais ajouter des crédits : 1 crédit = 1 pièce de plus.'
+                    : `Tu pourrais passer à ${s.plan === 'capsule' ? 'Sapologue : 100 pièces' : 'Fashion : 50 pièces'}, ou seulement ajouter des crédits.`}
                 </T>
                 {s.plan !== 'atelier' && s.plan !== 'couture' && <Button testID="add-full-offers" label="Voir les offres" size="m" onPress={() => nav.navigate('Offers')} />}
+                {/* Le paiement passe par la boutique : la case de renonciation à la rétractation y est. */}
                 <View className="flex-row" style={{ gap: 8 }}>
-                  {PLACE_PACKS.map((p) => (
-                    <Button key={p.id} testID={`add-places-${p.id}`} label={`${p.name} · ${euros(p.cents / 100)}`} size="m" variant="secondary" grow onPress={() => a.buyPlaces(p.id)} />
+                  {CREDIT_PACKS.map((p) => (
+                    <Button key={p.id} testID={`add-credits-${p.id}`} label={`${p.name} · ${euros(p.cents / 100)}`} size="m" variant="secondary" grow onPress={() => nav.navigate('Shop', { pack: p.id })} />
                   ))}
                 </View>
               </Card>

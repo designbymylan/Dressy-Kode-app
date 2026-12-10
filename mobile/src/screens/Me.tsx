@@ -2,7 +2,7 @@
  * Moi (refait le 07/10) : une page à toi, sur le modèle des grandes boutiques
  * et des applis de banque envoyées en exemple. En haut, ta photo et le nom
  * que tu as choisi ; puis tes chiffres, quatre raccourcis, ta carte de
- * membre (l'offre, les places, les questions ; seulement après la première
+ * membre (l'offre, les crédits depuis le 09/12, les questions ; seulement après la première
  * tenue, depuis le 09/10), ton style tel que Kodi le retient, et tes pièces
  * les plus portées. Les réglages sont derrière la
  * roue de l'en-tête ; l'icône Personnaliser reste à l'accueil.
@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { COLOR_CHOICES, euros } from '../data/wardrobe';
 import { displayName, nextBestAnswer } from '../state/profile';
-import { LIMITS, pieceLimit, precision, questionsLeft, usageRate, useStore } from '../state/store';
+import { LIMITS, creditsOf, precision, questionsLeft, usageRate, useStore } from '../state/store';
 import { online } from '../state/remote';
 import { canCompose } from '../state/outfits';
 import { useTheme } from '../theme/ThemeProvider';
@@ -48,7 +48,7 @@ export function Me() {
   const name = displayName(p);
   const handle = p.username && p.nameDisplay !== 'pseudo' ? `@${p.username}` : null;
   const plan = PLANS.find((x) => x.id === s.plan)!;
-  const limit = pieceLimit(s);
+  const cr = creditsOf(s);
   const left = questionsLeft(s);
   const quota = LIMITS[s.plan].questions;
   const worn30 = s.pieces.filter((x) => x.lastWorn !== null && x.lastWorn <= 30).length;
@@ -148,34 +148,39 @@ export function Me() {
           ))}
         </View>
 
-        {/* La carte de membre, sur le panneau noir du 21/10 : l'offre, les places, les questions ; elle ouvre les offres. Seulement après la première tenue. */}
+        {/*
+          La carte de membre, sur le panneau noir du 21/10 : l'offre (elle ouvre les offres), les crédits (09/12, à la
+          place des places) et les questions du mois. Seulement après la première tenue. Trois cibles séparées, pour que
+          « Recharger » se touche et se lise seul au lecteur d'écran.
+        */}
         {showOffer && (
-        <Tap testID="me-offer" onPress={() => nav.navigate('Offers')} scaleTo={0.99} accessibilityLabel={`Ton offre ${plan.name}. Voir les offres`} style={{ borderRadius: 28, padding: 18, gap: 14, backgroundColor: c.panel }}>
-          <View className="flex-row items-center justify-between">
-            <BrandMark tone="on-panel" size={18} textStyle={{ fontSize: 11, letterSpacing: 3.3 }} />
-            <T v="label" tone="on-panel" style={{ opacity: 0.75 }}>
-              Carte de membre
-            </T>
-          </View>
-          <View style={{ gap: 2 }}>
-            <T v="title" tone="on-panel" style={{ fontSize: 30, lineHeight: 34 }}>
-              {plan.name}
-            </T>
-            <T v="caption" tone="on-panel" style={{ opacity: 0.8 }}>
-              {plan.cents.mois === 0 ? 'Gratuit, sans carte' : s.period === 'an' ? `${price(plan.cents.an)} par an` : `${price(plan.cents.mois)} par mois`}
-            </T>
-          </View>
-          <View className="flex-row" style={{ gap: 14 }}>
-            <Meter label="Places" value={s.pieces.length} max={limit} />
-            <Meter label="Questions" value={quota === null ? null : quota - (left ?? 0)} max={quota} />
-          </View>
-          <View className="flex-row items-center justify-between">
+        <View testID="me-card" style={{ borderRadius: 28, padding: 18, gap: 14, backgroundColor: c.panel }}>
+          <Tap testID="me-offer" onPress={() => nav.navigate('Offers')} scaleTo={0.99} accessibilityLabel={`Ton offre ${plan.name}. Voir les offres`} style={{ gap: 14 }}>
+            <View className="flex-row items-center justify-between">
+              <BrandMark tone="on-panel" size={18} textStyle={{ fontSize: 11, letterSpacing: 3.3 }} />
+              <T v="label" tone="on-panel" style={{ opacity: 0.75 }}>
+                Carte de membre
+              </T>
+            </View>
+            <View style={{ gap: 2 }}>
+              <T v="title" tone="on-panel" style={{ fontSize: 30, lineHeight: 34 }}>
+                {plan.name}
+              </T>
+              <T v="caption" tone="on-panel" style={{ opacity: 0.8 }}>
+                {plan.cents.mois === 0 ? 'Gratuit, sans carte' : s.period === 'an' ? `${price(plan.cents.an)} par an` : `${price(plan.cents.mois)} par mois`}
+              </T>
+            </View>
+          </Tap>
+          <CreditGauge credits={cr.credits} onRecharge={() => nav.navigate('Shop')} />
+          <Meter label="Questions" value={quota === null ? null : quota - (left ?? 0)} max={quota} />
+          {/* Le même chemin que le haut de la carte : caché au lecteur d'écran, qui l'a déjà entendu. */}
+          <Tap testID="me-offer-more" onPress={() => nav.navigate('Offers')} scaleTo={0.99} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
             <T v="caption" tone="on-panel" style={F.s600}>
               {s.plan === 'couture' ? 'Voir mon offre' : 'Voir les offres'}
             </T>
             <Icon name="arrow" size={16} color={c['on-panel']} />
-          </View>
-        </Tap>
+          </Tap>
+        </View>
         )}
 
         {/* Ton style, tel que Kodi le retient : il se modifie dans le profil. */}
@@ -264,6 +269,43 @@ export function Me() {
 }
 
 /** Une jauge de la carte de membre : « 19 / 30 », ou « sans limite ». */
+/**
+ * La jauge de crédits (09/12) : l'étiquette, le nombre en grand, ce que vaut
+ * un crédit, et « Recharger » vers la boutique. Sans limite (créateur), rien à
+ * recharger. Aucune couleur d'alarme, même à zéro.
+ */
+function CreditGauge({ credits, onRecharge }: { credits: number | null; onRecharge: () => void }) {
+  const { c } = useTheme();
+  const unlimited = credits === null;
+  return (
+    <View testID="me-credits" style={{ gap: 4 }}>
+      <View className="flex-row items-end justify-between" style={{ gap: 12 }}>
+        <View accessible accessibilityLabel={unlimited ? 'Crédits : sans limite' : `Crédits : ${credits}`} style={{ flex: 1, gap: 2 }}>
+          <T v="kicker" tone="on-panel" style={{ opacity: 0.75 }}>
+            Crédits
+          </T>
+          <T v="stat" tone="on-panel" testID="me-credits-value" style={{ fontSize: unlimited ? 26 : 40, lineHeight: unlimited ? 30 : 44 }} numberOfLines={1}>
+            {unlimited ? 'sans limite' : String(credits)}
+          </T>
+        </View>
+        {!unlimited && (
+          <Tap testID="me-recharge" onPress={onRecharge} accessibilityRole="link" accessibilityLabel="Recharger, ouvre la boutique" scaleTo={0.97} style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: c['on-panel'], flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <T v="caption" tone="on-panel" style={F.s600}>
+              Recharger
+            </T>
+            <Icon name="arrow" size={14} color={c['on-panel']} />
+          </Tap>
+        )}
+      </View>
+      {!unlimited && (
+        <T v="small" tone="on-panel" style={{ opacity: 0.8 }}>
+          1 crédit = 1 pièce de plus ou 1 question à Kodi
+        </T>
+      )}
+    </View>
+  );
+}
+
 function Meter({ label, value, max }: { label: string; value: number | null; max: number | null }) {
   const { c } = useTheme();
   const pct = max === null || value === null ? 100 : Math.min(100, Math.round((value / max) * 100));

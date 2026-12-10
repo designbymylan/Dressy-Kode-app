@@ -6,6 +6,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Monogram } from '@/components/Logo';
 import { PieceArt } from '@/components/PieceArt';
 import { meStats, type MeData, type Meter } from '@/lib/moi';
+import { BOUTIQUE, CREDIT_RULE } from '@/lib/credits';
 
 /**
  * Profil (09/12), copie de l'écran Moi de l'app (`mobile/src/screens/Me.tsx`) :
@@ -75,7 +76,7 @@ export function MeView({ d, alert, notice, reglages = '/moi/reglages' }: { d: Me
       </nav>
 
       {d.member ? (
-        <Link href="/offres" className="me-member rise" aria-label={`Ton offre ${d.member.plan}. Voir les offres`}>
+        <section className="me-member rise" aria-label={`Ta carte de membre, offre ${d.member.plan}`}>
           <span className="row-between">
             <span className="brand-lockup"><Monogram size={18} /><span className="brand" style={{ fontSize: 11 }}>Dresskode</span></span>
             <span className="me-label" style={{ opacity: 0.75 }}>Carte de membre</span>
@@ -84,15 +85,15 @@ export function MeView({ d, alert, notice, reglages = '/moi/reglages' }: { d: Me
             <span className="me-member__plan">{d.member.plan}</span>
             <span className="small" style={{ opacity: 0.8 }}>{d.member.price}</span>
           </span>
+          <Credits n={d.member.credits} />
           <span style={{ display: 'flex', gap: 14 }}>
-            <Gauge label="Places" m={d.member.places} />
             <Gauge label="Questions" m={d.member.questions} />
           </span>
-          <span className="row-between">
+          <Link href="/offres" className="row-between me-member__more">
             <strong className="small">Voir les offres</strong>
             <Icon name="chevronRight" size={16} />
-          </span>
-        </Link>
+          </Link>
+        </section>
       ) : null}
 
       <section className="glass card me-style rise" aria-label="Ton style">
@@ -140,6 +141,24 @@ export function MeView({ d, alert, notice, reglages = '/moi/reglages' }: { d: Me
         </section>
       ) : null}
     </Screen>
+  );
+}
+
+/**
+ * La jauge de crédits (crédits unifiés, 09/12) : l'étiquette, le nombre en
+ * grand, la règle en une ligne, « Recharger » vers la boutique. Sans limite
+ * (compte créateur), ni nombre ni recharge.
+ */
+function Credits({ n }: { n: number | null }) {
+  return (
+    <span className="me-credits">
+      <span className="row-between">
+        <span className="me-kicker" style={{ opacity: 0.75 }}>Crédits</span>
+        {n === null ? null : <Link href={BOUTIQUE} className="me-credits__link">Recharger</Link>}
+      </span>
+      <span className="me-credits__n">{n === null ? 'sans limite' : n}</span>
+      {n === null ? null : <span className="small" style={{ opacity: 0.8 }}>{CREDIT_RULE}</span>}
+    </span>
   );
 }
 

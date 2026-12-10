@@ -11,6 +11,7 @@ import { KodeThinking } from '@/components/KodeThinking';
 import { TabHeader } from '@/components/TabHeader';
 import { Icon } from '@/components/icons';
 import { THINKING } from '@/lib/thinking';
+import { BOUTIQUE } from '@/lib/credits';
 
 const SUGGESTIONS = [
   "Qu'est-ce que je mets demain ?",
@@ -53,10 +54,17 @@ export function KodeChat({
   const unlimited = usage.quota === null;
   const left = unlimited ? Infinity : Math.max(0, usage.quota! - usage.used);
   const tooFew = pieces < 2;
+  // Crédits unifiés (09/12) : les questions du mois utilisées, chaque question prend 1 crédit.
+  // `null` = sans limite ; inconnu (base pas encore prête) = aucun, comme avant.
+  const credits = usage.credits === undefined ? 0 : usage.credits;
+  const parCredit = !unlimited && left === 0;
+  const plusRien = parCredit && credits !== null && credits <= 0;
   // Kodi vient de poser une question : y répondre ne compte pas (13/11), même sans question restante.
   const last = messages.at(-1);
   const gratuite = last?.author === 'kode' && !!last.question;
-  const closed = tooFew || (left === 0 && !gratuite);
+  const closed = tooFew || (plusRien && !gratuite);
+  // La ligne factuelle sous le champ : questions du mois utilisées, il reste des crédits.
+  const ligneCredits = parCredit && !gratuite && !closed && typeof credits === 'number';
 
   // La dernière bulle reste visible au-dessus du champ de saisie.
   useEffect(() => {
@@ -90,7 +98,7 @@ export function KodeChat({
       setMessages((m) => m.filter((x) => x.id !== temp.id));
       setText(q);
       setError(res.error);
-      if (res.code === 'quota') setUsage((u) => ({ ...u, used: u.quota ?? u.used }));
+      if (res.code === 'quota') setUsage((u) => ({ ...u, used: u.quota ?? u.used, credits: 0 }));
     } else {
       setMessages((m) => [...m.filter((x) => x.id !== temp.id), ...res.messages]);
       setUsage(res.usage);
@@ -171,7 +179,7 @@ export function KodeChat({
     <main
       style={{
         maxWidth: 430, margin: '0 auto', minHeight: '100dvh',
-        padding: 'calc(env(safe-area-inset-top, 0px) + 6px) 16px 250px', display: 'flex', flexDirection: 'column', gap: 16,
+        padding: `calc(env(safe-area-inset-top, 0px) + 6px) 16px ${ligneCredits ? 330 : 250}px`, display: 'flex', flexDirection: 'column', gap: 16,
       }}
     >
       {/* La capsule de Kodi (09/12, comme l'app) : les questions du mois, et « Nouvelle conversation ». */}
@@ -272,7 +280,7 @@ export function KodeChat({
                         {x.label}
                         <span style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', marginLeft: 6 }}>prête</span>
                       </button>
-                    ) : left === 0 || tooFew ? null : (
+                    ) : plusRien || tooFew ? null : (
                       <button key={x.label} type="button" className="chip" onClick={() => send(x.label)}>
                         {x.label}
                       </button>
@@ -293,12 +301,14 @@ export function KodeChat({
           </div>
         ) : null}
         {/* Marge = hauteur du champ fixe : la dernière bulle s'arrête au-dessus. */}
-        <div ref={end} style={{ scrollMarginBottom: 240 }} />
+        <div ref={end} style={{ scrollMarginBottom: ligneCredits ? 320 : 240 }} />
       </div>
 
       <div
         style={{
-          position: 'fixed', left: 0, right: 0, bottom: 0, padding: '28px 16px calc(env(safe-area-inset-bottom, 0px) + 92px)', zIndex: 5,
+          // La ligne des crédits remonte le bloc : sans cela, l'orbe de la barre la couvrait.
+          position: 'fixed', left: 0, right: 0, bottom: 0,
+          padding: `28px 16px calc(env(safe-area-inset-bottom, 0px) + ${ligneCredits ? 132 : 92}px)`, zIndex: 5,
           background: 'linear-gradient(to bottom, transparent, var(--bg) 30%)',
         }}
       >
@@ -314,13 +324,13 @@ export function KodeChat({
                 Ajouter une pièce
               </Link>
             </div>
-          ) : left === 0 && !gratuite ? (
+          ) : plusRien && !gratuite ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: 'var(--ground)', borderRadius: 22, padding: 16 }}>
               <p style={{ fontSize: 13.5, lineHeight: 1.45 }}>
-                Tes {usage.quota} questions du mois sont utilisées. Elles reviennent le 1er du mois.
+                Il ne te reste aucun crédit. Tes questions reviennent le 1er du mois.
               </p>
-              <Link href="/offres" style={{ ...buttonPrimary, minHeight: 46, fontSize: 14 }}>
-                Kodi sans limite
+              <Link href={BOUTIQUE} style={{ ...buttonPrimary, minHeight: 46, fontSize: 14 }}>
+                Voir la boutique
               </Link>
             </div>
           ) : (
@@ -379,6 +389,11 @@ export function KodeChat({
                   <Icon name="arrowUp" size={19} />
                 </button>
               </form>
+              {ligneCredits ? (
+                <p className="small muted" role="status" style={{ textAlign: 'center', lineHeight: 1.4 }}>
+                  {`Tes questions du mois sont utilisées : chaque question prend 1 crédit. Il t’en reste ${credits}.`}
+                </p>
+              ) : null}
             </>
           )}
         </div>

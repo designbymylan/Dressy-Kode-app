@@ -5,13 +5,14 @@ import { MeView } from '@/components/MeView';
 import { loadPieces, signAll } from '@/lib/garments';
 import { loadSubscription } from '@/lib/billing';
 import { loadUsage } from '@/lib/kode';
+import { loadCredits } from '@/lib/credits';
 import { parisDay } from '@/lib/dates';
 import { planName } from '@/lib/plans';
 import { canCompose } from '@/lib/outfits';
 import { isCreator, loadGeneration } from '@/lib/generations';
 import { etatDesServices } from '@/lib/services';
 import { labelsFor, colourHex } from '@/lib/onboarding';
-import { displayName, memberCard, memberSince, nextBestAnswer, precision, type MeData, type Silhouette } from '@/lib/moi';
+import { creditsShown, displayName, memberCard, memberSince, nextBestAnswer, precision, type MeData, type Silhouette } from '@/lib/moi';
 
 const DAY = 86_400_000;
 const daysSince = (iso: string | null, today: string) =>
@@ -22,14 +23,15 @@ const daysSince = (iso: string | null, today: string) =>
  * paramètres, les tarifs et ce que Kodi sait de toi sont dans Réglages
  * (`/moi/reglages`), derrière la roue de l'en-tête.
  */
-export default async function Moi({ searchParams }: { searchParams: Promise<{ abonnement?: string; places?: string }> }) {
-  const { abonnement, places } = await searchParams;
+export default async function Moi({ searchParams }: { searchParams: Promise<{ abonnement?: string; places?: string; credits?: string }> }) {
+  // `places=merci` : l'adresse de retour du paiement d'un pack (fonction billing), gardée telle quelle.
+  const { abonnement, places, credits } = await searchParams;
   const viewer = await getViewer();
   if (!viewer) redirect('/connexion');
 
   const supabase = await createClient();
   const today = parisDay();
-  const [pieces, { data: statRows }, { data: profile }, { data: sp }, { data: si }, subscription, generation, usage, { data: limit }] = await Promise.all([
+  const [pieces, { data: statRows }, { data: profile }, { data: sp }, { data: si }, subscription, generation, usage, { data: limit }, credit] = await Promise.all([
     loadPieces(supabase),
     supabase.from('garment_stats').select('garment_id, wear_count, last_worn_on').eq('space_id', viewer.spaceId),
     supabase.from('profiles').select('display_name, last_name, username, name_display, avatar_url, created_at').eq('id', viewer.userId).maybeSingle(),
@@ -39,6 +41,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ ab
     loadGeneration(supabase, viewer.spaceId),
     loadUsage(supabase, viewer.spaceId),
     supabase.rpc('piece_limit', { target: viewer.spaceId }),
+    loadCredits(supabase, viewer.spaceId),
   ]);
   // Le compte créateur voit si Kodi tourne vraiment (clés d'IA acceptées) : une panne ne passe plus inaperçue.
   const creator = !!generation && isCreator(generation);
@@ -78,7 +81,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ ab
       ? memberCard(
         plan,
         subscription?.period ?? null,
-        { value: pieces.length, max: creator ? null : typeof limit === 'number' ? limit : null },
+        creator ? null : creditsShown(credit, typeof limit === 'number' ? limit : null, pieces.length),
         { value: creator || quota === null ? null : usage.used, max: creator ? null : quota },
       )
       : null,
@@ -117,8 +120,8 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ ab
         ? `Merci ! ${planName(subscription.plan)} est active.`
         : 'Merci ! Stripe confirme ton paiement : ton offre s’active dans quelques secondes. Recharge la page si elle ne s’affiche pas.'}
     </p>
-  ) : places === 'merci' ? (
-    <p role="status" className="note pop center">Merci ! Tes places s’ajoutent dans quelques secondes.</p>
+  ) : places === 'merci' || credits === 'merci' ? (
+    <p role="status" className="note pop center">Merci ! Tes crédits s’ajoutent dans quelques secondes.</p>
   ) : null;
 
   return <MeView d={d} alert={alert} notice={notice} />;

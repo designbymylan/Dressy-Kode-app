@@ -57,11 +57,13 @@ async function sync(s: Stripe, subscriptionId: string, spaceHint: string | null)
 }
 
 /**
- * Un pack de places payé : crédité une seule fois (la session Stripe est
- * unique en base, un webhook rejoué ne compte pas deux fois). Le pack et
- * le nombre de places viennent de NOTRE table, pas des métadonnées seules.
+ * Un pack de crédits payé (10/12 : les packs de places sont devenus des
+ * packs de crédits, mêmes identifiants et mêmes clés Stripe) : crédité une
+ * seule fois dans credit_ledger (la session Stripe y est unique, un webhook
+ * rejoué ne compte pas deux fois). Le pack et le nombre de crédits viennent
+ * de NOTRE table, pas des métadonnées seules.
  */
-async function creditPlaces(session: Stripe.Checkout.Session) {
+async function creditPack(session: Stripe.Checkout.Session) {
   if (session.payment_status !== 'paid') return;
   const pack = session.metadata?.pack;
   const spaceId = spaceOf({ metadata: session.metadata }, session.client_reference_id);
@@ -69,12 +71,12 @@ async function creditPlaces(session: Stripe.Checkout.Session) {
     console.error(`paiement ${session.id} : pack ou espace introuvable, ignoré`);
     return;
   }
-  const { error } = await admin.from('place_packs').upsert(
-    { space_id: spaceId, pack, places: PLACE_PACKS[pack].places, stripe_session_id: session.id },
+  const { error } = await admin.from('credit_ledger').upsert(
+    { space_id: spaceId, delta: PLACE_PACKS[pack].credits, motif: 'pack', pack, stripe_session_id: session.id },
     { onConflict: 'stripe_session_id', ignoreDuplicates: true },
   );
   if (error) throw new Error(`enregistrement du pack : ${error.message}`);
-  console.log(`pack ${pack} (+${PLACE_PACKS[pack].places}) → ${spaceId.slice(0, 8)}`);
+  console.log(`pack ${pack} (+${PLACE_PACKS[pack].credits} crédits) → ${spaceId.slice(0, 8)}`);
 }
 
 Deno.serve(async (req) => {
@@ -107,7 +109,7 @@ Deno.serve(async (req) => {
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
       const session = event.data.object as Stripe.Checkout.Session;
       if (session.mode === 'payment') {
-        await creditPlaces(session);
+        await creditPack(session);
       } else if (session.mode === 'subscription' && session.subscription) {
         const id = typeof session.subscription === 'string' ? session.subscription : session.subscription.id;
         await sync(s, id, session.client_reference_id);

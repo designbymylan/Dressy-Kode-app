@@ -11,6 +11,7 @@ import { CityForm } from '@/components/CityForm';
 import { TabHeader } from '@/components/TabHeader';
 import { Icon, type IconName } from '@/components/icons';
 import { loadSubscription, subscriptionLine } from '@/lib/billing';
+import { loadCredits } from '@/lib/credits';
 import { planName } from '@/lib/plans';
 import { Screen } from '@/components/ui';
 import { labelsFor, colourHex } from '@/lib/onboarding';
@@ -47,11 +48,12 @@ export default async function Reglages() {
   if (!viewer) redirect('/connexion');
 
   const supabase = await createClient();
-  const [{ data: sp }, subscription, { count: customers }, shortcut] = await Promise.all([
+  const [{ data: sp }, subscription, { count: customers }, shortcut, credits] = await Promise.all([
     supabase.from('style_profile').select('*').eq('space_id', viewer.spaceId).maybeSingle(),
     loadSubscription(supabase, viewer.spaceId),
     supabase.from('billing_customers').select('space_id', { count: 'exact', head: true }).eq('space_id', viewer.spaceId),
     getThemeShortcut(),
+    loadCredits(supabase, viewer.spaceId),
   ]);
   const colours: string[] = sp?.colours ?? [];
 
@@ -144,7 +146,7 @@ export default async function Reglages() {
           ) : null}
           <Row icon="lock" tint="dk-bubble-ico--plain" label="Vie privée" href="/confidentialite" />
           <Row icon="info" tint="dk-bubble-ico--plain" label="Conditions générales" href="/conditions" />
-          <AccountData />
+          <AccountData creditsAchetes={credits?.achetes ?? 0} />
           <form action={signOut}>
             <button type="submit" className="dk-row" style={{ color: 'var(--danger)' }}>
               <span className="dk-bubble-ico dk-bubble-ico--plain" style={{ color: 'var(--danger)' }}><Icon name="logout" size={19} /></span>

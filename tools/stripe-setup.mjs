@@ -5,9 +5,11 @@
  *   STRIPE_SECRET_KEY=sk_test_… APP_URL=https://… node tools/stripe-setup.mjs
  *
  *   1. les deux produits d'abonnement (Fashion et Sapologue, identifiants
- *      dressy_capsule et dressy_atelier) et les deux packs de places
- *      (dressy_places_petit, dressy_places_moyen) ; un nom changé dans
- *      plans.ts est repris ;
+ *      dressy_capsule et dressy_atelier) et les deux packs de crédits
+ *      (dressy_places_petit, dressy_places_moyen : identifiants d'avant le
+ *      10/12, quand c'étaient des packs de places, gardés tels quels) ; un
+ *      nom ou une description changés sont repris sur le produit existant,
+ *      jamais par un nouveau produit ;
  *   2. leurs prix, retrouvés par lookup_key (dressy_<offre>_mois,
  *      dressy_<offre>_an depuis le retour de l'annuel du 08/11, et
  *      dressy_places_<pack> en paiement unique) : un montant changé dans
@@ -113,18 +115,27 @@ async function product(plan) {
   return id;
 }
 
+// Un pack de crédits (10/12 ; c'était un pack de places) : même produit
+// Stripe, renommé. Le nombre vient de plans.ts (`credits`, ou `places`
+// tant que le site garde l'ancien nom du champ).
+const packCredits = (pack) => pack.credits ?? pack.places;
+const packName = (pack) => `${packCredits(pack)} crédits Dresskode`;
+const PACK_DESCRIPTION = 'Des crédits pour ajouter des pièces ou poser des questions à Kodi, une fois ceux de ton offre utilisés. Ils n’expirent pas.';
+
 async function placeProduct(pack) {
   const id = `dressy_places_${pack.id}`;
-  const name = `Dresskode ${pack.name} de garde-robe`;
+  const name = packName(pack);
+  const metadata = { pack: pack.id, credits: packCredits(pack) };
   try {
     const existing = await api('GET', `/products/${id}`);
-    if (!existing.active || existing.name !== name) await api('POST', `/products/${id}`, { active: true, name });
-    console.log(`  produit ${id} : ${existing.name === name ? 'déjà là' : 'mis à jour'}`);
+    const same = existing.active && existing.name === name && existing.description === PACK_DESCRIPTION;
+    if (!same) await api('POST', `/products/${id}`, { active: true, name, description: PACK_DESCRIPTION, metadata });
+    console.log(`  produit ${id} : ${same ? 'déjà là' : `mis à jour (${name})`}`);
     return id;
   } catch (err) {
     if (err.status !== 404) throw err;
   }
-  await api('POST', '/products', { id, name, metadata: { pack: pack.id, places: pack.places } });
+  await api('POST', '/products', { id, name, description: PACK_DESCRIPTION, metadata });
   console.log(`  produit ${id} : créé`);
   return id;
 }
@@ -181,7 +192,7 @@ async function prices(products) {
   for (const pack of PLACE_PACKS) {
     await ensure({
       key: placesLookupKey(pack.id), cents: pack.cents, product: products.get(`places_${pack.id}`), recurring: undefined,
-      nickname: pack.name, metadata: { pack: pack.id, places: pack.places },
+      nickname: packName(pack), metadata: { pack: pack.id, credits: packCredits(pack) },
     });
   }
   return ids;

@@ -221,6 +221,7 @@ export function TesDonnees() {
                 'Ton dressing, tes photos, tes tenues, ton agenda, tes échanges avec Kodi et ta silhouette sont effacés.',
                 'Ton abonnement s’arrête aussitôt : plus aucun prélèvement.',
                 'Tes factures restent chez notre prestataire de paiement, comme la loi l’exige (10 ans).',
+                ...(s.credits.achetes > 0 ? ['Tes crédits non utilisés seront perdus.'] : []),
               ]
             : ['Ton dressing, ton profil et tout ce que tu as rempli sur ce téléphone sont effacés. Rien n’était chez nous.']
           ).map((x) => (

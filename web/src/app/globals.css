@@ -2757,3 +2757,12 @@ body:has(.tabhead) .dk-notch { display: none; }
 /* Étiquettes et puces sans point (09/12) : l'app n'en met plus (`Tag`, `DotChip`, ui/bits.tsx). */
 .home-tag::before { content: none; }
 .dot-chip i { display: none; }
+
+/* La jauge de crédits de la carte de membre (crédits unifiés, 09/12) : le nombre en grand, « Recharger ». */
+.me-credits { display: flex; flex-direction: column; gap: 2px; }
+.me-credits__n { font-family: var(--font-display); font-weight: 300; font-size: 30px; line-height: 34px; font-variant-numeric: tabular-nums; }
+.me-credits__link {
+  display: inline-flex; align-items: center; min-height: 44px; margin: -14px 0;
+  color: var(--on-panel); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+.me-member__more { min-height: 44px; margin: -12px 0 -12px; color: var(--on-panel); }

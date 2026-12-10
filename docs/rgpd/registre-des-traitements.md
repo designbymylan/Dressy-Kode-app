@@ -175,12 +175,32 @@ sur les clauses contractuelles types de son contrat (à vérifier, voir
 - **Base** : exécution du contrat ; obligation légale pour les factures
   (art. 6.1.c, code de commerce, art. L123-22).
 - **Données** : offre, état de l'abonnement, identifiant client chez le
-  prestataire, historique des paiements. Les coordonnées bancaires ne
-  passent jamais par Dresskode.
-- **Tables** : `subscriptions`, `billing_customers`, `place_packs` (packs de
-  places achetés, 31/10).
+  prestataire, historique des paiements ; depuis le 10/12, le journal des
+  crédits (voir ci-dessous). Les coordonnées bancaires ne passent jamais par
+  Dresskode.
+- **Tables** : `subscriptions`, `billing_customers`, `credit_ledger` (journal
+  des crédits, 10/12) ; `place_packs` (packs de places, 31/10) n'est plus
+  alimentée depuis les crédits et n'a jamais reçu de ligne en production.
+- **Journal des crédits** (`credit_ledger`, migration `credits`, 10/12) : une
+  ligne par mouvement, rattachée à l'espace : date, nombre de crédits (positif
+  ou négatif), motif (`pack` : pack acheté, avec le pack et l'identifiant de
+  la session de paiement Stripe ; `piece` : pièce ajoutée au-delà des places
+  de l'offre, avec l'identifiant de la pièce ; `kodi` : question à Kodi au-delà
+  des questions incluses, avec l'identifiant de la question ; `geste` : crédits
+  offerts par l'éditeur). Ni montant payé, ni contenu de la question. Finalité
+  et base inchangées (exécution du contrat : tenir le solde ; preuve en cas de
+  réclamation). Lecture par les membres de l'espace, aucune écriture client.
 - **Destinataires** : Supabase ; Stripe.
-- **Durée** : tant que le compte existe ; factures, 10 ans chez Stripe.
+- **Durée** : tant que le compte existe, comme les achats (`place_packs`,
+  `subscriptions`) : le journal des crédits est effacé avec l'espace
+  (suppression du compte) ; factures, 10 ans chez Stripe. Rien à ajouter à
+  `menage`. Les crédits non utilisés sont perdus à la suppression (conditions
+  1.4, « Les crédits »).
+- **Politique** : version 1.8 (« Ton abonnement et tes crédits », et la durée
+  dans « Combien de temps »).
+- **À faire** : ajouter `credit_ledger` à l'export de la fonction `compte`
+  (droit d'accès et portabilité ; `place_packs` n'y est pas non plus), et
+  vérifier que la migration pose bien `on delete cascade` vers `spaces`.
 
 ### 7 bis. Compteur et mesure des générations d'image (31/10)
 

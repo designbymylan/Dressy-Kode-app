@@ -496,6 +496,27 @@ Remplace les prix, les limites et l'annuel du 21/10, web et mobile.
   secrets (`COST_*`). Tests : `npm run test:quotas` (SQL, base jetable),
   `test:agent`, `test:billing`.
 
+**Crédits unifiés (10/12), décidés par l'utilisateur (option C)** : pour
+l'utilisateur, une seule monnaie, les **crédits**. Les packs de places
+deviennent des **packs de crédits**, mêmes identifiants et mêmes prix (+10
+crédits 1,99 €, +30 crédits 4,99 €, clés Stripe `dressy_places_<pack>`
+inchangées). Remplace « des places et jamais des générations » du brief v6.
+
+- **1 crédit = 1 pièce au-delà des places de l'offre = 1 question à Kodi
+  au-delà des questions du mois** (validé le 10/12 ; `credit_cost`, migration
+  `credits`). L'offre passe d'abord ; « Image propre » reste à part.
+- **Chiffre montré** (« Crédits », carte de membre de Moi, app et site) =
+  places libres de l'offre + crédits achetés (`credit_status`). Une question
+  au-delà du mois prend un crédit acheté, sinon une place libre (motif
+  `kodi_place`, la limite baisse de 1). Une pièce payée garde sa place ;
+  retirer une pièce ne rend pas de crédit. Échec d'une pièce ou de Kodi : rendu.
+- Journal `credit_ledger` (jamais réécrit, crédité par `stripe-webhook`),
+  `place_packs` gardée mais plus lue. Tests : `npm run test:quotas`.
+- **Messages factuels seulement** (« Il t'en reste 3 »), aucune urgence ni
+  rareté. Conditions 1.4 et politique 1.8 ; avis `conditions-1.4` prêt en
+  commentaire dans `AVIS` (effet un mois après publication). Achat intégré
+  Apple pour plus tard : `docs/paiement-apple.md`.
+
 **Accueil, calendrier et dressing du web alignés sur le mobile (03/11), demandé
 par l'utilisateur.** Ses captures montraient le site, dont l'accueil se
 réduisait à une carte et le calendrier à une grille de points, alors que

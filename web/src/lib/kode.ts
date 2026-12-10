@@ -3,6 +3,7 @@ import type { createClient } from '@/lib/supabase/server';
 import { signAll } from '@/lib/storage';
 import { colourHex } from '@/lib/onboarding';
 import type { VarianteVue } from '@/lib/kodi-suites';
+import { loadCredits } from '@/lib/credits';
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -28,8 +29,13 @@ export type KodeMessage = {
   variante?: VarianteVue | null;
 };
 
-/** quota null : questions illimitées (offre Sapologue). */
-export type KodeUsage = { used: number; quota: number | null };
+/**
+ * quota null : questions illimitées (offre Sapologue). `credits` (crédits
+ * unifiés, 09/12) : ce qui reste une fois les questions du mois utilisées,
+ * chaque question prend alors 1 crédit ; `null` = sans limite, `undefined` =
+ * inconnu (la base ne sait pas encore le dire).
+ */
+export type KodeUsage = { used: number; quota: number | null; credits?: number | null };
 
 // Ordre de pose dans la carte : les grandes pièces d'abord, les petites devant.
 const SLOT_ORDER = ['veste', 'robe', 'haut', 'bas', 'chaussures', 'sac', 'accessoire'];
@@ -121,7 +127,10 @@ export async function loadMessages(supabase: Db, spaceId: string, ids?: string[]
 }
 
 export async function loadUsage(supabase: Db, spaceId: string): Promise<KodeUsage> {
-  const { data } = await supabase.rpc('kode_usage', { target: spaceId });
+  const [{ data }, credit] = await Promise.all([
+    supabase.rpc('kode_usage', { target: spaceId }),
+    loadCredits(supabase, spaceId),
+  ]);
   const row = (Array.isArray(data) ? data[0] : data) as KodeUsage | null;
-  return { used: row?.used ?? 0, quota: row ? row.quota : 0 };
+  return { used: row?.used ?? 0, quota: row ? row.quota : 0, ...(credit ? { credits: credit.credits } : {}) };
 }

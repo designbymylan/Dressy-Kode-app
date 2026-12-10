@@ -18,13 +18,22 @@ export type Period = (typeof PERIODS)[number];
 /** Un abonnement dans ces états ouvre les droits de son offre. */
 export const ENTITLED = ['active', 'trialing', 'past_due'] as const;
 
-/** Les packs de places (achat à l'unité) : des places de garde-robe, jamais des générations. */
+/**
+ * Les packs de crédits (achat à l'unité, 10/12 ; c'étaient des packs de
+ * places) : 1 crédit = 1 pièce au-delà des places de l'offre ou 1 question à
+ * Kodi au-delà des questions du mois, jamais des générations. Le nom
+ * `PLACE_PACKS`, les identifiants `petit` et `moyen` et les clés Stripe
+ * `dressy_places_<pack>` sont internes et ne changent pas.
+ */
 export const PLACE_PACKS = {
-  petit: { places: 10, cents: 199 },
-  moyen: { places: 30, cents: 499 },
+  petit: { credits: 10, cents: 199 },
+  moyen: { credits: 30, cents: 499 },
 } as const;
+/** Le même tableau, sous son nom d'écran. */
+export const CREDIT_PACKS = PLACE_PACKS;
 export type PlacePackId = keyof typeof PLACE_PACKS;
 export const isPlacePack = (v: unknown): v is PlacePackId => typeof v === 'string' && Object.hasOwn(PLACE_PACKS, v);
+/** Clé de prix Stripe d'un pack : identifiant interne, inchangé depuis les packs de places. */
 export const placesLookupKey = (pack: PlacePackId) => `dressy_places_${pack}`;
 
 export const isPlan = (v: unknown): v is PlanId => (PLAN_IDS as readonly unknown[]).includes(v);
