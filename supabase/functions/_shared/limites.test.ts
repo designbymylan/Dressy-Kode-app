@@ -19,6 +19,7 @@ const check = (label: string, got: unknown, want: unknown) => {
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const sql = read('../../migrations/20261101165217_quotas_generation.sql');
+const credits = read('../../migrations/20261210090000_credits.sql');
 const store = read('../../../mobile/src/state/store.tsx');
 const offers = read('../../../mobile/src/screens/Offers.tsx');
 
@@ -51,14 +52,23 @@ check('site : le texte annonce 50 et 100 générations',
 check('app : les offres annoncent 4, 50 et 100 générations',
   ['4 générations offertes', '50 générations par mois', '100 générations par mois'].map((t) => offers.includes(t)), [true, true, true]);
 
-// Packs de places : des places, jamais des générations.
-check('base : les packs valent 10 et 30 places', /places in \(10, 30\)/.test(sql), true);
-check('packs : 10 places à 1,99 € et 30 places à 4,99 €', Object.values(PLACE_PACKS).map((p) => [p.places, p.cents]), [[10, 199], [30, 499]]);
+// Packs de crédits (10/12, c'étaient des packs de places) : des pièces ou des
+// questions, jamais des générations. Le site et l'app peuvent garder l'ancien
+// nom du champ (`places`) le temps de la bascule.
+const nb = (p: { credits?: number; places?: number }) => p.credits ?? p.places;
+check('base : 1 crédit = 1 pièce ou 1 question (credit_cost)',
+  ["when 'piece' then return 1", "when 'kodi' then return 1"].every((t) => credits.includes(t)), true);
+check('base : le journal ne connaît que pack, piece, kodi, kodi_place et geste (jamais de génération)',
+  /motif in \('pack', 'piece', 'kodi', 'kodi_place', 'geste'\)/.test(credits) && !/generation/.test(/create table public\.credit_ledger[\s\S]*?\n\);/.exec(credits)![0]), true);
+// Une question au-delà du mois : un crédit acheté d'abord, sinon une place libre de l'offre (10/12).
+check('base : une question prend un crédit acheté, sinon une place libre (kodi_place)',
+  /credit_take\(target, 'kodi', new_id\)[\s\S]*?'kodi_place', new_id/.test(credits) && credits.includes("credit_refund(old.space_id, 'kodi_place', old.id)"), true);
+check('packs : 10 crédits à 1,99 € et 30 crédits à 4,99 €', Object.values(PLACE_PACKS).map((p) => [p.credits, p.cents]), [[10, 199], [30, 499]]);
 check('app : mêmes packs que le site',
-  web.PLACE_PACKS.map((p) => [p.id, p.places, p.cents]).every(([id, places, cents]) =>
-    new RegExp(`id: '${id}', places: ${places}, cents: ${cents}`).test(store)), true);
-check('un pack ne touche pas aux générations',
-  /create table public\.place_packs[\s\S]*?\);/.exec(sql)![0].includes('remaining'), false);
+  web.PLACE_PACKS.map((p) => [p.id, nb(p), p.cents]).every(([id, n, cents]) =>
+    new RegExp(`id: '${id}', (credits|places): ${n}, cents: ${cents}`).test(store)), true);
+check('webhook : un pack crédite credit_ledger, plus place_packs',
+  (() => { const w = read('../stripe-webhook/index.ts'); return w.includes("from('credit_ledger')") && !w.includes("from('place_packs')"); })(), true);
 
 // La limite de la base n'est jamais montrée au client au-delà du compteur restant.
 check('le client ne lit jamais la dotation gratuite',
@@ -74,8 +84,10 @@ const sp = (s: string) => s.replace(/\u00a0|\u202f/g, ' ');
 const cg = sp(conditions.slice(conditions.indexOf('export const CONDITIONS')));
 check('conditions : prix des abonnements',
   web.PLANS.every((p) => cg.includes(sp(`${p.name} à ${web.euros(p.cents.mois)}`))), true);
-check('conditions : prix des packs de places',
-  web.PLACE_PACKS.every((p) => cg.includes(sp(`+${p.places} places à ${web.euros(p.cents)}`))), true);
+check('conditions : la question prend un crédit acheté, sinon une place libre',
+  cg.includes(sp('une question prend d’abord un crédit acheté, sinon une place libre de ton offre')), true);
+check('conditions : prix des packs de crédits',
+  web.PLACE_PACKS.every((p) => cg.includes(sp(`${nb(p)} crédits pour ${web.euros(p.cents)}`))), true);
 check('conditions : 15 / 50 / 100 pièces et 4 générations offertes',
   ['15 pièces', '50 pièces', '100 pièces', '4 générations offertes'].every((x) => cg.includes(x)), true);
 

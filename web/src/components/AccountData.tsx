@@ -9,8 +9,9 @@ import { Icon } from '@/components/icons';
  * Tes données (07/11) : télécharger tout ce que Dresskode garde, ou supprimer
  * le compte. La suppression demande d'écrire SUPPRIMER, comme sur le mobile :
  * elle efface le dressing, les photos et l'historique, et arrête l'abonnement.
+ * S'il reste des crédits achetés, une ligne dit qu'ils seront perdus.
  */
-export function AccountData() {
+export function AccountData({ creditsAchetes = 0 }: { creditsAchetes?: number }) {
   const [exp, exportAction] = useActionState<FormResult, FormData>(exportMyData, undefined);
   const [del, deleteAction] = useActionState<FormResult, FormData>(deleteMyAccount, undefined);
   const [open, setOpen] = useState(false);
@@ -33,6 +34,7 @@ export function AccountData() {
           <p className="small">
             Ton dressing, tes photos, tes tenues et ton historique seront effacés, et ton abonnement s’arrêtera. Ce n’est pas réversible.
           </p>
+          {creditsAchetes > 0 ? <p className="small">Tes crédits non utilisés seront perdus.</p> : null}
           <label className="small muted" htmlFor="confirmation">Écris SUPPRIMER pour confirmer</label>
           <input id="confirmation" name="confirmation" className="input" autoComplete="off" autoCapitalize="characters" required />
           {del?.error ? <p role="status" className="note small pop">{del.error}</p> : null}

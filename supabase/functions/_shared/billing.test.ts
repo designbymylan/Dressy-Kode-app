@@ -5,7 +5,7 @@
  * Stripe, et accord entre le catalogue affiché (web/src/lib/plans.ts) et
  * celui des Edge Functions.
  */
-import { parseLookupKey, subscriptionRow, spaceOf, lookupKey, isPlan, PLAN_IDS, PERIODS, PLACE_PACKS, type SubscriptionLike } from './billing.ts';
+import { parseLookupKey, subscriptionRow, spaceOf, lookupKey, isPlan, PLAN_IDS, PERIODS, PLACE_PACKS, placesLookupKey, type SubscriptionLike } from './billing.ts';
 import * as web from '../../../web/src/lib/plans.ts';
 
 let fails = 0;
@@ -80,10 +80,17 @@ check('prix annuels : 75 € et 159 €', web.PLANS.map((p) => [p.name, p.cents.
 check('remise annuelle affichée : 30 % (jamais arrondie au-dessus du vrai)', web.PLANS.map((p) => web.annualOff(p)), [30, 30]);
 check('l’annuel est au moins 30 % sous douze mois', web.PLANS.every((p) => p.cents.an <= p.cents.mois * 12 * 0.7), true);
 check('prix de l’année ramené au mois', web.PLANS.map((p) => web.perMonth(p.cents.an)), [625, 1325]);
-check('packs de places : mêmes montants affichés et vendus',
-  web.PLACE_PACKS.map((p) => [p.id, p.places, p.cents]),
-  Object.entries(PLACE_PACKS).map(([id, p]) => [id, p.places, p.cents]));
-check('packs de places : 1,99 € et 4,99 €', web.PLACE_PACKS.map((p) => web.euros(p.cents)), ['1,99 €', '4,99 €']);
+// Packs de crédits (10/12 ; c'étaient des packs de places : le site garde
+// peut-être l'ancien nom du champ, `places`).
+const creditsDuSite = (p: { credits?: number; places?: number }) => p.credits ?? p.places;
+check('packs de crédits : mêmes montants affichés et vendus',
+  web.PLACE_PACKS.map((p) => [p.id, creditsDuSite(p), p.cents]),
+  Object.entries(PLACE_PACKS).map(([id, p]) => [id, p.credits, p.cents]));
+check('packs de crédits : 10 crédits à 1,99 €, 30 crédits à 4,99 €',
+  Object.values(PLACE_PACKS).map((p) => [p.credits, p.cents]), [[10, 199], [30, 499]]);
+check('packs de crédits : clés Stripe inchangées (dressy_places_<pack>)',
+  Object.keys(PLACE_PACKS).map((id) => placesLookupKey(id as keyof typeof PLACE_PACKS)), ['dressy_places_petit', 'dressy_places_moyen']);
+check('packs de crédits : 1,99 € et 4,99 €', web.PLACE_PACKS.map((p) => web.euros(p.cents)), ['1,99 €', '4,99 €']);
 
 console.log(fails ? `\n${fails} échec(s)` : '\ntout est bon');
 if (fails) process.exit(1);

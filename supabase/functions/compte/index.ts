@@ -111,6 +111,9 @@ async function exporter(token: string): Promise<{ url: string }> {
     souvenirs_de_kodi: await lire(db.from('kodi_faits').select('origine, texte, created_at').eq('space_id', sid).order('created_at'), 'souvenirs de Kodi'),
     photos_confiees_a_kode: await lire(db.from('ai_jobs').select('id, status, user_input, source_paths, garment_id, created_at, updated_at').eq('space_id', sid).order('created_at'), 'photos confiées'),
     abonnements: await lire(db.from('subscriptions').select('plan, period, status, current_period_end, cancel_at, trial_end, updated_at').eq('space_id', sid), 'abonnements'),
+    // Crédits achetés, dépensés (pièce ou question à Kodi) et rendus, ligne par ligne.
+    credits: await lire(db.from('credit_ledger').select('delta, motif, pack, ref, created_at').eq('space_id', sid).order('created_at'), 'crédits'),
+    packs_de_places: await lire(db.from('place_packs').select('pack, places, created_at').eq('space_id', sid).order('created_at'), 'packs de places'),
   };
 
   const path = `${sid}/export-${Date.now().toString(36)}.json`;

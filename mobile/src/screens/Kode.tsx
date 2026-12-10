@@ -7,7 +7,7 @@ import { lcFirst, type Piece } from '../data/wardrobe';
 import { kodeStarters, pourAujourdhui, reponseGratuite, suitesDe, type KodeMessage } from '../state/kode';
 import { cleTenue } from '../state/ecarts';
 import { motDuPort } from '../state/bilan';
-import { LIMITS, eventsOn, questionsLeft, useMeteo, useStore } from '../state/store';
+import { LIMITS, creditsOf, eventsOn, questionsLeft, useMeteo, useStore } from '../state/store';
 import { isoOf } from '../state/planning';
 import { dateLongue, jourIso, periode } from '../state/contexte';
 import { canCompose } from '../state/outfits';
@@ -41,7 +41,10 @@ export function Kode() {
   const known_ = useRef(new Set(s.messages.map((m) => m.id)));
   const left = questionsLeft(s);
   const quota = LIMITS[s.plan].questions;
-  const out = left === 0;
+  // Questions du mois utilisées : chaque question prend 1 crédit (09/12) ; fermé seulement sans crédit.
+  const cr = creditsOf(s);
+  const horsMois = left === 0;
+  const out = horsMois && !cr.credits;
   // Kodi vient de poser une question : y répondre est gratuit, même sans question restante.
   const gratuite = reponseGratuite(s.messages);
   const ferme = out && !gratuite;
@@ -119,7 +122,7 @@ export function Kode() {
       <TabHeader
         title="Kodi"
         y={scrollY}
-        meta={quota === null ? 'sans limite' : `${left} / ${quota}`}
+        meta={quota === null ? 'sans limite' : horsMois && cr.credits ? `${cr.credits} crédit${cr.credits > 1 ? 's' : ''}` : `${left} / ${quota}`}
         // Repartir d'une page blanche (12/11, comme le site) : seulement quand il y a une conversation, jamais pendant une réponse.
         actions={s.messages.length > 0 && !s.kodeTyping ? [{ icon: 'plus', label: 'Nouvelle conversation', onPress: a.newChat, testID: 'kode-new' }] : []}
       />
@@ -173,19 +176,9 @@ export function Kode() {
           );
         })}
         {s.kodeTyping && <Typing />}
-
-        {out && (
-          <Card testID="kode-quota" style={{ gap: 10, padding: 14 }}>
-            <Tag label={`${quota} questions posées`} />
-            <T v="body" tone="ink2">
-              Elles reviennent le 1er du mois. Sapologue rend Kodi sans limite.
-            </T>
-            <Button label="Voir les offres" variant="secondary" size="m" onPress={() => nav.navigate('Offers')} />
-          </Card>
-        )}
       </Animated.ScrollView>
 
-      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: keyboard ? 10 : TAB_CLEARANCE - 14 + insets.bottom }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: keyboard ? 10 : TAB_CLEARANCE - 14 + insets.bottom + (horsMois ? 14 : 0) }}>
         <View className="flex-row items-end bg-sunk" style={{ borderRadius: 26, paddingLeft: 18, paddingRight: 4, paddingVertical: 4, gap: 8, opacity: ferme ? 0.5 : 1 }}>
           <TextInput
             testID="kode-input"
@@ -203,6 +196,25 @@ export function Kode() {
           />
           <IconButton testID="kode-send" icon="send" label="Envoyer" variant="solid" size={44} disabled={!text.trim() || s.kodeTyping || ferme} onPress={() => send(text)} />
         </View>
+        {/* Sous le champ, une ligne factuelle (09/12) : les questions du mois utilisées, ce que coûte la suivante. */}
+        {horsMois && (
+          <View testID="kode-credits" accessibilityLiveRegion="polite" style={{ paddingHorizontal: 18, paddingTop: 8 }}>
+            {out ? (
+              <View className="flex-row flex-wrap items-center" style={{ columnGap: 8 }}>
+                <T v="small" tone="ink2">
+                  Il ne te reste aucun crédit. Tes questions reviennent le 1er du mois.
+                </T>
+                <T testID="kode-shop" v="small" onPress={() => nav.navigate('Shop')} accessibilityRole="link" accessibilityLabel="Voir la boutique" suppressHighlighting style={{ ...F.s600, textDecorationLine: 'underline', paddingVertical: 14 }}>
+                  Voir la boutique
+                </T>
+              </View>
+            ) : (
+              <T v="small" tone="ink2">
+                {`Tes questions du mois sont utilisées : chaque question prend 1 crédit. Il t’en reste ${cr.credits}.`}
+              </T>
+            )}
+          </View>
+        )}
       </View>
     </KeyboardAvoidingView>
   );

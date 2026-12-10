@@ -31,8 +31,12 @@ export type MeData = {
   since: string | null;
   avatar: string | null;
   pieces: MePiece[];
-  /** La carte de membre, seulement après la première tenue ou pour une abonnée (09/10). */
-  member: { plan: string; price: string; places: Meter; questions: Meter } | null;
+  /**
+   * La carte de membre, seulement après la première tenue ou pour une abonnée (09/10).
+   * `credits` (crédits unifiés, 09/12) : places restantes de l'offre + crédits
+   * achetés, `null` sans limite ; `questions` : les questions incluses du mois.
+   */
+  member: { plan: string; price: string; credits: number | null; questions: Meter } | null;
   /** La quatrième case des raccourcis : la boutique quand l'offre se montre, sinon le style. */
   ready: boolean;
   styles: string[];
@@ -107,13 +111,23 @@ export function meStats(pieces: MePiece[], knows: number): { v: string; l: strin
 }
 
 /**
- * La carte de membre : l'offre, son prix, places et questions. Le compte
- * créateur se lit comme Sapologue sans limite, comme sur l'app
- * (`plan: isCreator ? 'atelier'`, remote.ts).
+ * La carte de membre : l'offre, son prix, les crédits et les questions du
+ * mois. Le compte créateur se lit comme Sapologue sans limite, comme sur
+ * l'app (`plan: isCreator ? 'atelier'`, remote.ts).
  */
-export function memberCard(plan: string, period: string | null, places: Meter, questions: Meter): MeData['member'] {
+export function memberCard(plan: string, period: string | null, credits: number | null, questions: Meter): MeData['member'] {
   const id = plan === 'createur' ? 'atelier' : plan;
   const p = PLANS.find((x) => x.id === id);
-  if (!p) return { plan: 'Découverte', price: 'Gratuit, sans carte', places, questions };
-  return { plan: p.name, price: period === 'an' ? `${euros(p.cents.an)} par an` : `${euros(p.cents.mois)} par mois`, places, questions };
+  if (!p) return { plan: 'Découverte', price: 'Gratuit, sans carte', credits, questions };
+  return { plan: p.name, price: period === 'an' ? `${euros(p.cents.an)} par an` : `${euros(p.cents.mois)} par mois`, credits, questions };
+}
+
+/**
+ * Les crédits montrés (crédits unifiés, 09/12) : ceux de `credit_status`
+ * quand la base sait les dire ; sinon, en attendant la fonction, les places
+ * restantes de l'offre (`piece_limit` moins les pièces), jamais négatives.
+ */
+export function creditsShown(status: { credits: number | null } | null, limit: number | null, pieces: number): number | null {
+  if (status) return status.credits === null ? null : Math.max(0, status.credits);
+  return limit === null ? null : Math.max(0, limit - pieces);
 }

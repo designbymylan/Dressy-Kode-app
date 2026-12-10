@@ -196,6 +196,17 @@ async function loadSources(job: Job): Promise<Img[]> {
  * passage tué entre les deux reprend sans rappeler le modèle ni créer de
  * doublons.
  */
+async function placesEtCredits(spaceId: string): Promise<number> {
+  const { data, error } = await db.rpc('credit_status', { target: spaceId });
+  if (!error) {
+    const credits = (data as { credits: number | null }[] | null)?.[0]?.credits;
+    return credits === null || credits === undefined ? Infinity : Math.max(0, Number(credits));
+  }
+  // Base sans la migration des crédits : les places de l'offre seules.
+  const { data: left } = await db.rpc('pieces_left', { target: spaceId });
+  return left === null || left === undefined ? Infinity : Math.max(0, Number(left));
+}
+
 async function surveyPhoto(job: Job, sources: Img[], log: (m: string) => void): Promise<Target> {
   let inv = job.analysis?.inventory;
 
@@ -208,10 +219,12 @@ async function surveyPhoto(job: Job, sources: Img[], log: (m: string) => void): 
     await note(job, found.fournisseur, 'reperage', found.modele, 'succes', false, tokenCost(u.input_tokens, u.output_tokens, found.fournisseur === 'google' ? COST.gemini : COST.claude));
     if (!found.pieces.length) throw new AgentError(SAY.nothing, found.note || 'aucune pièce repérée');
 
-    // La photo compte déjà pour une pièce dans la limite de l'offre ; les
-    // pièces en plus ne sont créées que s'il reste de la place.
-    const { data: left } = await db.rpc('pieces_left', { target: job.space_id });
-    const room = left === null || left === undefined ? Infinity : Math.max(0, Number(left));
+    // La photo compte déjà pour une pièce (place de l'offre ou crédit, pris à
+    // son envoi) ; les pièces en plus ne sont créées que s'il reste des places
+    // ou des crédits (10/12). Chaque tâche fille prend sa place, ou un crédit
+    // quand le dressing est plein (déclencheur ai_jobs_plan_limit) ; un échec
+    // avant la pièce rend le crédit (ai_jobs_refund_credit).
+    const room = await placesEtCredits(job.space_id);
     const extra = Math.min(found.pieces.length - 1, room);
     inv = { pieces: found.pieces.slice(0, 1 + extra), note: found.note, skipped: found.pieces.length - 1 - extra };
     await setJob(job, { analysis: { inventory: inv }, prompt_model: found.modele, cutout: { reperage: { ms: Date.now() - t0, usage: found.usage } } });

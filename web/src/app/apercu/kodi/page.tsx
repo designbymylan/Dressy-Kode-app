@@ -14,7 +14,9 @@ import { outfit } from '../fixtures';
  *   ?cas=question   une tenue, la question de Kodi, la variante prête (défaut)
  *   ?cas=chaude     une variante dans une direction qui n'a pas sa puce
  *   ?cas=manque     rien qui convienne : ce qui te manque
- *   &quota=0        plus de question ce mois-ci (la réponse reste gratuite)
+ *   &quota=0        plus de question ce mois-ci et aucun crédit : texte de fin et
+ *                   lien vers la boutique (la réponse à Kodi reste gratuite)
+ *   &credits=7      avec quota=0 : chaque question prend 1 crédit, il en reste 7
  */
 export const dynamic = 'force-dynamic';
 
@@ -49,16 +51,17 @@ const CAS: Record<string, KodeMessage[]> = {
   ],
 };
 
-export default async function ApercuKodi({ searchParams }: { searchParams: Promise<{ cas?: string; quota?: string }> }) {
+export default async function ApercuKodi({ searchParams }: { searchParams: Promise<{ cas?: string; quota?: string; credits?: string }> }) {
   if (process.env.DRESSY_APERCU !== '1') notFound();
-  const { cas, quota } = await searchParams;
+  const { cas, quota, credits } = await searchParams;
+  const reste = Math.max(0, Number.parseInt(credits ?? '0', 10) || 0);
   const messages = CAS[cas ?? 'question'] ?? CAS.question;
   return (
     <>
       <KodeChat
         name="Alice"
         initial={messages}
-        usage={quota === '0' ? { used: 30, quota: 30 } : { used: 12, quota: 30 }}
+        usage={quota === '0' ? { used: 30, quota: 30, credits: reste } : { used: 12, quota: 30, credits: 7 }}
         plannedTomorrow={null}
         pieces={13}
       />

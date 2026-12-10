@@ -3,8 +3,8 @@
 import { useActionState, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { addGarment, buyPlaces, requestAiGarments, type FormResult } from '@/app/actions';
-import { PLACE_PACKS, euros } from '@/lib/plans';
+import { addGarment, requestAiGarments, type FormResult } from '@/app/actions';
+import { CREDIT_PACKS_NOTE, CreditPackList } from '@/components/CreditPacks';
 import { createClient as createBrowserClient } from '@/lib/supabase/client';
 import { CATEGORIES } from '@/lib/wardrobe';
 import { COLOURS } from '@/lib/onboarding';
@@ -14,25 +14,10 @@ import { SubmitButton } from '@/components/SubmitButton';
 import { KodeThinking } from '@/components/KodeThinking';
 import { THINKING } from '@/lib/thinking';
 
-/** Un pack de places : paiement unique chez Stripe, des places et rien d'autre. */
-function PlacePack({ id, label }: { id: string; label: string }) {
-  const [state, action] = useActionState<FormResult, FormData>(buyPlaces, undefined);
-  return (
-    <form action={action} style={{ display: 'grid', gap: 6 }}>
-      <input type="hidden" name="pack" value={id} />
-      <label className="signup-age">
-        <input type="checkbox" name="accept" value="1" required />
-        <span>Je demande l’ajout immédiat de mes places. Une fois ajoutées, je renonce à mon droit de rétractation.</span>
-      </label>
-      <SubmitButton label={label} pending="Ouverture du paiement" className="btn btn-glass btn-sm" />
-      {state?.error ? <ErrorNote>{state.error}</ErrorNote> : null}
-    </form>
-  );
-}
-
 /**
- * Le message d'erreur. Quand le dressing est plein : l'offre du dessus
- * d'abord (elle accueille plus de pièces), les packs de places en option.
+ * Le message d'erreur. Quand le dressing est plein et qu'il ne reste aucun
+ * crédit : l'offre du dessus d'abord (elle accueille plus de pièces), les
+ * packs de crédits en option.
  */
 function Problem({ error, code }: { error: string; code?: string }) {
   return (
@@ -43,10 +28,8 @@ function Problem({ error, code }: { error: string; code?: string }) {
           <Link href="/offres" className="btn btn-sm" style={{ alignSelf: 'center' }}>
             Voir les offres
           </Link>
-          <p className="small muted center">Ou ajoute seulement des places :</p>
-          {PLACE_PACKS.map((p) => (
-            <PlacePack key={p.id} id={p.id} label={`${p.name} · ${euros(p.cents)}`} />
-          ))}
+          <p className="small muted center">Ou ajoute des crédits. {CREDIT_PACKS_NOTE}</p>
+          <CreditPackList />
         </>
       ) : null}
     </div>

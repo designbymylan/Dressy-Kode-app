@@ -68,13 +68,26 @@ export const PLANS: Plan[] = [
   },
 ];
 
-/** Les packs de places de la boutique (Stripe : dressy_places_<pack>). Des places, jamais des générations. */
+/**
+ * Les packs de crédits de la boutique (crédits unifiés, 09/12) : paiement
+ * unique, des crédits qui n'expirent pas. 1 crédit = 1 pièce ajoutée au-delà
+ * des places de l'offre, ou 1 question à Kodi au-delà des questions incluses
+ * du mois (`credit_cost`, migration credits). Jamais des générations.
+ *
+ * Les identifiants (`petit`, `moyen`), le champ `places` et les clés Stripe
+ * `dressy_places_<pack>` gardent l'ancien nom (« packs de places ») : ils
+ * vivent chez Stripe, dans le webhook et dans tools/stripe-setup.mjs. Seul le
+ * texte affiché parle de crédits. `places` vaut le nombre de crédits du pack.
+ */
 export const PLACE_PACKS = [
-  { id: 'petit', places: 10, cents: 199, name: '+10 places' },
-  { id: 'moyen', places: 30, cents: 499, name: '+30 places' },
+  { id: 'petit', places: 10, cents: 199, name: '+10 crédits' },
+  { id: 'moyen', places: 30, cents: 499, name: '+30 crédits' },
 ] as const;
+/** Le même tableau, sous son nom d'écran. */
+export const CREDIT_PACKS = PLACE_PACKS;
 export type PlacePackId = (typeof PLACE_PACKS)[number]['id'];
 export const isPlacePack = (v: unknown): v is PlacePackId => PLACE_PACKS.some((p) => p.id === v);
+/** Clé de prix Stripe d'un pack : identifiant interne, inchangé depuis les packs de places. */
 export const placesLookupKey = (pack: PlacePackId) => `dressy_places_${pack}`;
 
 /**

@@ -797,15 +797,20 @@ export async function startCheckout(_prev: FormResult, formData: FormData): Prom
   redirect(res.url);
 }
 
-/** Un pack de places (+10 ou +30) : paiement unique chez Stripe. Des places, jamais des générations. */
+/**
+ * Un pack de crédits (+10 ou +30) : paiement unique chez Stripe. Des crédits
+ * (une pièce de plus ou une question à Kodi chacun), jamais des générations.
+ * Le nom de l'action et l'action `places` de la fonction billing gardent
+ * l'ancien nom des packs : identifiants internes.
+ */
 export async function buyPlaces(_prev: FormResult, formData: FormData): Promise<FormResult> {
   const viewer = await getViewer();
   if (!viewer) return { error: 'Session expirée.' };
 
   const pack = formData.get('pack');
   if (!isPlacePack(pack)) return { error: 'Choisis un pack.' };
-  // Des places ajoutées, la rétractation tombe : la case le dit avant le paiement (08/11).
-  if (formData.get('accept') !== '1') return { error: 'Coche la case pour confirmer l’ajout immédiat de tes places.' };
+  // Des crédits ajoutés, la rétractation tombe : la case le dit avant le paiement (08/11).
+  if (formData.get('accept') !== '1') return { error: 'Coche la case pour confirmer l’ajout immédiat de tes crédits.' };
 
   const res = await billingPage({ action: 'places', pack });
   if ('error' in res) return res;

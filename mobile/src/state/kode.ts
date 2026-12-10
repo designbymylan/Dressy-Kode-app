@@ -219,8 +219,7 @@ function curated(question: string, pieces: Piece[]): Reply {
   }
   if (has(q, ['acheter', 'achat', 'manque', 'besoin', 'nouveau', 'shopping'])) {
     return {
-      text: 'Avant d’acheter : tu as déjà trois pièces qui jouent le rôle d’une veste de mi-saison, dont deux portées moins de cinq fois. Si tu veux, je te montre comment les faire tourner ce mois-ci. Et si un vrai manque apparaît, l’audit de garde-robe le chiffre précisément.',
-      link: { label: 'Voir l’audit de garde-robe', route: 'Shop' },
+      text: 'Avant d’acheter : tu as déjà trois pièces qui jouent le rôle d’une veste de mi-saison, dont deux portées moins de cinq fois. Si tu veux, je te montre comment les faire tourner ce mois-ci.',
     };
   }
   if (has(q, ['sans le jean', 'sans jean', 'autre', 'change', 'pas le jean'])) {

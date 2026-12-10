@@ -51,8 +51,8 @@ export type Account = {
   journal: Record<Iso, string[]>;
   messages: KodeMessage[];
   kodeUsed: number;
-  /** Places ajoutées par les packs achetés (+10, +30). */
-  extraPlaces: number;
+  /** Les crédits (contrat du 09/12), tels que `credit_status` les rend. */
+  credits: Credits;
   /** Générations restantes (Image propre) ; null si la base ne répond pas. */
   gen: number | null;
   /** Compte créateur (administrateur) : aucune limite, aucun compteur. */
@@ -60,6 +60,17 @@ export type Account = {
   plan: PlanId;
   period: Period;
 };
+
+/**
+ * Les crédits (09/12) : une seule monnaie pour la personne. `credits` = places
+ * restantes de l'offre + crédits achetés non dépensés ; null quand l'offre n'a
+ * pas de limite de pièces (créateur). `kodiRestantes` : questions incluses du
+ * mois qui restent, null sans limite.
+ */
+export type Credits = { credits: number | null; achetes: number; places: number | null; kodiRestantes: number | null };
+
+/** Un refus écrit pour être lu (dressing plein, plus de crédit) : l'écran montre le message tel quel. */
+export class Refus extends Error {}
 
 export type Result<T = object> = ({ ok: true } & T) | { ok: false; message: string };
 
@@ -362,7 +373,7 @@ export async function loadAccount(): Promise<Account | null> {
   if (space.error) throw new Error(`espace : ${space.error.message}`);
   const spaceId = space.data.id as string;
 
-  const [profile, style, silhouette, settings, garments, stats, subs, usage, packs, gen, planned, messages, events, trips] = await Promise.all([
+  const [profile, style, silhouette, settings, garments, stats, subs, usage, credits, gen, planned, messages, events, trips] = await Promise.all([
     sb.from('profiles').select('display_name, last_name, username, name_display, avatar_url, age_range, onboarded_at, created_at').eq('id', user.id).single(),
     sb.from('style_profile').select('gender, styles, colours, avoid_colours, occasions').eq('space_id', spaceId).single(),
     sb.from('silhouettes').select('shape, shape_source, height_cm, weight_kg, measurements, usual_sizes').eq('space_id', spaceId).single(),
@@ -371,7 +382,7 @@ export async function loadAccount(): Promise<Account | null> {
     sb.from('garment_stats').select('garment_id, wear_count, last_worn_on').eq('space_id', spaceId),
     sb.from('subscriptions').select('plan, period, status').eq('space_id', spaceId).in('status', ['active', 'trialing', 'past_due']),
     sb.rpc('kode_usage', { target: spaceId }),
-    sb.from('place_packs').select('places').eq('space_id', spaceId),
+    sb.rpc('credit_status', { target: spaceId }),
     sb.rpc('generation_status', { p_space: spaceId }),
     // Le calendrier montre le mois passé et les mois à venir.
     sb.from('planned_days')
@@ -467,7 +478,7 @@ export async function loadAccount(): Promise<Account | null> {
     journal,
     messages: ((messages.data ?? []) as unknown as MessageRow[]).reverse().map(toMessage),
     kodeUsed: ((usage.data ?? []) as { used: number }[])[0]?.used ?? 0,
-    extraPlaces: placesOf(packs.data),
+    credits: creditsOf(credits.data, credits.error),
     gen: remainingOf(gen.data),
     creator: isCreator(gen.data),
     // Le créateur n'a pas d'abonnement : il se présente comme l'offre la plus haute, sans aucune limite.
@@ -476,7 +487,17 @@ export async function loadAccount(): Promise<Account | null> {
   };
 }
 
-const placesOf = (rows: unknown) => ((rows ?? []) as { places: number }[]).reduce((n, r) => n + (r.places ?? 0), 0);
+/**
+ * La ligne de `credit_status`, traduite. Si la base ne répond pas (fonction
+ * absente, réseau), rien n'est inventé : aucun crédit acheté, et le reste se
+ * déduit de l'offre et du dressing sur le téléphone.
+ */
+export const creditsOf = (data: unknown, error?: { message: string } | null): Credits => {
+  if (error) console.warn('[supabase] crédits :', error.message);
+  const row = (Array.isArray(data) ? data[0] : data) as { credits?: number | null; achetes?: number | null; places?: number | null; kodi_restantes?: number | null } | null;
+  const n = (v: unknown) => (typeof v === 'number' ? v : null);
+  return { credits: n(row?.credits), achetes: Math.max(0, n(row?.achetes) ?? 0), places: n(row?.places), kodiRestantes: n(row?.kodi_restantes) };
+};
 
 /** Vrai pour le compte créateur : la base le dit, l'app ne le devine jamais. */
 const isCreator = (data: unknown): boolean => {
@@ -490,13 +511,13 @@ const remainingOf = (data: unknown): number | null => {
   return row && typeof row.remaining === 'number' ? row.remaining : null;
 };
 
-/** L'offre, les compteurs et les places seulement : relus au retour du paiement. */
-export async function loadPlan(spaceId: string): Promise<Pick<Account, 'plan' | 'period' | 'kodeUsed' | 'extraPlaces' | 'gen' | 'creator'>> {
+/** L'offre, les compteurs et les crédits seulement : relus au retour du paiement. */
+export async function loadPlan(spaceId: string): Promise<Pick<Account, 'plan' | 'period' | 'kodeUsed' | 'credits' | 'gen' | 'creator'>> {
   const sb = db();
-  const [subs, usage, packs, gen] = await Promise.all([
+  const [subs, usage, credits, gen] = await Promise.all([
     sb.from('subscriptions').select('plan, period').eq('space_id', spaceId).in('status', ['active', 'trialing', 'past_due']),
     sb.rpc('kode_usage', { target: spaceId }),
-    sb.from('place_packs').select('places').eq('space_id', spaceId),
+    sb.rpc('credit_status', { target: spaceId }),
     sb.rpc('generation_status', { p_space: spaceId }),
   ]);
   const rank = { couture: 3, atelier: 2, capsule: 1 } as Record<string, number>;
@@ -505,7 +526,7 @@ export async function loadPlan(spaceId: string): Promise<Pick<Account, 'plan' | 
     plan: isCreator(gen.data) ? 'atelier' : best?.plan ?? 'decouverte',
     period: best?.period ?? 'mois',
     kodeUsed: ((usage.data ?? []) as { used: number }[])[0]?.used ?? 0,
-    extraPlaces: placesOf(packs.data),
+    credits: creditsOf(credits.data, credits.error),
     gen: remainingOf(gen.data),
     creator: isCreator(gen.data),
   };
@@ -597,6 +618,8 @@ export async function removeAvatar(session: Session) {
 export async function addPieces(session: Session, pieces: Piece[]): Promise<string[]> {
   if (!pieces.length) return [];
   const r = await db().from('garments').insert(pieces.map((p) => garmentRow(p, session.spaceId))).select('id');
+  // Dressing plein et plus aucun crédit : la base écrit le message pour la personne.
+  if (r.error && (r.error as { hint?: string }).hint === 'pieces') throw new Refus(r.error.message);
   check(r, 'pièces');
   return (r.data ?? []).map((g) => g.id as string);
 }
@@ -930,7 +953,7 @@ export async function askKode(question: string): Promise<{ reply: Omit<KodeMessa
   if (error || !data) {
     const { message, code, panne } = await functionError(error, 'Kodi n’a pas pu répondre. Réessaie dans un instant.');
     const link: KodeLink | undefined =
-      code === 'wardrobe' ? { label: 'Ajouter une pièce', route: 'AddPiece' } : code === 'quota' ? { label: 'Voir les offres', route: 'Offers' } : undefined;
+      code === 'wardrobe' ? { label: 'Ajouter une pièce', route: 'AddPiece' } : code === 'quota' ? { label: 'Voir la boutique', route: 'Shop' } : undefined;
     return { reply: { text: message, link }, counted: false, panne };
   }
   const row = await sb.from('kode_messages').select('id, author, body, meta, outfits(name, outfit_items(garment_id))').eq('id', data.reply_id).single();
@@ -1028,7 +1051,7 @@ export async function portail(): Promise<Result<{ url: string }>> {
   return { ok: true, url: data.url };
 }
 
-/** Un pack de places (+10 ou +30) : paiement unique chez Stripe, rend l'adresse à ouvrir. */
+/** Un pack de crédits (+10 ou +30) : paiement unique chez Stripe, rend l'adresse à ouvrir. Identifiant interne inchangé (`places`). */
 export async function buyPlacePack(pack: 'petit' | 'moyen'): Promise<Result<{ url: string }>> {
   const { data, error } = await db().functions.invoke<{ url: string }>('billing', { body: { action: 'places', pack } });
   if (error || !data?.url) return { ok: false, ...(await functionError(error, 'Le paiement n’a pas pu s’ouvrir. Réessaie dans un instant.')) };

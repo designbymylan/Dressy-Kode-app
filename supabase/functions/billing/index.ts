@@ -2,7 +2,7 @@
  * Abonnements : ouvre le paiement Stripe ou le portail client.
  *
  *   POST { action: 'checkout', plan, period }  →  { url }   (abonnement, au mois ou à l'année)
- *   POST { action: 'places', pack }            →  { url }   (achat unique : +10 ou +30 places)
+ *   POST { action: 'places', pack }            →  { url }   (achat unique : +10 ou +30 crédits)
  *   POST { action: 'portal' }                  →  { url }
  *   GET                                        →  état de la configuration
  *
@@ -111,16 +111,16 @@ async function handle(token: string, input: Record<string, unknown>): Promise<{ 
       console.error(`prix ${key} introuvable chez Stripe : lancer tools/stripe-setup.mjs`);
       throw new BillingError('Ce pack n’est pas encore en vente. Réessaie un peu plus tard.', 503);
     }
-    // Le webhook crédite les places à partir de ces repères, jamais d'un montant lu côté client.
+    // Le webhook ajoute les crédits à partir de ces repères, jamais d'un montant lu côté client.
     const session = await s.checkout.sessions.create({
       mode: 'payment',
       customer,
       client_reference_id: space.id,
       line_items: [{ price: prices[0].id, quantity: 1 }],
-      metadata: { space_id: space.id, pack, places: String(PLACE_PACKS[pack].places) },
+      metadata: { space_id: space.id, pack, credits: String(PLACE_PACKS[pack].credits) },
       locale: 'fr',
       // Code de la consommation, art. L221-28 13° : la demande de fourniture immédiate, dite au moment de payer (07/11).
-      custom_text: { submit: { message: `En payant, tu demandes l’ajout immédiat de tes places et renonces à ton droit de rétractation une fois qu’elles sont ajoutées. Conditions : ${appUrl()}/conditions` } },
+      custom_text: { submit: { message: `En payant, tu demandes l’ajout immédiat de tes crédits et renonces à ton droit de rétractation une fois qu’ils sont ajoutés. Conditions : ${appUrl()}/conditions` } },
       success_url: `${appUrl()}/moi?places=merci`,
       cancel_url: `${appUrl()}/moi`,
     });

@@ -45,12 +45,21 @@ export const LIMITS: Record<PlanId, { pieces: number | null; questions: number |
   couture: { pieces: 100, questions: null },
 };
 
-/** Les packs de places de la boutique (mêmes montants que web/src/lib/plans.ts). */
-export const PLACE_PACKS = [
-  { id: 'petit', places: 10, cents: 199, name: '+10 places' },
-  { id: 'moyen', places: 30, cents: 499, name: '+30 places' },
+/**
+ * Les packs de crédits de la boutique (09/12 ; mêmes montants que
+ * web/src/lib/plans.ts). 1 crédit = 1 pièce au-delà des places de l'offre, ou
+ * 1 question à Kodi au-delà des questions du mois. Les identifiants `petit` et
+ * `moyen` ne changent pas (Stripe : `dressy_places_<pack>`).
+ */
+export const CREDIT_PACKS = [
+  { id: 'petit', credits: 10, cents: 199, name: '+10 crédits' },
+  { id: 'moyen', credits: 30, cents: 499, name: '+30 crédits' },
 ] as const;
-export type PlacePackId = (typeof PLACE_PACKS)[number]['id'];
+export type CreditPackId = (typeof CREDIT_PACKS)[number]['id'];
+
+/** Les crédits de la démonstration : Alice (Fashion, 12 questions posées) a pris un pack de 10. */
+const DEMO_PLACES = Math.max(0, (LIMITS.capsule.pieces ?? 0) - PIECES.length);
+const DEMO_CREDITS: remote.Credits = { credits: DEMO_PLACES + 10, achetes: 10, places: DEMO_PLACES, kodiRestantes: (LIMITS.capsule.questions ?? 0) - 12 };
 
 /**
  * Les générations offertes de la démonstration. Connecté, le compteur vient
@@ -154,7 +163,10 @@ type State = {
   kodeTyping: boolean;
   plan: PlanId;
   period: Period;
+  /** Écart entre la limite de la base et celle de l'offre (pièces payées d'un crédit), déduit de `credits`. */
   extraPlaces: number;
+  /** Les crédits, relus de `credit_status` ; `achetes` suit aussi les dépenses du téléphone. Les écrans lisent `creditsOf(s)`. */
+  credits: remote.Credits;
   /** Générations d'image restantes (Image propre) ; null tant que la base n'a pas répondu. */
   gen: number | null;
   /** Compte créateur : aucune limite. */
@@ -211,6 +223,7 @@ const initial: State = {
   plan: 'decouverte',
   period: 'mois',
   extraPlaces: 0,
+  credits: { credits: 15, achetes: 0, places: 15, kodiRestantes: 5 },
   gen: DEMO_GENERATIONS,
   creator: false,
   packs: [],
@@ -243,6 +256,7 @@ const demo: State = {
   events: demoEvents(),
   kodeUsed: 12,
   plan: 'capsule',
+  credits: DEMO_CREDITS,
 };
 
 /** Où mène « Voir » quand des pièces arrivent : la grille du dressing, les plus récentes en tête. */
@@ -303,14 +317,14 @@ type Action =
   | { t: 'note'; id: string; note: NoteDessin | null }
   | { t: 'removeSouvenir'; id: string }
   | { t: 'gouts'; date: string | null }
-  | { t: 'ask'; message: KodeMessage; free?: boolean }
-  | { t: 'answer'; message: KodeMessage; refund?: boolean }
+  | { t: 'ask'; message: KodeMessage; free?: boolean; credit?: Pool }
+  | { t: 'answer'; message: KodeMessage; refund?: boolean; credit?: Pool }
   | { t: 'varianteServie'; id: string }
   | { t: 'setPlan'; plan: PlanId; period: Period }
-  | { t: 'planSync'; plan: PlanId; period: Period; kodeUsed: number; extraPlaces: number; gen: number | null; creator: boolean }
+  | { t: 'planSync'; plan: PlanId; period: Period; kodeUsed: number; credits: remote.Credits; gen: number | null; creator: boolean }
   | { t: 'gen'; gen: number | null }
   | { t: 'buyPack'; id: string }
-  | { t: 'buyPlaces'; places: number }
+  | { t: 'buyCredits'; credits: number }
   | { t: 'toggleModule'; id: HomeModule }
   | { t: 'moveModule'; id: HomeModule; by: -1 | 1 }
   | { t: 'resetModules' }
@@ -369,7 +383,8 @@ function reducer(s: State, a: Action): State {
         wornToday: acc.journal[isoOf(0)] ?? null,
         messages: acc.messages,
         kodeUsed: acc.kodeUsed,
-        extraPlaces: acc.extraPlaces,
+        extraPlaces: placesGagnees(acc.plan, acc.creator, acc.pieces.length, acc.credits),
+        credits: acc.credits,
         gen: acc.gen,
         creator: acc.creator,
         plan: acc.plan,
@@ -402,7 +417,8 @@ function reducer(s: State, a: Action): State {
         // Une réponse en route n'est pas encore en base : la conversation à l'écran reste.
         messages: s.kodeTyping ? s.messages : acc.messages,
         kodeUsed: acc.kodeUsed,
-        extraPlaces: acc.extraPlaces,
+        extraPlaces: placesGagnees(acc.plan, acc.creator, acc.pieces.length, acc.credits),
+        credits: acc.credits,
         gen: acc.gen,
         creator: acc.creator,
         plan: acc.plan,
@@ -498,7 +514,8 @@ function reducer(s: State, a: Action): State {
       // Retiré, l'accord emporte les souvenirs : les cœurs restent, ce sont des favoris.
       return { ...s, gouts: a.date, souvenirs: a.date ? s.souvenirs : [] };
     case 'addPiece':
-      return { ...s, pieces: [a.piece, ...s.pieces], fresh: [...s.fresh, a.piece.id], toast: { id: ++toastId, text: `${a.piece.name} rejoint tes portants`, go: VOIR_DRESSING } };
+      // Dressing plein : la pièce prend un crédit et garde sa place (la base fait de même).
+      return { ...s, ...(prendCredit(s) ? { extraPlaces: s.extraPlaces + 1, credits: { ...s.credits, achetes: s.credits.achetes - 1 } } : null), pieces: [a.piece, ...s.pieces], fresh: [...s.fresh, a.piece.id], toast: { id: ++toastId, text: `${a.piece.name} rejoint tes portants`, go: VOIR_DRESSING } };
     case 'swapId': {
       // La base a donné son identifiant à une pièce ajoutée : on le reporte partout où elle apparaît.
       const swap = (id: string) => (id === a.from ? a.to : id);
@@ -531,21 +548,21 @@ function reducer(s: State, a: Action): State {
     case 'notifs':
       return { ...s, notifs: a.choice };
     case 'ask':
-      return { ...s, messages: [...s.messages, a.message], kodeUsed: a.free ? s.kodeUsed : s.kodeUsed + 1, kodeTyping: true };
+      return { ...s, ...depense(s, a.credit, -1), messages: [...s.messages, a.message], kodeUsed: a.free ? s.kodeUsed : s.kodeUsed + 1, kodeTyping: true };
     case 'varianteServie':
       return { ...s, messages: s.messages.map((m) => (m.id === a.id && m.variante ? { ...m, variante: { ...m.variante, servie: true } } : m)) };
     case 'answer':
-      return { ...s, messages: [...s.messages, a.message], kodeTyping: false, kodeUsed: a.refund ? Math.max(0, s.kodeUsed - 1) : s.kodeUsed };
+      return { ...s, ...(a.refund ? depense(s, a.credit, 1) : null), messages: [...s.messages, a.message], kodeTyping: false, kodeUsed: a.refund ? Math.max(0, s.kodeUsed - 1) : s.kodeUsed };
     case 'setPlan':
       return { ...s, plan: a.plan, period: a.period, toast: { id: ++toastId, text: a.plan === 'decouverte' ? 'Retour à Découverte' : 'Ton offre est active' } };
     case 'planSync': {
       const changed = a.plan !== s.plan;
-      return { ...s, plan: a.plan, period: a.period, kodeUsed: a.kodeUsed, extraPlaces: a.extraPlaces, gen: a.gen, creator: a.creator, toast: changed ? { id: ++toastId, text: a.plan === 'decouverte' ? 'Retour à Découverte' : 'Ton offre est active' } : s.toast };
+      return { ...s, plan: a.plan, period: a.period, kodeUsed: a.kodeUsed, extraPlaces: placesGagnees(a.plan, a.creator, s.pieces.length, a.credits), credits: a.credits, gen: a.gen, creator: a.creator, toast: changed ? { id: ++toastId, text: a.plan === 'decouverte' ? 'Retour à Découverte' : 'Ton offre est active' } : s.toast };
     }
     case 'buyPack':
       return s.packs.includes(a.id) ? s : { ...s, packs: [...s.packs, a.id], toast: { id: ++toastId, text: 'Achat confirmé, c’est débloqué' } };
-    case 'buyPlaces':
-      return { ...s, extraPlaces: s.extraPlaces + a.places, toast: { id: ++toastId, text: `+${a.places} places ajoutées à ton dressing` } };
+    case 'buyCredits':
+      return { ...s, credits: { ...s.credits, achetes: s.credits.achetes + a.credits }, toast: { id: ++toastId, text: `+${a.credits} crédits ajoutés` } };
     case 'gen':
       return { ...s, gen: a.gen };
     case 'toggleModule': {
@@ -617,7 +634,7 @@ function refreshDemo(pieces: Piece[]): Piece[] {
   return [...updated, ...PIECES.filter((p) => p.image && !known.has(p.id))];
 }
 
-const KEPT = ['onboarded', 'account', 'session', 'pendingEmail', 'profile', 'pieces', 'pendingPhotos', 'planned', 'events', 'trips', 'notifs', 'ecarts', 'coeurs', 'notes', 'rangees', 'journal', 'messages', 'kodeUsed', 'plan', 'period', 'extraPlaces', 'gen', 'creator', 'packs', 'modules', 'density', 'shares', 'contexte', 'contexteLu'] as const;
+const KEPT = ['onboarded', 'account', 'session', 'pendingEmail', 'profile', 'pieces', 'pendingPhotos', 'planned', 'events', 'trips', 'notifs', 'ecarts', 'coeurs', 'notes', 'rangees', 'journal', 'messages', 'kodeUsed', 'plan', 'period', 'extraPlaces', 'credits', 'gen', 'creator', 'packs', 'modules', 'density', 'shares', 'contexte', 'contexteLu'] as const;
 
 async function readSaved(): Promise<Partial<State> | null> {
   try {
@@ -666,7 +683,8 @@ function useActions(dispatch: (a: Action) => void, getState: () => State) {
     const sync = (job: Promise<unknown>) =>
       job.catch((e: unknown) => {
         console.warn('[supabase]', e instanceof Error ? e.message : e);
-        dispatch({ t: 'toast', text: OFFLINE, warn: true });
+        // Un refus écrit pour être lu (dressing plein, plus de crédit) se montre tel quel.
+        dispatch({ t: 'toast', text: e instanceof remote.Refus ? e.message : OFFLINE, warn: true });
       });
 
     /** Envoie un espace rempli sur ce téléphone vers le compte, puis relit tout. */
@@ -959,6 +977,13 @@ function useActions(dispatch: (a: Action) => void, getState: () => State) {
               const aimee = getState().coeurs.includes(piece.id);
               dispatch({ t: 'swapId', from: piece.id, to: id });
               if (aimee) await remote.setCoeur(session, id, true);
+            }).catch((e: unknown) => {
+              // Refusée par la base : la pièce qui n'a pas pu entrer quitte l'écran, le solde est relu.
+              if (e instanceof remote.Refus) {
+                remote.loadPieces(session.spaceId).then((pieces) => dispatch({ t: 'pieces', pieces })).catch(() => undefined);
+                remote.loadPlan(session.spaceId).then((p) => dispatch({ t: 'planSync', ...p })).catch(() => undefined);
+              }
+              throw e;
             }),
           );
         }
@@ -1022,8 +1047,12 @@ function useActions(dispatch: (a: Action) => void, getState: () => State) {
         const quota = LIMITS[s.plan].questions;
         // Répondre à la question de Kodi ne compte pas (13/11) : ni quota, ni compteur.
         const free = !!live() && reponseGratuite(s.messages);
-        if (!free && quota !== null && s.kodeUsed >= quota) return false;
-        dispatch({ t: 'ask', message: { id: `m${Date.now()}`, from: 'me', text }, free });
+        // Questions du mois utilisées : chaque question prend 1 crédit (09/12), tant qu'il en reste.
+        const horsMois = !free && !s.creator && quota !== null && s.kodeUsed >= quota;
+        const cr = creditsOf(s);
+        if (horsMois && !cr.credits) return false;
+        const credit: Pool | undefined = !horsMois ? undefined : cr.achetes > 0 ? 'achete' : 'place';
+        dispatch({ t: 'ask', message: { id: `m${Date.now()}`, from: 'me', text }, free, credit });
         if (live()) {
           // Kodi répond depuis la fonction `kode` ; sans réponse, la question ne compte pas.
           remote
@@ -1034,12 +1063,15 @@ function useActions(dispatch: (a: Action) => void, getState: () => State) {
                 const now = getState();
                 const local = kodeReply(text, now.pieces, now.profile, meteoDe(now).jours, derniereTenue(now.messages));
                 if (local.outfit?.pieces.length) {
-                  return dispatch({ t: 'answer', message: { id: `k${Date.now()}`, from: 'kode', ...local, text: `Je te réponds en version simple pour l’instant. ${local.text}` }, refund: !free });
+                  return dispatch({ t: 'answer', message: { id: `k${Date.now()}`, from: 'kode', ...local, text: `Je te réponds en version simple pour l’instant. ${local.text}` }, refund: !free, credit });
                 }
               }
-              dispatch({ t: 'answer', message: { id: id ?? `k${Date.now()}`, from: 'kode', ...reply }, refund: !counted && !free });
+              dispatch({ t: 'answer', message: { id: id ?? `k${Date.now()}`, from: 'kode', ...reply }, refund: !counted && !free, credit });
+              // Une question payée d'un crédit (ou refusée faute de crédit) : le solde est relu sur le compte.
+              const session = live();
+              if (credit && session) remote.loadPlan(session.spaceId).then((p) => dispatch({ t: 'planSync', ...p })).catch(() => undefined);
             })
-            .catch(() => dispatch({ t: 'answer', message: { id: `k${Date.now()}`, from: 'kode', text: NETWORK }, refund: !free }));
+            .catch(() => dispatch({ t: 'answer', message: { id: `k${Date.now()}`, from: 'kode', text: NETWORK }, refund: !free, credit }));
           return true;
         }
         const reply = kodeReply(text, s.pieces, s.profile, meteoDe(s).jours, derniereTenue(s.messages));
@@ -1061,12 +1093,12 @@ function useActions(dispatch: (a: Action) => void, getState: () => State) {
       },
       // Connecté, pas d'achat branché : les écrans n'affichent plus ces boutons.
       buyPack: (id: string) => (live() ? undefined : dispatch({ t: 'buyPack', id })),
-      // Connecté : paiement unique chez Stripe, les places arrivent par le webhook (relues au retour).
+      // Connecté : paiement unique chez Stripe, les crédits arrivent par le webhook (relus au retour).
       // Démonstration : le paiement est simulé.
-      buyPlaces: (pack: PlacePackId) => {
-        const p = PLACE_PACKS.find((x) => x.id === pack);
+      buyCredits: (pack: CreditPackId) => {
+        const p = CREDIT_PACKS.find((x) => x.id === pack);
         if (!p) return;
-        if (!live()) return dispatch({ t: 'buyPlaces', places: p.places });
+        if (!live()) return dispatch({ t: 'buyCredits', credits: p.credits });
         remote
           .buyPlacePack(pack)
           .then((r) => {
@@ -1187,6 +1219,8 @@ function useActions(dispatch: (a: Action) => void, getState: () => State) {
         if (!session) return;
         try {
           dispatch({ t: 'pieces', pieces: await remote.loadPieces(session.spaceId) });
+          // Des pièces arrivées au-delà de l'offre ont pris des crédits : le solde suit.
+          remote.loadPlan(session.spaceId).then((p) => dispatch({ t: 'planSync', ...p })).catch(() => undefined);
         } catch (e) {
           console.warn('[supabase] pièces :', e instanceof Error ? e.message : e);
         }
@@ -1347,7 +1381,7 @@ export function useStore() {
 
 /* ---- Valeurs dérivées : un seul endroit pour les calculer ---- */
 
-/** Les places : celles de l'offre, plus les packs achetés (qui s'y ajoutent, sans la remplacer). */
+/** Les places : celles de l'offre, plus celles gagnées par des crédits (qui s'y ajoutent, sans la remplacer). */
 export const pieceLimit = (s: State) => {
   if (s.creator) return null;
   const base = LIMITS[s.plan].pieces;
@@ -1359,6 +1393,43 @@ export const questionsLeft = (s: State) => {
   const q = LIMITS[s.plan].questions;
   return q === null ? null : Math.max(0, q - s.kodeUsed);
 };
+
+/**
+ * Les crédits montrés (09/12) : places restantes de l'offre + crédits achetés,
+ * calculés sur le téléphone pour suivre chaque ajout et chaque question sans
+ * attendre la base ; `achetes` vient de `credit_status`. null : sans limite.
+ */
+export const creditsOf = (s: State): remote.Credits => {
+  const limit = pieceLimit(s);
+  const places = limit === null ? null : Math.max(0, limit - s.pieces.length);
+  const achetes = Math.max(0, s.credits.achetes);
+  return { credits: places === null ? null : places + achetes, achetes, places, kodiRestantes: questionsLeft(s) };
+};
+
+/** L'ajout d'une pièce prend un crédit : plus de place dans l'offre, mais des crédits achetés. */
+const prendCredit = (s: State) => {
+  const limit = pieceLimit(s);
+  return limit !== null && s.pieces.length >= limit && s.credits.achetes > 0;
+};
+
+/**
+ * Les places gagnées par des crédits, déduites de `credit_status` : la limite
+ * de la base vaut le nombre de pièces plus les places qui restent (négatif si
+ * des questions à Kodi ont pris des places de l'offre). Sans réponse de la
+ * base (places inconnues), aucune.
+ */
+function placesGagnees(plan: PlanId, creator: boolean, pieces: number, c: remote.Credits) {
+  const base = LIMITS[plan].pieces;
+  if (creator || base === null || c.places === null) return 0;
+  return pieces + c.places - base;
+}
+
+/** D'où vient le crédit d'une question à Kodi : les crédits achetés d'abord, sinon une place de l'offre. */
+type Pool = 'achete' | 'place';
+
+/** Prend (-1) ou rend (+1) le crédit d'une question ; la base reste juge, relue après la réponse. */
+const depense = (s: State, pool: Pool | undefined, n: 1 | -1): Partial<State> | null =>
+  pool === 'achete' ? { credits: { ...s.credits, achetes: Math.max(0, s.credits.achetes + n) } } : pool === 'place' ? { extraPlaces: s.extraPlaces + n } : null;
 
 /** Part des pièces portées ces 90 derniers jours : l'indicateur « porte mieux ». */
 export const usageRate = (pieces: Piece[]) =>

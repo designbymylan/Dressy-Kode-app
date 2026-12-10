@@ -6,7 +6,7 @@
 
 export type Section = { titre: string; texte?: string[]; liste?: { titre: string; texte: string }[] };
 
-export const POLITIQUE_VERSION = "Version 1.7 du 29 novembre 2026";
+export const POLITIQUE_VERSION = "Version 1.8 du 10 décembre 2026";
 
 export const EDITEUR: { nom: string; forme: string | null; adresse: string | null; siren: string | null; contact: string | null; directeur: string | null; mediateur: string | null } = {
   "nom": "Agence E-commerce Mylan Francois",
@@ -79,8 +79,8 @@ export const POLITIQUE: Section[] = [
         "texte": "Les tenues que tu écartes et leur raison. Pour ne plus te proposer ce qui ne te plaît pas. Base : le contrat. Gardées 6 mois."
       },
       {
-        "titre": "Ton abonnement",
-        "texte": "Ton offre et ton historique de paiement. Pour te facturer. Base : le contrat et nos obligations comptables. Tes coordonnées bancaires ne passent jamais par nous : elles restent chez le prestataire de paiement, qui garde les factures 10 ans comme la loi l’exige."
+        "titre": "Ton abonnement et tes crédits",
+        "texte": "Ton offre, ton historique de paiement et le journal de tes crédits : chaque pack acheté ou crédit offert, et chaque crédit utilisé, avec sa date et ce qu’il a payé (une pièce ajoutée ou une question à Kodi). Pour te facturer, tenir ton solde de crédits et répondre à une réclamation. Base : le contrat et nos obligations comptables. Le journal de tes crédits est gardé tant que ton compte existe, et effacé avec lui. Tes coordonnées bancaires ne passent jamais par nous : elles restent chez le prestataire de paiement, qui garde les factures 10 ans comme la loi l’exige."
       },
       {
         "titre": "Les rappels et les notifications",
@@ -168,6 +168,10 @@ export const POLITIQUE: Section[] = [
         "texte": "Jusqu’à ta désinscription, au plus 3 ans après ton inscription."
       },
       {
+        "titre": "Ton abonnement et tes crédits",
+        "texte": "Tant que ton compte existe : ton offre, ton historique de paiement et le journal de tes crédits sont effacés avec lui."
+      },
+      {
         "titre": "Les factures",
         "texte": "10 ans, chez le prestataire de paiement, comme le code de commerce l’exige."
       }
@@ -216,7 +220,7 @@ export const POLITIQUE: Section[] = [
   }
 ];
 
-export const CONDITIONS_VERSION = "Version 1.3 du 14 novembre 2026";
+export const CONDITIONS_VERSION = "Version 1.4 du 10 décembre 2026";
 
 export const HEBERGEURS: string[] = [
   "Site : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.",
@@ -236,8 +240,8 @@ export const CONDITIONS: Section[] = [
         "texte": "Fashion à 8,99 € et Sapologue à 18,99 € par mois, TTC. À l’année, 30 % moins cher : 75 € et 159 €. Tu résilies quand tu veux : l’offre court jusqu’à la fin de la période payée."
       },
       {
-        "titre": "Des places en plus",
-        "texte": "+10 places à 1,99 €, +30 places à 4,99 €, en paiement unique. Elles restent tant que ton compte existe."
+        "titre": "Des crédits en plus",
+        "texte": "10 crédits à 1,99 €, 30 crédits à 4,99 €, en paiement unique. Un crédit, c’est une pièce ou une question à Kodi de plus que ton offre. Ils n’expirent pas, mais disparaissent avec ton compte."
       },
       {
         "titre": "Kodi conseille",
@@ -267,7 +271,7 @@ export const CONDITIONS: Section[] = [
       "Dresskode te demande de cocher une case avant certaines étapes. Chacune compte.",
       "À l’inscription : que tu as 15 ans ou plus, et que tu as lu et accepté ces conditions et la politique de confidentialité. La version acceptée et l’heure sont gardées avec ton compte.",
       "Avant un abonnement : que tu demandes qu’il commence tout de suite. Tu peux toujours te rétracter dans les 14 jours, et tu ne paies alors que le temps déjà écoulé.",
-      "Avant un pack de places : que tu demandes leur ajout immédiat, et que tu renonces à ton droit de rétractation une fois qu’elles sont ajoutées.",
+      "Avant un pack de crédits : que tu demandes leur ajout immédiat à ton compte, et que tu reconnais perdre ton droit de rétractation une fois qu’ils sont ajoutés.",
       "Sans case cochée, rien ne se crée et rien ne se paie."
     ]
   },
@@ -308,11 +312,24 @@ export const CONDITIONS: Section[] = [
     "texte": [
       "Les prix sont en euros, toutes taxes comprises, et affichés avant chaque paiement. Le régime de TVA de l’éditeur figure sur les factures.",
       "Découverte est gratuite, sans carte bancaire et sans limite de durée : 15 pièces, 5 questions à Kodi par mois, et 4 générations offertes une seule fois, sans renouvellement.",
-      "Fashion (8,99 € par mois ou 75 € par an) : jusqu’à 50 pièces, 50 générations et 30 questions à Kodi par mois. Sapologue (18,99 € par mois ou 159 € par an) : jusqu’à 100 pièces, 100 générations et Kodi sans limite, dans un usage raisonnable de 300 questions par mois (à partir du 15 décembre 2026), bien au-delà d’un usage personnel quotidien ; au-delà, les questions reviennent le 1er du mois. Une fonction signalée « bientôt » dans l’app ne fait pas partie de l’offre et n’est pas vendue.",
-      "Les générations et les questions se renouvellent chaque mois, y compris avec un abonnement annuel ; celles qui ne sont pas utilisées ne se reportent pas. Répondre à une question que Kodi vient de te poser ne compte pas comme une question.",
+      "Fashion (8,99 € par mois ou 75 € par an) : jusqu’à 50 pièces, 50 générations et 30 questions à Kodi par mois. Sapologue (18,99 € par mois ou 159 € par an) : jusqu’à 100 pièces, 100 générations et Kodi sans limite, dans un usage raisonnable de 300 questions par mois (à partir du 15 décembre 2026), bien au-delà d’un usage personnel quotidien. Une fonction signalée « bientôt » dans l’app ne fait pas partie de l’offre et n’est pas vendue.",
+      "Les générations et les questions se renouvellent chaque mois, y compris avec un abonnement annuel ; celles qui ne sont pas utilisées ne se reportent pas. Une fois les questions du mois utilisées, chaque question prend un crédit s’il t’en reste ; sinon, tes questions reviennent le 1er du mois. Répondre à une question que Kodi vient de te poser ne compte pas comme une question et ne prend pas de crédit.",
       "Une génération est un nouveau dessin d’une pièce (« Image propre », ou la seconde reprise d’un rendu incorrect). Elle n’est comptée que si le dessin aboutit.",
-      "Les packs de places (+10 places pour 1,99 €, +30 places pour 4,99 €) s’ajoutent à la limite de ton offre et restent tant que ton compte existe. Ce sont des places, jamais des générations. Le paiement est unique.",
+      "Tu peux aussi acheter des packs de crédits, décrits ci-dessous.",
       "Nous pouvons modifier nos offres et nos prix. Une hausse du prix d’un abonnement t’est annoncée au moins un mois avant son entrée en vigueur ; tu peux alors résilier sans frais avant qu’elle s’applique."
+    ]
+  },
+  {
+    "titre": "Les crédits",
+    "texte": [
+      "Un crédit te permet d’ajouter une pièce au-delà des places de ton offre, ou de poser une question à Kodi au-delà des questions incluses dans ton mois. Une pièce ou une question prend un crédit.",
+      "Les crédits se vendent en packs, en paiement unique : 10 crédits pour 1,99 €, 30 crédits pour 4,99 €, toutes taxes comprises. Tu peux en acheter autant que tu veux.",
+      "Ton offre passe d’abord : une pièce ne prend un crédit qu’une fois les places de ton offre utilisées, une question qu’une fois tes questions du mois utilisées. Au-delà de tes questions du mois, une question prend d’abord un crédit acheté, sinon une place libre de ton offre : cette place ne revient pas, comme une place prise par une pièce. Le chiffre « Crédits » de l’app additionne les places encore libres de ton offre et les crédits achetés que tu n’as pas encore utilisés : chaque pièce ou question au-delà de ton offre le fait baisser de 1.",
+      "Une pièce ajoutée avec un crédit garde sa place tant que ton compte existe, même si tu changes d’offre ou arrêtes ton abonnement. Si tu retires une pièce, sa place se libère pour une autre, mais le crédit ne t’est pas rendu.",
+      "Les générations (« Image propre ») ne se paient pas en crédits : elles restent comptées à part, selon ton offre.",
+      "Tes crédits n’ont pas de date d’expiration : ils restent tant que ton compte existe, avec ou sans abonnement.",
+      "Ils ne sont ni remboursables, ni convertibles en argent, ni transférables à un autre compte, sauf quand la loi l’impose.",
+      "Si tu supprimes ton compte, tes crédits non utilisés sont perdus définitivement, sans remboursement : ils n’existent qu’avec ton compte. Pense à les utiliser avant."
     ]
   },
   {
@@ -321,7 +338,7 @@ export const CONDITIONS: Section[] = [
       "Pour souscrire, choisis ton offre et valide le paiement sur la page sécurisée de notre prestataire de paiement, Stripe. Ton accès est activé dès que le paiement est confirmé, et le contrat est alors conclu.",
       "Nous archivons les éléments de ta commande. Tu peux en demander une copie à l’adresse de contact. Les factures sont disponibles dans « Gérer mon abonnement ».",
       "Un abonnement est prélevé le jour de la souscription, puis chaque mois (ou chaque année pour un abonnement annuel) à la même date. L’abonnement annuel est payé en une fois et se renouvelle chaque année tant que tu ne résilies pas ; tu peux résilier à tout moment, l’offre court alors jusqu’à la fin de l’année payée. Tes coordonnées bancaires ne passent jamais par nous : elles restent chez Stripe.",
-      "Si un prélèvement échoue, Stripe renouvelle la tentative. Sans régularisation, l’abonnement est arrêté et ton compte repasse en Découverte. Tes pièces au-delà de la limite restent visibles, mais tu ne peux plus en ajouter."
+      "Si un prélèvement échoue, Stripe renouvelle la tentative. Sans régularisation, l’abonnement est arrêté et ton compte repasse en Découverte. Tes crédits et les pièces ajoutées avec un crédit restent. Tes autres pièces au-delà de la limite restent visibles ; pour en ajouter une, il te faut une place libre ou un crédit."
     ]
   },
   {
@@ -329,16 +346,16 @@ export const CONDITIONS: Section[] = [
     "texte": [
       "Tu peux résilier à tout moment, sans frais : dans l’app, Réglages › Mon abonnement, puis « Résilier mon abonnement » ; sur le site, Profil › Gérer mon abonnement. Dans les deux cas, tu arrives sur la page sécurisée de notre prestataire de paiement, où tu choisis « Résilier l’abonnement ». Cette page permet aussi de changer d’offre ou de carte, et de télécharger tes factures.",
       "La résiliation prend effet à la fin de la période déjà payée (le mois, ou l’année pour un abonnement annuel) : tu gardes ton offre jusque-là, et rien n’est prélevé ensuite. La période commencée n’est pas remboursée au prorata, sauf si la loi t’ouvre un droit de rétractation (voir ci-dessous).",
-      "Un pack de places n’est pas remboursable une fois ses places ajoutées, sauf dans les cas prévus par la loi."
+      "Un pack de crédits n’est pas remboursable une fois ses crédits ajoutés, sauf dans les cas prévus par la loi. Résilier ton abonnement ne retire pas tes crédits."
     ]
   },
   {
     "titre": "Ton droit de rétractation",
     "texte": [
       "Pour un abonnement, tu disposes de 14 jours à compter de la souscription pour te rétracter, sans avoir à te justifier (code de la consommation, art. L221-18). En cochant la case avant de payer, tu demandes que l’offre commence tout de suite : si tu te rétractes, tu ne paies que le temps déjà écoulé (art. L221-25), et le reste t’est remboursé dans les 14 jours (art. L221-24).",
-      "Pour un pack de places, fourni dès le paiement, tu demandes son ajout immédiat en cochant la case avant de payer, et tu reconnais perdre ton droit de rétractation une fois les places ajoutées (art. L221-28, 13°).",
+      "Un pack de crédits est un contenu numérique fourni dès le paiement : ses crédits sont ajoutés à ton compte aussitôt. En cochant la case avant de payer, tu donnes ton accord exprès à cet ajout immédiat et tu reconnais perdre ton droit de rétractation une fois les crédits ajoutés (art. L221-28, 13°). Sans case cochée, le pack ne peut pas être acheté.",
       "Pour te rétracter, écris à l’adresse de contact de cette page, ou utilise le formulaire type ci-dessous.",
-      "Formulaire type de rétractation (à renvoyer seulement si tu veux te rétracter) : À l’attention de Mylan Francois, à l’adresse de contact de cette page. Je te notifie par la présente ma rétractation du contrat portant sur [l’abonnement Fashion, l’abonnement Sapologue ou le pack de places], souscrit le [date de la souscription], compte [e-mail du compte]. Nom : [nom]. Date : [date]."
+      "Formulaire type de rétractation (à renvoyer seulement si tu veux te rétracter) : À l’attention de Mylan Francois, à l’adresse de contact de cette page. Je te notifie par la présente ma rétractation du contrat portant sur [l’abonnement Fashion, l’abonnement Sapologue ou le pack de crédits], souscrit le [date de la souscription], compte [e-mail du compte]. Nom : [nom]. Date : [date]."
     ]
   },
   {
@@ -380,7 +397,7 @@ export const CONDITIONS: Section[] = [
     "titre": "Suspension et fin du compte",
     "texte": [
       "En cas de manquement grave à ces conditions (contenu illicite, contournement des limites, usage abusif), nous pouvons suspendre le compte, en te prévenant d’abord, sauf urgence ou obligation légale.",
-      "Tu peux supprimer ton compte à tout moment dans l’app (Réglages › Tes données) ou sur le site (Profil › Paramètres). La suppression met fin au service et efface tes données, comme le décrit la politique de confidentialité. Un abonnement en cours est alors arrêté."
+      "Tu peux supprimer ton compte à tout moment dans l’app (Réglages › Tes données) ou sur le site (Profil › Paramètres). La suppression met fin au service et efface tes données, comme le décrit la politique de confidentialité. Un abonnement en cours est alors arrêté, et tes crédits non utilisés sont perdus, sans remboursement."
     ]
   },
   {
@@ -392,7 +409,7 @@ export const CONDITIONS: Section[] = [
   {
     "titre": "Preuve et archivage",
     "texte": [
-      "Les enregistrements de nos systèmes (commandes, paiements, consentements) font foi entre nous, sauf preuve contraire. Ils ne limitent pas tes droits. Tu peux en demander une copie."
+      "Les enregistrements de nos systèmes (commandes, paiements, crédits, consentements) font foi entre nous, sauf preuve contraire. Ils ne limitent pas tes droits. Tu peux en demander une copie."
     ]
   },
   {
