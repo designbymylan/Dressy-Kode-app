@@ -16,7 +16,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.dresskode"
+      "bundleIdentifier": "app.kwamet"
     },
     "android": {
       "adaptiveIcon": {

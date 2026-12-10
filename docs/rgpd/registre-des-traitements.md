@@ -30,7 +30,7 @@ jamais dans l'app ni dans le code ; jeton revalidé côté serveur par
 | Stripe | Paiement, factures | États-Unis et Union européenne |
 | Expo (EAS Update) | Distribution des mises à jour de l'app, sans donnée de compte | États-Unis |
 | Expo (Push) et Apple (APNs) | Acheminement des notifications « tes pièces sont prêtes » : jeton d'appareil, titre et texte du message (18/11) | États-Unis |
-| Resend (Resend Inc.) | Envoi des e-mails de la liste d'attente du site (bienvenue, puis messages groupés) : l'adresse e-mail seulement, contact du segment « Waitlist Kwamet » (29/11). Domaine d'envoi `mail.dresskode.online`, région d'envoi `eu-west-1` | États-Unis (société), envoi depuis l'Union européenne |
+| Resend (Resend Inc.) | Envoi des e-mails de la liste d'attente du site (bienvenue, puis messages groupés) : l'adresse e-mail seulement, contact du segment « Waitlist Kwamet » (29/11). Domaine d'envoi `mail.kwamet.store`, région d'envoi `eu-west-1` | États-Unis (société), envoi depuis l'Union européenne |
 
 Les transferts vers les États-Unis reposent sur le cadre de protection des
 données entre l'UE et les États-Unis quand le prestataire y adhère, sinon

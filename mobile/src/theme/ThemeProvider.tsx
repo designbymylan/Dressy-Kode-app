@@ -18,7 +18,7 @@ type ThemeValue = {
 
 const ThemeContext = createContext<ThemeValue | null>(null);
 
-const LOOK = 'dresskode:apparence:v1';
+const LOOK = 'kwamet:apparence:v1';
 
 /** Les jetons en variables CSS : les classes `bg-paper`, `text-ink`… suivent le thème. */
 const cssVars = (c: Colors) => vars(Object.fromEntries(Object.entries(c).map(([k, v]) => [`--${k}`, v])));

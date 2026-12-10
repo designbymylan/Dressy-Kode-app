@@ -1,4 +1,4 @@
-# Dresskode — Charte typographique v1
+# Kwamet, charte typographique v1
 
 *03/10/2026. Décision de Mylan après test sur iPhone : duo A validé (Cormorant Garamond + DM Mono), titres en majuscules, mono conservée pour les étiquettes. Remplace la typographie du brief Claude Design v0.2 (Archivo + Hanken Grotesk) et celle du prototype v0.2. Comparatif consulté : https://claude.ai/artifact/Yair1DhEddpp7qqBfXs7qx*
 
@@ -37,11 +37,11 @@ Le texte courant reste en Hanken Grotesk : c'est une troisième police, assumée
 - Titres, logo et chiffres : Cormorant Garamond 500 (600 en mode sombre si besoin). Titres d'écran en MAJUSCULES, interlettrage +0,012 em, jamais sous 22 px. Chiffres alignés sur la ligne de base (lining numerals).
 - Étiquettes : DM Mono 400, 10,5 à 12 px, casse normale, couleur muted. Jamais pour du texte lu.
 - Texte et interface : Hanken Grotesk 400 / 500 / 600, base 15 px, interligne 1,45.
-- Marque : Cormorant Garamond en capitales, interlettrage 0,24 em → « DRESSKODE ».
+- Marque : Cormorant Garamond en capitales, interlettrage 0,24 em → « KWAMET ».
 - Échelle : titre XL 31 px, chiffres 26-29 px, titre 22 px, corps 15 px, secondaire 13 px, étiquette 10,5-12 px.
 ```
 
 ## À faire ensuite
 - Mettre à jour le prototype (v0.3) avec ce duo, puis le brief Claude Design.
-- Faire dessiner le logo DRESSKODE (wordmark) au lieu de le composer en texte.
+- Faire dessiner le logo KWAMET (wordmark) au lieu de le composer en texte.
 - Tester le rendu en mode sombre sur iPhone.

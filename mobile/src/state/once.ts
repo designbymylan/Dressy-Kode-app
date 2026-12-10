@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const KEY = 'dresskode:une-fois:';
+const KEY = 'kwamet:une-fois:';
 
 export function useOnce(id: string): [boolean, () => void] {
   // Rien ne s'affiche tant qu'on ne sait pas : un indice qui clignote au lancement serait pire que pas d'indice.
