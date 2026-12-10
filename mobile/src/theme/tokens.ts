@@ -1,5 +1,5 @@
 /**
- * Jetons du design system Dresskode. Les formes et les composants sont ceux
+ * Jetons du design system Kwamet. Les formes et les composants sont ceux
  * du 02/10 (revenus le 04/10 à la demande de Mylan) : verre dépoli, arrondis,
  * capsules, boutons en casse normale. Les couleurs restent celles de la
  * « galerie » (fond blanc, texte noir, gris studio sous les vêtements, rose
@@ -45,7 +45,7 @@ const tab = { fontVariant: ['tabular-nums' as const] };
  * capitales seulement sur deux ou trois mots.
  */
 export const type = {
-  // La marque, DRESSKODE : Inter Tight en capitales, interlettrage 0,3 em.
+  // La marque, KWAMET : Inter Tight en capitales, interlettrage 0,3 em.
   brand: { ...F.displayStrong, fontSize: 13, lineHeight: 16, textTransform: 'uppercase' as const, letterSpacing: 3.9 },
   // Le mot de la page, en capitales espacées.
   masthead: { ...F.s500, fontSize: 11, letterSpacing: 0.9, lineHeight: 14, textTransform: 'uppercase' as const },

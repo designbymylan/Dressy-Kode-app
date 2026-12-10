@@ -15,7 +15,7 @@
 
 /**
  * L'éditeur. Les champs vides ne s'affichent pas. Nom commercial : Agence
- * E-commerce Mylan Francois (INPI) ; Dresskode appartient à cette agence.
+ * E-commerce Mylan Francois (INPI) ; Kwamet appartient à cette agence.
  *  - contact : une adresse e-mail ET un numéro de téléphone (LCEN, art. 6 III,
  *    le téléphone est exigé pour une personne physique). Format : « e-mail · téléphone ».
  *  - mediateur : le médiateur de la consommation auquel tu adhères, avec son
@@ -151,7 +151,7 @@ export const POLITIQUE: Section[] = [
   {
     titre: 'Qui est responsable',
     texte: [
-      'Le responsable du traitement est Mylan Francois, entrepreneur individuel, qui exerce sous le nom commercial Agence E-commerce Mylan Francois. Dresskode appartient à cette agence. Ses coordonnées figurent en bas de cette page.',
+      'Le responsable du traitement est Mylan Francois, entrepreneur individuel, qui exerce sous le nom commercial Agence E-commerce Mylan Francois. Kwamet appartient à cette agence. Ses coordonnées figurent en bas de cette page.',
       'Nous n’avons pas de délégué à la protection des données. Pour toute question sur tes données ou pour exercer tes droits, écris à l’adresse de contact indiquée en bas de page.',
     ],
   },
@@ -169,7 +169,7 @@ export const POLITIQUE: Section[] = [
       { titre: 'Les rappels et les notifications', texte: 'Si tu les acceptes, ton téléphone programme lui-même les rappels de ton planning : rien ne part de nos serveurs pour ceux-là. Avec « Oui, préviens-moi » ou « Seulement mon planning », nous t’envoyons aussi un message quand Kodi a fini de ranger ta photo (par exemple « 3 pièces sont dans ton dressing »). Pour cela, nous gardons un identifiant de ton téléphone, fourni par Expo et Apple et rattaché à ton compte. Le message passe par Expo et Apple, qui l’acheminent ; il peut citer le nom d’une pièce, tel qu’il figure sur sa fiche, jamais ton prénom ni ton e-mail. Base : ton accord, que tu changes dans Réglages : l’identifiant est alors effacé, comme quand tu te déconnectes, que tu supprimes ton compte ou que ton téléphone ne se connecte plus pendant 6 mois.' },
       { titre: 'La sécurité', texte: 'Des journaux techniques (erreurs, connexions) gardés quelques jours chez notre hébergeur. Pour faire fonctionner et protéger le service. Base : notre intérêt légitime.' },
       // Mesure de l'usage (12/11, vue `usage_funnel`) : des totaux sur des dates déjà gardées, rien de collecté en plus.
-      { titre: 'Des chiffres d’ensemble', texte: 'Pour savoir si Dresskode tient sa promesse, nous comptons combien de comptes portent une première tenue, reviennent le lendemain ou dans la semaine, et posent une question à Kodi. Ces chiffres se calculent sur nos serveurs, à partir de dates déjà gardées : création du compte, pièce ajoutée, port noté, question posée. Il n’en sort que des totaux, jamais ton nom, ton e-mail ni le contenu de ton dressing. Rien de nouveau n’est collecté, rien n’est gardé en plus, et rien ne part chez un prestataire de mesure. Base : notre intérêt légitime à améliorer le service. Tu peux t’y opposer en nous écrivant : ton compte sort alors du calcul.' },
+      { titre: 'Des chiffres d’ensemble', texte: 'Pour savoir si Kwamet tient sa promesse, nous comptons combien de comptes portent une première tenue, reviennent le lendemain ou dans la semaine, et posent une question à Kodi. Ces chiffres se calculent sur nos serveurs, à partir de dates déjà gardées : création du compte, pièce ajoutée, port noté, question posée. Il n’en sort que des totaux, jamais ton nom, ton e-mail ni le contenu de ton dressing. Rien de nouveau n’est collecté, rien n’est gardé en plus, et rien ne part chez un prestataire de mesure. Base : notre intérêt légitime à améliorer le service. Tu peux t’y opposer en nous écrivant : ton compte sort alors du calcul.' },
       { titre: 'La liste d’attente', texte: 'Si tu laisses ton adresse e-mail sur notre site, nous la gardons pour te prévenir de l’ouverture de ta place et t’envoyer nos nouvelles, rien d’autre : ni prénom, ni compte, ni suivi de ce que tu lis. Base : ton consentement, donné en t’inscrivant, que tu retires en un clic par le lien présent dans chaque e-mail : ton adresse est alors effacée. Les e-mails partent par Resend, notre service d’envoi.' },
     ],
   },
@@ -177,7 +177,7 @@ export const POLITIQUE: Section[] = [
     titre: 'Ce que tu n’es pas obligé de donner',
     texte: [
       'Pour créer un compte, il faut une adresse e-mail et un mot de passe. Sans compte, rien ne quitte ton téléphone.',
-      'Tout le reste est facultatif : prénom, ville, silhouette, mesures, âge, photo de profil. Sans ta ville, Dresskode ne peut pas te donner la météo ; sans ta silhouette, les coupes qu’il te propose sont moins précises. Le service fonctionne quand même.',
+      'Tout le reste est facultatif : prénom, ville, silhouette, mesures, âge, photo de profil. Sans ta ville, Kwamet ne peut pas te donner la météo ; sans ta silhouette, les coupes qu’il te propose sont moins précises. Le service fonctionne quand même.',
     ],
   },
   {
@@ -193,7 +193,7 @@ export const POLITIQUE: Section[] = [
   {
     titre: 'Qui reçoit tes données',
     texte: [
-      'Seulement les prestataires qui font tourner Dresskode, liés par contrat et tenus à la confidentialité : Supabase (base de données et fichiers, Union européenne, Irlande), Vercel (site, États-Unis), Anthropic (intelligence artificielle de Kodi, États-Unis), Google (repérage des pièces sur tes photos et dessin des pièces, États-Unis), fal (découpe des pièces dans tes photos et transmission à Google pour leur dessin, États-Unis), Stripe (paiement), Resend (envoi des e-mails de la liste d’attente : ton adresse seulement, États-Unis), Expo (distribution des mises à jour de l’app, sans aucune donnée de ton compte, et, si tu acceptes les notifications, acheminement du message « tes pièces sont prêtes », États-Unis) et Apple (service de notifications de ton iPhone, États-Unis).',
+      'Seulement les prestataires qui font tourner Kwamet, liés par contrat et tenus à la confidentialité : Supabase (base de données et fichiers, Union européenne, Irlande), Vercel (site, États-Unis), Anthropic (intelligence artificielle de Kodi, États-Unis), Google (repérage des pièces sur tes photos et dessin des pièces, États-Unis), fal (découpe des pièces dans tes photos et transmission à Google pour leur dessin, États-Unis), Stripe (paiement), Resend (envoi des e-mails de la liste d’attente : ton adresse seulement, États-Unis), Expo (distribution des mises à jour de l’app, sans aucune donnée de ton compte, et, si tu acceptes les notifications, acheminement du message « tes pièces sont prêtes », États-Unis) et Apple (service de notifications de ton iPhone, États-Unis).',
       'Les données du jour (météo, lieux, jours fériés, vacances scolaires) viennent de services publics et ouverts, dont la liste et les licences sont dans Réglages › Sources des données. Nos serveurs leur envoient la position de la ville de ton compte, ou celle d’un voyage, jamais ton nom ni ton e-mail.',
       'La liste nominative de nos prestataires t’est envoyée sur simple demande. Personne d’autre : aucune vente, aucun partage publicitaire.',
     ],
@@ -236,7 +236,7 @@ export const POLITIQUE: Section[] = [
   },
   {
     titre: 'À partir de 15 ans',
-    texte: ['Dresskode est ouverte à partir de 15 ans, l’âge auquel la loi française permet de consentir seul au traitement de ses données en ligne.'],
+    texte: ['Kwamet est ouverte à partir de 15 ans, l’âge auquel la loi française permet de consentir seul au traitement de ses données en ligne.'],
   },
   {
     titre: 'Sans compte',
@@ -283,15 +283,15 @@ export const CONDITIONS: Section[] = [
   {
     titre: 'Qui vend, et à qui',
     texte: [
-      'Dresskode, l’application iPhone et le site web, appartient à l’Agence E-commerce Mylan Francois, nom commercial sous lequel exerce Mylan Francois, entrepreneur individuel. Ses coordonnées figurent en bas de cette page.',
-      'Dresskode s’adresse aux particuliers, pour un usage personnel et non professionnel. Créer un compte, ou utiliser Dresskode, vaut acceptation de ces conditions et de la politique de confidentialité.',
+      'Kwamet, l’application iPhone et le site web, appartient à l’Agence E-commerce Mylan Francois, nom commercial sous lequel exerce Mylan Francois, entrepreneur individuel. Ses coordonnées figurent en bas de cette page.',
+      'Kwamet s’adresse aux particuliers, pour un usage personnel et non professionnel. Créer un compte, ou utiliser Kwamet, vaut acceptation de ces conditions et de la politique de confidentialité.',
       'La langue du contrat est le français.',
     ],
   },
   {
     titre: 'Ton compte',
     texte: [
-      'Dresskode est ouverte à partir de 15 ans. Si tu as moins de 15 ans, ne crée pas de compte.',
+      'Kwamet est ouverte à partir de 15 ans. Si tu as moins de 15 ans, ne crée pas de compte.',
       'Un compte correspond à une personne. Garde ton mot de passe pour toi, et sois responsable de ce qui se fait depuis ton compte. Préviens-nous sans délai si tu constates un accès qui n’est pas le tien.',
       'Sans compte, tout reste sur ton téléphone : supprimer l’app, ou « Effacer ce téléphone », efface tout.',
     ],
@@ -299,7 +299,7 @@ export const CONDITIONS: Section[] = [
   {
     titre: 'Les cases à cocher',
     texte: [
-      'Dresskode te demande de cocher une case avant certaines étapes. Chacune compte.',
+      'Kwamet te demande de cocher une case avant certaines étapes. Chacune compte.',
       'À l’inscription : que tu as 15 ans ou plus, et que tu as lu et accepté ces conditions et la politique de confidentialité. La version acceptée et l’heure sont gardées avec ton compte.',
       'Avant un abonnement : que tu demandes qu’il commence tout de suite. Tu peux toujours te rétracter dans les 14 jours, et tu ne paies alors que le temps déjà écoulé.',
       'Avant un pack de places : que tu demandes leur ajout immédiat, et que tu renonces à ton droit de rétractation une fois qu’elles sont ajoutées.',
@@ -307,9 +307,9 @@ export const CONDITIONS: Section[] = [
     ],
   },
   {
-    titre: 'Ce que fait Dresskode',
+    titre: 'Ce que fait Kwamet',
     texte: [
-      'Dresskode range ton dressing (Kodi repère les pièces sur tes photos, les détoure ou les dessine), te propose une tenue chaque jour selon la météo et ton agenda, prépare tes rendez-vous et tes voyages, et te montre ce que tu portes et ce qui dort.',
+      'Kwamet range ton dressing (Kodi repère les pièces sur tes photos, les détoure ou les dessine), te propose une tenue chaque jour selon la météo et ton agenda, prépare tes rendez-vous et tes voyages, et te montre ce que tu portes et ce qui dort.',
       'Certaines fonctions (Kodi, la météo, la sauvegarde de ton compte) demandent une connexion internet.',
       'Les données du jour (météo, jours fériés, vacances scolaires) viennent de sources publiques et ouvertes. Leur attribution est donnée dans Réglages › Sources des données. Une prévision peut se tromper : nous ne garantissons pas leur exactitude.',
       'Nous faisons de notre mieux pour que le service soit disponible, sans pouvoir garantir qu’il le sera à chaque instant : une maintenance, la panne d’un prestataire ou d’une source de données peut l’interrompre ou le dégrader.',
@@ -334,8 +334,8 @@ export const CONDITIONS: Section[] = [
   {
     titre: 'Les marques et les logos',
     texte: [
-      'Les vêtements photographiés ou dessinés peuvent porter une marque ou un logo. Dresskode les montre tels qu’ils sont, sans les modifier. Ces marques restent la propriété de leurs titulaires.',
-      'Dresskode n’est affilié à aucune marque, aucune enseigne et aucun fabricant. Les textes de l’app ne nomment aucune marque.',
+      'Les vêtements photographiés ou dessinés peuvent porter une marque ou un logo. Kwamet les montre tels qu’ils sont, sans les modifier. Ces marques restent la propriété de leurs titulaires.',
+      'Kwamet n’est affilié à aucune marque, aucune enseigne et aucun fabricant. Les textes de l’app ne nomment aucune marque.',
     ],
   },
   {
@@ -379,7 +379,7 @@ export const CONDITIONS: Section[] = [
   {
     titre: 'Garanties',
     texte: [
-      'Dresskode est un service numérique. Il bénéficie de la garantie légale de conformité (code de la consommation, art. L224-25-12 et suivants) : il doit correspondre à ce qui est décrit dans ces conditions et dans l’app, et fonctionner comme tu peux raisonnablement l’attendre. En cas de défaut, tu peux demander sa mise en conformité sans frais ; si elle n’est pas possible ou tarde, tu peux obtenir une réduction du prix ou la résolution du contrat.',
+      'Kwamet est un service numérique. Il bénéficie de la garantie légale de conformité (code de la consommation, art. L224-25-12 et suivants) : il doit correspondre à ce qui est décrit dans ces conditions et dans l’app, et fonctionner comme tu peux raisonnablement l’attendre. En cas de défaut, tu peux demander sa mise en conformité sans frais ; si elle n’est pas possible ou tarde, tu peux obtenir une réduction du prix ou la résolution du contrat.',
       'Tu peux aussi faire jouer la garantie contre les défauts cachés de la chose vendue (code civil, art. 1641 et suivants).',
       'Ces garanties s’ajoutent à ton droit de rétractation et ne sont pas limitées par ces conditions.',
     ],
@@ -387,21 +387,21 @@ export const CONDITIONS: Section[] = [
   {
     titre: 'Responsabilité',
     texte: [
-      'Dresskode t’aide à choisir, sans décider pour toi. Nous ne répondons pas des choix vestimentaires faits à partir de ses propositions, ni des écarts d’une prévision météo ou d’une source de données tierce.',
+      'Kwamet t’aide à choisir, sans décider pour toi. Nous ne répondons pas des choix vestimentaires faits à partir de ses propositions, ni des écarts d’une prévision météo ou d’une source de données tierce.',
       'Dans les limites permises par la loi, notre responsabilité est limitée aux dommages directs causés par une faute de notre part. Rien dans ces conditions n’exclut ni ne limite la responsabilité pour un dommage corporel, pour une faute lourde ou intentionnelle, ni les droits que la loi te garantit.',
     ],
   },
   {
     titre: 'Propriété intellectuelle',
     texte: [
-      'Dresskode (nom, logo, orbe, interface, textes, illustrations et logiciels) appartient à son éditeur et est protégé par le droit d’auteur et le droit des marques.',
+      'Kwamet (nom, logo, orbe, interface, textes, illustrations et logiciels) appartient à son éditeur et est protégé par le droit d’auteur et le droit des marques.',
       'Tu peux utiliser l’app pour toi. Tu ne peux pas copier, revendre ou modifier ses éléments, ni en extraire une base de données.',
     ],
   },
   {
     titre: 'Bon usage',
     texte: [
-      'Il est interdit de contourner les limites d’une offre (par exemple, en créant plusieurs comptes pour une même personne), d’extraire les données du service par un moyen automatisé, de perturber ou de rétro-concevoir le service dans des conditions contraires à la loi, de partager ton compte, ou d’utiliser Dresskode pour nuire à quelqu’un.',
+      'Il est interdit de contourner les limites d’une offre (par exemple, en créant plusieurs comptes pour une même personne), d’extraire les données du service par un moyen automatisé, de perturber ou de rétro-concevoir le service dans des conditions contraires à la loi, de partager ton compte, ou d’utiliser Kwamet pour nuire à quelqu’un.',
       'Nous pouvons limiter les usages abusifs (débit, blocage) pour protéger le service et les autres personnes.',
     ],
   },

@@ -167,7 +167,7 @@ export function Settings() {
           </View>
         )}
         <T v="kicker" tone="ink2" style={{ textAlign: 'center', paddingTop: 6 }}>
-          {`Dresskode · membre depuis ${p.since}`}
+          {`Kwamet · membre depuis ${p.since}`}
         </T>
       </Animated.ScrollView>
 

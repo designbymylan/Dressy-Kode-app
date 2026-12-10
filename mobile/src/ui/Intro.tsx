@@ -15,7 +15,7 @@ import { type } from '../theme/tokens';
 /**
  * L'intro (25/10), une fois par lancement, la même que sur le web
  * (`web/src/components/Intro.tsx`) : l'orbe apparaît, son reflet fait le tour
- * de la sphère, DRESSKODE se resserre, puis la caméra plonge dans l'orbe et
+ * de la sphère, KWAMET se resserre, puis la caméra plonge dans l'orbe et
  * l'app apparaît derrière. Le fond suit le thème. Un toucher la passe ;
  * « Réduire les animations » la réduit à un fondu.
  */
@@ -113,7 +113,7 @@ function Curtain({ onDone }: { onDone: () => void }) {
             </Animated.View>
           </Animated.View>
 
-          <Animated.Text style={[type.brand, { color: c.ink }, wordStyle]}>DRESSKODE</Animated.Text>
+          <Animated.Text style={[type.brand, { color: c.ink }, wordStyle]}>KWAMET</Animated.Text>
         </Animated.View>
       </Pressable>
     </Animated.View>

@@ -9,7 +9,7 @@
 @font-face { font-family: 'Inter'; src: url('/fonts/Inter-SemiBold.woff2') format('woff2'); font-weight: 600 700; font-style: normal; font-display: swap; }
 
 /* ============================================================
-   Dresskode : les couleurs de la galerie (design/charte-galerie.md), la
+   Kwamet : les couleurs de la galerie (design/charte-galerie.md), la
    typographie v2 du 09/10 (design/charte-typographique-v2.md), sur les formes de la
    vitrine de verre (décision du 03/10) : arrondis, verre dépoli,
    transparence.
@@ -242,7 +242,7 @@ h1, h2, h3 {
 }
 /* Grands chiffres (prix, compteurs) : Inter Tight fin, chiffres de même largeur. */
 .stat { font-family: var(--font-display); font-weight: 300; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-/* La marque : DRESSKODE en Inter Tight, capitales espacées de 0,3 em. */
+/* La marque : KWAMET en Inter Tight, capitales espacées de 0,3 em. */
 .brand {
   font-family: var(--font-display);
   font-weight: 400;
@@ -1461,9 +1461,9 @@ textarea.input { border-radius: 22px; padding: 14px 18px; }
 
 /* ============================================================
    L'intro (25/10, components/Intro.tsx), une fois par visite : l'orbe
-   apparaît, son reflet fait le tour de la sphère, DRESSKODE se resserre,
+   apparaît, son reflet fait le tour de la sphère, KWAMET se resserre,
    puis la caméra plonge dans l'orbe et le rideau s'efface.
-   0,1 s l'orbe apparaît · 0,6 s son reflet tourne · 1,1 s DRESSKODE se
+   0,1 s l'orbe apparaît · 0,6 s son reflet tourne · 1,1 s KWAMET se
    resserre · 1,95 s la caméra plonge · 2,25 s le rideau s'efface.
    ============================================================ */
 .intro {

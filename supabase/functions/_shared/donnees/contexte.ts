@@ -106,7 +106,7 @@ export async function contexteDuJour(cache: Cache, villeSaisie: string | null): 
     air,
     soleil,
     feries: feriesAVenir,
-    ponts: { ...avec(feries, (l) => ponts(l).filter((p) => p.fin >= jour && p.debut <= unAn)), source: 'Dresskode', mention: feries.mention && `${feries.mention} · ponts calculés par Dresskode` },
+    ponts: { ...avec(feries, (l) => ponts(l).filter((p) => p.fin >= jour && p.debut <= unAn)), source: 'Kwamet', mention: feries.mention && `${feries.mention} · ponts calculés par Kwamet` },
     vacances: avec(vacances, (l) => l.filter((x) => x.fin >= jour)),
     tendances,
     fete: laFete,

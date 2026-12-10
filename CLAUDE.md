@@ -1,6 +1,6 @@
 # Dressy, consignes pour Claude
 
-Dressy (appelée **Dresskode** dans l'app et le brief v0.2) : garde-robe
+Dressy (appelée **Kwamet** dans l'app depuis le 10/12/2026, ancien nom Dresskode, abandonné car une app concurrente « DressCode » existait) : garde-robe
 numérique et styliste IA, **Kodi** (il s'appelait Kode jusqu'au 21/10 ; les
 décisions plus anciennes plus bas gardent l'ancien nom). Projet entièrement
 en français : interface, textes, commentaires, documentation.
@@ -1479,7 +1479,7 @@ techniques ou visuels (Tailwind, Lucide, Recharts, palettes) sans demander.
   vêtement de marque, le logo reste visible tel quel (décision du 07/10).
 - Jamais de pop-up : les offres apparaissent en contexte, les feuilles ne
   s'ouvrent que sur un geste.
-- Le nom « Dresskode » ne change pas. Le styliste s'appelle **Kodi** depuis
+- Le nom de l'app est **Kwamet** (décidé le 10/12/2026, remplace Dresskode ; les décisions plus anciennes de ce fichier gardent l'ancien nom). Le styliste s'appelle **Kodi** depuis
   le 21/10 (demande de l'utilisateur) ; la fonction `kode` et les noms de
   code internes (`KodeChat`, `askKode`…) gardent l'ancien nom.
 

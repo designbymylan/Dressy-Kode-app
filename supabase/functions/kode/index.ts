@@ -1,5 +1,5 @@
 /**
- * Kodi, le styliste de Dresskode.
+ * Kodi, le styliste de Kwamet.
  *
  * Reçoit une question de la personne connectée, relit son dressing, son
  * profil et son agenda, et fait répondre Claude, avec, quand la question

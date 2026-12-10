@@ -1,9 +1,9 @@
-# Registre des traitements de Dresskode
+# Registre des traitements de Kwamet
 
 Registre tenu au titre de l'art. 30.1 du RGPD. Version du 10/10/2026, à
 revoir à chaque nouvelle fonction qui touche aux données.
 
-**Responsable du traitement** : l'éditeur de Dresskode (identité, adresse et
+**Responsable du traitement** : l'éditeur de Kwamet (identité, adresse et
 contact à compléter, voir `README.md`). Pas de délégué à la protection des
 données désigné à ce jour.
 
@@ -30,7 +30,7 @@ jamais dans l'app ni dans le code ; jeton revalidé côté serveur par
 | Stripe | Paiement, factures | États-Unis et Union européenne |
 | Expo (EAS Update) | Distribution des mises à jour de l'app, sans donnée de compte | États-Unis |
 | Expo (Push) et Apple (APNs) | Acheminement des notifications « tes pièces sont prêtes » : jeton d'appareil, titre et texte du message (18/11) | États-Unis |
-| Resend (Resend Inc.) | Envoi des e-mails de la liste d'attente du site (bienvenue, puis messages groupés) : l'adresse e-mail seulement, contact du segment « Waitlist Dresskode » (29/11). Domaine d'envoi `mail.dresskode.online`, région d'envoi `eu-west-1` | États-Unis (société), envoi depuis l'Union européenne |
+| Resend (Resend Inc.) | Envoi des e-mails de la liste d'attente du site (bienvenue, puis messages groupés) : l'adresse e-mail seulement, contact du segment « Waitlist Kwamet » (29/11). Domaine d'envoi `mail.dresskode.online`, région d'envoi `eu-west-1` | États-Unis (société), envoi depuis l'Union européenne |
 
 Les transferts vers les États-Unis reposent sur le cadre de protection des
 données entre l'UE et les États-Unis quand le prestataire y adhère, sinon
@@ -176,7 +176,7 @@ sur les clauses contractuelles types de son contrat (à vérifier, voir
   (art. 6.1.c, code de commerce, art. L123-22).
 - **Données** : offre, état de l'abonnement, identifiant client chez le
   prestataire, historique des paiements. Les coordonnées bancaires ne
-  passent jamais par Dresskode.
+  passent jamais par Kwamet.
 - **Tables** : `subscriptions`, `billing_customers`, `place_packs` (packs de
   places achetés, 31/10).
 - **Destinataires** : Supabase ; Stripe.
@@ -268,7 +268,7 @@ sur les clauses contractuelles types de son contrat (à vérifier, voir
   tenues adaptées.
 - **Base** : exécution du contrat.
 - **Données** : la ville du profil, ou la destination d'un voyage. Les
-  serveurs de Dresskode interrogent des services publics et ouverts
+  serveurs de Kwamet interrogent des services publics et ouverts
   (Open-Meteo, MET Norway, data.gouv, Éducation nationale, Géoplateforme,
   Nominatim, Wikipédia, entre autres) avec ce lieu seulement, sans rien qui
   désigne la personne ; réponses mises en cache partagé (`data_cache`).
@@ -337,7 +337,7 @@ sur les clauses contractuelles types de son contrat (à vérifier, voir
 ## 12. Liste d'attente du site (29/11)
 
 - **Finalité** : prévenir de l'ouverture des places de l'app et envoyer les
-  nouvelles de Dresskode aux personnes qui ont laissé leur adresse sur le
+  nouvelles de Kwamet aux personnes qui ont laissé leur adresse sur le
   site (prospection par e-mail, art. L34-5 du CPCE).
 - **Personnes concernées** : visiteurs du site, sans compte.
 - **Base** : consentement (art. 6.1.a), donné en remplissant le formulaire,
@@ -359,6 +359,6 @@ sur les clauses contractuelles types de son contrat (à vérifier, voir
 ## Sans compte
 
 Sans compte, tout reste sur le téléphone (stockage local de l'app) : rien
-n'est envoyé aux serveurs, aucun traitement par Dresskode. Les photos
+n'est envoyé aux serveurs, aucun traitement par Kwamet. Les photos
 choisies attendent sur le téléphone et ne partent qu'à la création du
 compte.

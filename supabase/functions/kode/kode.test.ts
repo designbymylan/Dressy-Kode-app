@@ -108,7 +108,7 @@ check('agenda trié par jour', agendaText([
   { day: '2026-09-30 (mardi)', text: 'Entretien' },
   { day: '2026-09-27 (dimanche)', text: 'Brunch' },
 ]), '- 2026-09-27 (dimanche) : Brunch\n- 2026-09-30 (mardi) : Entretien');
-check('agenda vide', agendaText([]), 'Rien de noté dans son agenda Dresskode.');
+check('agenda vide', agendaText([]), 'Rien de noté dans son agenda Kwamet.');
 check('schéma v2 strict : tout est requis', [ANSWER_SCHEMA.required, ANSWER_SCHEMA.properties.tenue.required, ANSWER_SCHEMA.properties.variante.required],
   [['intention', 'reponse', 'tenue', 'variante', 'question', 'manque', 'a_retenir'], ['titre', 'pourquoi', 'pieces'], ['direction', 'titre', 'pieces']]);
 

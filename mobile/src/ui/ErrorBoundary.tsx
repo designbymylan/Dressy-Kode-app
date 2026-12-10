@@ -37,7 +37,7 @@ function Oups({ error, onRetry }: { error: Error; onRetry: () => void }) {
     <View className="bg-paper" style={{ flex: 1, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16, paddingHorizontal: space.gutter, gap: 16 }} testID="oups">
       <T v="title" accessibilityRole="header">Un souci{'\n'}d’ouverture</T>
       <T v="body" tone="ink2">
-        Dresskode n’a pas pu afficher cet écran. Réessaie ; si ça recommence, ferme l’app et rouvre-la.
+        Kwamet n’a pas pu afficher cet écran. Réessaie ; si ça recommence, ferme l’app et rouvre-la.
       </T>
       <Button testID="oups-retry" label="Réessayer" onPress={onRetry} />
       {isRunningInExpoGo() && (

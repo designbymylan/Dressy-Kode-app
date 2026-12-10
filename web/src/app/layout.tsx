@@ -15,14 +15,14 @@ const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: 'Dresskode, ton dressing en vitrine',
+  title: 'Kwamet, ton dressing en vitrine',
   description: 'Ta garde-robe numérique et ton styliste IA. Porte mieux, achète moins.',
-  applicationName: 'Dresskode',
-  openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Dresskode' },
+  applicationName: 'Kwamet',
+  openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Kwamet' },
   twitter: { card: 'summary_large_image' },
   // iOS ignore le manifest pour le mode plein écran. Les icônes viennent des
   // fichiers app/icon.svg et app/apple-icon.png (l'orbe).
-  appleWebApp: { capable: true, title: 'Dresskode', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'Kwamet', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {

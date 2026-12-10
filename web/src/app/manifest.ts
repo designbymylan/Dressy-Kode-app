@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next';
 /** Pour « Ajouter à l'écran d'accueil » : le nom, les couleurs de la galerie et l'icône de l'orbe. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Dresskode',
-    short_name: 'Dresskode',
+    name: 'Kwamet',
+    short_name: 'Kwamet',
     description: 'Ta garde-robe numérique et ton styliste IA. Porte mieux, achète moins.',
     lang: 'fr',
     start_url: '/accueil',

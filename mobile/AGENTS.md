@@ -1,4 +1,4 @@
-Application mobile Dresskode : Expo SDK 58 (React Native 0.88), iOS d'abord.
+Application mobile Kwamet : Expo SDK 58 (React Native 0.88), iOS d'abord.
 Disposition : « version cartes » du 05/10 (voir `../CLAUDE.md`), sur la base B « Éditorial »
 (`../design/refonte/02-design-system.md`).
 Apparence : couleurs de la « galerie » et typographie v2 (Inter Tight et Inter), sur les arrondis et

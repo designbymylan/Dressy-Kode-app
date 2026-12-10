@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
 /**
- * Le logo de Dresskode (25/10, `design/logo/`) : l'orbe de Kodi, une sphère
+ * Le logo de Kwamet (25/10, `design/logo/`) : l'orbe de Kodi, une sphère
  * lavande vers ciel avec son reflet. Il remplace le K étoilé (13/10), retiré
  * à la demande de l'utilisateur. Le dégradé est celui de l'orbe au repos
  * (`STEP_COLORS.look` dans components/Orb.tsx).
@@ -42,13 +42,13 @@ export function Monogram({
   );
 }
 
-/** La marque écrite, DRESSKODE en capitales espacées ; `mark` pose le monogramme devant. */
+/** La marque écrite, KWAMET en capitales espacées ; `mark` pose le monogramme devant. */
 export function Wordmark({ mark = false, size = 13 }: { mark?: boolean; size?: number }) {
-  if (!mark) return <span className="brand" style={{ fontSize: size }}>Dresskode</span>;
+  if (!mark) return <span className="brand" style={{ fontSize: size }}>Kwamet</span>;
   return (
     <span className="brand-lockup">
       <Monogram size={Math.round(size * 1.9)} />
-      <span className="brand" style={{ fontSize: size }}>Dresskode</span>
+      <span className="brand" style={{ fontSize: size }}>Kwamet</span>
     </span>
   );
 }

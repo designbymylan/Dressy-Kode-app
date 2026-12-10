@@ -21,7 +21,7 @@ export function selectionDeSaison(jour: string): Tendance[] {
 
 export const saison: Source<{ jour: string }, Tendance[]> = {
   id: 'saison',
-  nom: 'Dresskode',
-  mention: 'Sélection de saison Dresskode',
+  nom: 'Kwamet',
+  mention: 'Sélection de saison Kwamet',
   lire: async ({ jour }) => selectionDeSaison(jour),
 };

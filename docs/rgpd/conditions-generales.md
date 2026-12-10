@@ -1,4 +1,4 @@
-# Conditions générales de Dresskode
+# Conditions générales de Kwamet
 
 _Version 1.3 du 14 novembre 2026. Texte tiré de `mobile/src/data/legal.ts` par `tools/politique.mjs` : ne pas modifier ici. Rédigé pendant l'audit du 07/11 : à faire relire par un professionnel du droit avant la sortie._
 
@@ -11,15 +11,15 @@ _Version 1.3 du 14 novembre 2026. Texte tiré de `mobile/src/data/legal.ts` par 
 
 ## Qui vend, et à qui
 
-Dresskode, l’application iPhone et le site web, appartient à l’Agence E-commerce Mylan Francois, nom commercial sous lequel exerce Mylan Francois, entrepreneur individuel. Ses coordonnées figurent en bas de cette page.
+Kwamet, l’application iPhone et le site web, appartient à l’Agence E-commerce Mylan Francois, nom commercial sous lequel exerce Mylan Francois, entrepreneur individuel. Ses coordonnées figurent en bas de cette page.
 
-Dresskode s’adresse aux particuliers, pour un usage personnel et non professionnel. Créer un compte, ou utiliser Dresskode, vaut acceptation de ces conditions et de la politique de confidentialité.
+Kwamet s’adresse aux particuliers, pour un usage personnel et non professionnel. Créer un compte, ou utiliser Kwamet, vaut acceptation de ces conditions et de la politique de confidentialité.
 
 La langue du contrat est le français.
 
 ## Ton compte
 
-Dresskode est ouverte à partir de 15 ans. Si tu as moins de 15 ans, ne crée pas de compte.
+Kwamet est ouverte à partir de 15 ans. Si tu as moins de 15 ans, ne crée pas de compte.
 
 Un compte correspond à une personne. Garde ton mot de passe pour toi, et sois responsable de ce qui se fait depuis ton compte. Préviens-nous sans délai si tu constates un accès qui n’est pas le tien.
 
@@ -27,7 +27,7 @@ Sans compte, tout reste sur ton téléphone : supprimer l’app, ou « Effacer c
 
 ## Les cases à cocher
 
-Dresskode te demande de cocher une case avant certaines étapes. Chacune compte.
+Kwamet te demande de cocher une case avant certaines étapes. Chacune compte.
 
 À l’inscription : que tu as 15 ans ou plus, et que tu as lu et accepté ces conditions et la politique de confidentialité. La version acceptée et l’heure sont gardées avec ton compte.
 
@@ -37,9 +37,9 @@ Avant un pack de places : que tu demandes leur ajout immédiat, et que tu renonc
 
 Sans case cochée, rien ne se crée et rien ne se paie.
 
-## Ce que fait Dresskode
+## Ce que fait Kwamet
 
-Dresskode range ton dressing (Kodi repère les pièces sur tes photos, les détoure ou les dessine), te propose une tenue chaque jour selon la météo et ton agenda, prépare tes rendez-vous et tes voyages, et te montre ce que tu portes et ce qui dort.
+Kwamet range ton dressing (Kodi repère les pièces sur tes photos, les détoure ou les dessine), te propose une tenue chaque jour selon la météo et ton agenda, prépare tes rendez-vous et tes voyages, et te montre ce que tu portes et ce qui dort.
 
 Certaines fonctions (Kodi, la météo, la sauvegarde de ton compte) demandent une connexion internet.
 
@@ -65,9 +65,9 @@ Ce que tu écris sur d’autres personnes (le prénom de quelqu’un à qui tu a
 
 ## Les marques et les logos
 
-Les vêtements photographiés ou dessinés peuvent porter une marque ou un logo. Dresskode les montre tels qu’ils sont, sans les modifier. Ces marques restent la propriété de leurs titulaires.
+Les vêtements photographiés ou dessinés peuvent porter une marque ou un logo. Kwamet les montre tels qu’ils sont, sans les modifier. Ces marques restent la propriété de leurs titulaires.
 
-Dresskode n’est affilié à aucune marque, aucune enseigne et aucun fabricant. Les textes de l’app ne nomment aucune marque.
+Kwamet n’est affilié à aucune marque, aucune enseigne et aucun fabricant. Les textes de l’app ne nomment aucune marque.
 
 ## Les offres et les prix
 
@@ -115,7 +115,7 @@ Formulaire type de rétractation (à renvoyer seulement si tu veux te rétracter
 
 ## Garanties
 
-Dresskode est un service numérique. Il bénéficie de la garantie légale de conformité (code de la consommation, art. L224-25-12 et suivants) : il doit correspondre à ce qui est décrit dans ces conditions et dans l’app, et fonctionner comme tu peux raisonnablement l’attendre. En cas de défaut, tu peux demander sa mise en conformité sans frais ; si elle n’est pas possible ou tarde, tu peux obtenir une réduction du prix ou la résolution du contrat.
+Kwamet est un service numérique. Il bénéficie de la garantie légale de conformité (code de la consommation, art. L224-25-12 et suivants) : il doit correspondre à ce qui est décrit dans ces conditions et dans l’app, et fonctionner comme tu peux raisonnablement l’attendre. En cas de défaut, tu peux demander sa mise en conformité sans frais ; si elle n’est pas possible ou tarde, tu peux obtenir une réduction du prix ou la résolution du contrat.
 
 Tu peux aussi faire jouer la garantie contre les défauts cachés de la chose vendue (code civil, art. 1641 et suivants).
 
@@ -123,19 +123,19 @@ Ces garanties s’ajoutent à ton droit de rétractation et ne sont pas limitée
 
 ## Responsabilité
 
-Dresskode t’aide à choisir, sans décider pour toi. Nous ne répondons pas des choix vestimentaires faits à partir de ses propositions, ni des écarts d’une prévision météo ou d’une source de données tierce.
+Kwamet t’aide à choisir, sans décider pour toi. Nous ne répondons pas des choix vestimentaires faits à partir de ses propositions, ni des écarts d’une prévision météo ou d’une source de données tierce.
 
 Dans les limites permises par la loi, notre responsabilité est limitée aux dommages directs causés par une faute de notre part. Rien dans ces conditions n’exclut ni ne limite la responsabilité pour un dommage corporel, pour une faute lourde ou intentionnelle, ni les droits que la loi te garantit.
 
 ## Propriété intellectuelle
 
-Dresskode (nom, logo, orbe, interface, textes, illustrations et logiciels) appartient à son éditeur et est protégé par le droit d’auteur et le droit des marques.
+Kwamet (nom, logo, orbe, interface, textes, illustrations et logiciels) appartient à son éditeur et est protégé par le droit d’auteur et le droit des marques.
 
 Tu peux utiliser l’app pour toi. Tu ne peux pas copier, revendre ou modifier ses éléments, ni en extraire une base de données.
 
 ## Bon usage
 
-Il est interdit de contourner les limites d’une offre (par exemple, en créant plusieurs comptes pour une même personne), d’extraire les données du service par un moyen automatisé, de perturber ou de rétro-concevoir le service dans des conditions contraires à la loi, de partager ton compte, ou d’utiliser Dresskode pour nuire à quelqu’un.
+Il est interdit de contourner les limites d’une offre (par exemple, en créant plusieurs comptes pour une même personne), d’extraire les données du service par un moyen automatisé, de perturber ou de rétro-concevoir le service dans des conditions contraires à la loi, de partager ton compte, ou d’utiliser Kwamet pour nuire à quelqu’un.
 
 Nous pouvons limiter les usages abusifs (débit, blocage) pour protéger le service et les autres personnes.
 

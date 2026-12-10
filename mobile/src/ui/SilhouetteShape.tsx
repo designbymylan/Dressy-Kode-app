@@ -1,7 +1,7 @@
 import Svg, { Path } from 'react-native-svg';
 import type { Silhouette } from '../state/store';
 
-/** Silhouettes abstraites (épaules, taille, hanches), dessinées pour Dresskode : aucune n'est « la bonne ». */
+/** Silhouettes abstraites (épaules, taille, hanches), dessinées pour Kwamet : aucune n'est « la bonne ». */
 const SHAPES: Record<Exclude<Silhouette, 'inconnue'>, [number, number, number]> = {
   A: [13, 11, 19],
   V: [20, 12, 13],

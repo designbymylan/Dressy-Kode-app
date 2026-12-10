@@ -77,7 +77,7 @@ export function Home() {
     <View style={{ flex: 1 }} className="bg-paper">
       <Ambient weather={now?.kind} />
       <ScrollEdge y={edge} />
-      <TabHeader title="Dresskode" brand y={edge} actions={[{ icon: 'sliders', label: 'Personnaliser l’accueil', onPress: () => nav.navigate('Customize'), testID: 'customize-home' }]} />
+      <TabHeader title="Kwamet" brand y={edge} actions={[{ icon: 'sliders', label: 'Personnaliser l’accueil', onPress: () => nav.navigate('Customize'), testID: 'customize-home' }]} />
       <Animated.ScrollView
         testID="screen-home"
         refreshControl={refreshControl}

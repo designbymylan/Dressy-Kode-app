@@ -1,7 +1,7 @@
 /**
  * La liste d'attente du site (29/11), demandée par l'utilisateur : une adresse
  * e-mail laissée sur la page d'accueil entre dans la table `waitlist` (fermée
- * au client), devient un contact du segment Resend « Waitlist Dresskode » et
+ * au client), devient un contact du segment Resend « Waitlist Kwamet » et
  * reçoit un e-mail de bienvenue. Les e-mails suivants (ouverture des places,
  * nouveautés) partent en Broadcast depuis Resend, vers ce segment.
  *
@@ -40,9 +40,9 @@ const admin = createClient(Deno.env.get('SUPABASE_URL')!, envKey('SUPABASE_SERVI
 });
 
 const RESEND = 'https://api.resend.com';
-/** Le segment « Waitlist Dresskode » créé dans Resend le 29/11. */
+/** Le segment « Waitlist Kwamet » créé dans Resend le 29/11. */
 const SEGMENT = () => secret('RESEND_SEGMENT_ID') ?? '388ff26b-4b86-4a12-be81-f85d1215e60b';
-const FROM = () => secret('RESEND_FROM') ?? 'Dresskode <bonjour@mail.dresskode.online>';
+const FROM = () => secret('RESEND_FROM') ?? 'Kwamet <bonjour@mail.dresskode.online>';
 /** Le modèle Resend « Waitlist Confirmation » (alias), variable UNSUBSCRIBE_URL (04/12). */
 const MODELE = () => secret('RESEND_TEMPLATE') ?? 'waitlist-confirmation';
 // « dresskode.online » posé sans https:// donnait des liens relatifs (e-mail et redirection cassés, 30/11)

@@ -1,6 +1,6 @@
 /**
  * Illustrations de vêtements : originales, à plat, sans marque, dessinées
- * pour Dresskode (grille 120 × 150). Chaque tracé porte un rôle (base,
+ * pour Kwamet (grille 120 × 150). Chaque tracé porte un rôle (base,
  * ombre, détail…) résolu dans la palette de la pièce ; une teinte (tint)
  * remplace la couleur de base et en dérive les ombres, pour décliner une
  * même coupe dans une autre couleur.
