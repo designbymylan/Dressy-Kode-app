@@ -77,7 +77,7 @@ async function exporter(token: string): Promise<{ url: string }> {
 
   const donnees = {
     a_lire: [
-      'Voici toutes les données que Dresskode garde sur toi, telles qu’elles sont enregistrées.',
+      'Voici toutes les données que Kwamet garde sur toi, telles qu’elles sont enregistrées.',
       'Les liens des images restent valables sept jours : enregistre-les si tu veux les garder.',
       'Les factures de tes abonnements sont chez notre prestataire de paiement : tu les retrouves depuis « Mon offre ».',
       'Une question, une correction ? Écris-nous depuis Réglages › Tes données.',
@@ -117,7 +117,7 @@ async function exporter(token: string): Promise<{ url: string }> {
   const body = new Blob([JSON.stringify(donnees, null, 2)], { type: 'application/json' });
   const up = await admin.storage.from('exports').upload(path, body, { contentType: 'application/json', upsert: false });
   if (up.error) throw new Error(`dépôt de l'export : ${up.error.message}`);
-  const link = await admin.storage.from('exports').createSignedUrl(path, EXPORT_TTL, { download: `dresskode-mes-donnees-${new Date().toISOString().slice(0, 10)}.json` });
+  const link = await admin.storage.from('exports').createSignedUrl(path, EXPORT_TTL, { download: `kwamet-mes-donnees-${new Date().toISOString().slice(0, 10)}.json` });
   if (link.error || !link.data) throw new Error(`lien de l'export : ${link.error?.message}`);
   return { url: link.data.signedUrl };
 }

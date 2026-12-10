@@ -1,5 +1,5 @@
 /**
- * Les polices de Dresskode, appelées par rôle (charte typographique v2,
+ * Les polices de Kwamet, appelées par rôle (charte typographique v2,
  * décidée le 09/10, design/charte-typographique-v2.md) :
  * - titres d'écran, marque et grands chiffres : Inter Tight, fin (300) ou
  *   régulier (400) sous 24 px (`display`, `displayStrong`) ;

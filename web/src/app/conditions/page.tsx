@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Card } from '@/components/ui';
 import { CONDITIONS, CONDITIONS_VERSION, EDITEUR, HEBERGEURS } from '@/lib/politique';
 
-export const metadata: Metadata = { title: 'Conditions générales · Dresskode' };
+export const metadata: Metadata = { title: 'Conditions générales · Kwamet' };
 
 /**
  * Les conditions générales d'utilisation et de vente, et les mentions légales

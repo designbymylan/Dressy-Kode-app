@@ -1,5 +1,5 @@
 /**
- * L'agent central de Dresskode.
+ * L'agent central de Kwamet.
  *
  * Réveillé par la base (trigger sur ai_jobs, filet pg_cron), il prend la
  * tâche la plus ancienne en file et la traite d'UN passage :

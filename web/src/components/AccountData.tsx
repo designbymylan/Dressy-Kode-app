@@ -6,7 +6,7 @@ import { SubmitButton } from '@/components/SubmitButton';
 import { Icon } from '@/components/icons';
 
 /**
- * Tes données (07/11) : télécharger tout ce que Dresskode garde, ou supprimer
+ * Tes données (07/11) : télécharger tout ce que Kwamet garde, ou supprimer
  * le compte. La suppression demande d'écrire SUPPRIMER, comme sur le mobile :
  * elle efface le dressing, les photos et l'historique, et arrête l'abonnement.
  */

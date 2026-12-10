@@ -1,5 +1,5 @@
 /**
- * Les offres de Dresskode (brief v6, 31/10) : Fashion et Sapologue, au mois,
+ * Les offres de Kwamet (brief v6, 31/10) : Fashion et Sapologue, au mois,
  * et à l'année avec 30 % de remise (retour de l'annuel, demandé le 08/11).
  *
  * C'est la seule source des montants : l'écran Offres et la partie Tarifs

@@ -91,7 +91,7 @@ async function product(plan) {
   const id = `dressy_${plan.id}`;
   try {
     const existing = await api('GET', `/products/${id}`);
-    const name = `Dresskode ${plan.name}`;
+    const name = `Kwamet ${plan.name}`;
     // Le nom se lit sur la page de paiement : il suit celui de l'offre.
     if (!existing.active || existing.name !== name || existing.description !== plan.note) {
       await api('POST', `/products/${id}`, { active: true, name, description: plan.note });
@@ -105,7 +105,7 @@ async function product(plan) {
   }
   await api('POST', '/products', {
     id,
-    name: `Dresskode ${plan.name}`,
+    name: `Kwamet ${plan.name}`,
     description: plan.note,
     metadata: { plan: plan.id },
   });
@@ -115,7 +115,7 @@ async function product(plan) {
 
 async function placeProduct(pack) {
   const id = `dressy_places_${pack.id}`;
-  const name = `Dresskode ${pack.name} de garde-robe`;
+  const name = `Kwamet ${pack.name} de garde-robe`;
   try {
     const existing = await api('GET', `/products/${id}`);
     if (!existing.active || existing.name !== name) await api('POST', `/products/${id}`, { active: true, name });
@@ -191,7 +191,7 @@ async function prices(products) {
 
 async function portal(products, priceIds) {
   const settings = {
-    business_profile: { headline: 'Dresskode : ton abonnement' },
+    business_profile: { headline: 'Kwamet : ton abonnement' },
     default_return_url: APP_URL.startsWith('https://') ? `${APP_URL}/moi` : undefined,
     features: {
       customer_update: { enabled: true, allowed_updates: ['email'] },

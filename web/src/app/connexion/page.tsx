@@ -17,7 +17,7 @@ export default async function Connexion({
   return (
     <AuthShell
       title={<>Content de te <em className="accent">revoir</em></>}
-      lead="Connecte-toi à ton espace Dresskode."
+      lead="Connecte-toi à ton espace Kwamet."
       footer={<>Nouveau ici ? <Link href="/inscription">Créer un compte</Link></>}
     >
       {lien && NOTES[lien] ? <p className="note pop" role="status">{NOTES[lien]}</p> : null}

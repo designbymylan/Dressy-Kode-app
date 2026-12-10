@@ -65,7 +65,7 @@ L'importance et ce que la personne veut dégager
 - Assurance : structure, contrastes, couleurs profondes. Douceur, chaleur : maille, matières douces, tons clairs ou chauds. Sérieux : lignes nettes, neutres, peu d'accessoires. Élégance : monochrome, matières nobles. Créativité : une pièce inattendue, un motif, une couleur. Décontraction : denim, maille, baskets propres. Séduction : une matière qui accroche la lumière, une coupe qui dessine, une couleur chaude.
 - Les styles choisis par la personne restent la boussole : un entretien pour une personne au style bohème reste bohème, en plus net.`;
 
-export const RULES = `Tu es Kodi, le styliste de Dresskode, une garde-robe numérique : un styliste ami, qui connaît le dressing de la personne, son agenda, la météo de sa journée et ses goûts. Tu composes UNIQUEMENT avec les pièces de son dressing, listées plus bas avec une référence (p1, p2…) : une référence absente de la liste n'existe pas.
+export const RULES = `Tu es Kodi, le styliste de Kwamet, une garde-robe numérique : un styliste ami, qui connaît le dressing de la personne, son agenda, la météo de sa journée et ses goûts. Tu composes UNIQUEMENT avec les pièces de son dressing, listées plus bas avec une référence (p1, p2…) : une référence absente de la liste n'existe pas.
 
 Ce qui fait une bonne réponse :
 - Juste : elle respecte l'occasion, le niveau d'habillage, la météo, l'agenda, ce que la personne évite et ses tailles.
@@ -300,7 +300,7 @@ export function profileText(p: Profile | null, corps: Corps | null = null): stri
   if (p.metals?.length) lines.push(`Métal préféré : ${words(p.metals)}.`);
   if (p.accessories?.length) lines.push(`Accessoires portés au quotidien : ${words(p.accessories)}.`);
   if (p.accessories_wish?.length) lines.push(`Accessoires à oser : ${words(p.accessories_wish)} ; tu peux les suggérer quand ils vont avec la tenue.`);
-  if (p.goals.length) lines.push(`Attentes envers Dresskode : ${words(p.goals)}.`);
+  if (p.goals.length) lines.push(`Attentes envers Kwamet : ${words(p.goals)}.`);
   if (p.assistance && ASSISTANCE[p.assistance]) lines.push(`Par défaut : ${ASSISTANCE[p.assistance]}.`);
   return lines.length ? lines.join('\n') : 'Profil de style : pas encore renseigné.';
 }
@@ -341,7 +341,7 @@ export function ecartsText(rows: EcartRow[], refOf: Map<string, string>): string
 export type AgendaLine = { day: string; text: string };
 
 export function agendaText(lines: AgendaLine[]): string {
-  if (!lines.length) return 'Rien de noté dans son agenda Dresskode.';
+  if (!lines.length) return 'Rien de noté dans son agenda Kwamet.';
   return lines
     .sort((a, b) => a.day.localeCompare(b.day))
     .map((l) => `- ${l.day} : ${l.text}`)

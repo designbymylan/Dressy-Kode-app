@@ -1,4 +1,4 @@
-# RGPD : où en est Dresskode
+# RGPD : où en est Kwamet
 
 Dossier de conformité de l'app (mobile et web) et de son serveur Supabase.
 Mis en place le 09/10 ; ce dossier date du 10/10, mis à jour le 08/11 (éditeur, conditions complètes, politique v1.2).
@@ -116,9 +116,9 @@ Ce qui ne peut pas venir du code, dans l'ordre où cela bloque :
    (données liées à la personne, aucun suivi publicitaire).
 6. **Relecture juridique** du registre, de l'analyse d'impact, des conditions
    et de la politique.
-7. **Nom commercial.** Fait (08/11) : les mentions disent que « Dresskode
+7. **Nom commercial.** Fait (08/11) : les mentions disent que « Kwamet
    appartient à l'Agence E-commerce Mylan Francois ». Pour protéger le nom
-   Dresskode lui-même, il faut un dépôt de marque à l'INPI, après avoir
+   Kwamet lui-même, il faut un dépôt de marque à l'INPI, après avoir
    vérifié qu'il est libre.
 8. **Apple, après la licence.** Décidé (08/11) : Stripe reste le paiement
    jusqu'à la licence Apple. La soumission à l'App Store exigera ensuite le

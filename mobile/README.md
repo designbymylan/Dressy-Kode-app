@@ -1,4 +1,4 @@
-# Dresskode, application mobile
+# Kwamet, application mobile
 
 L'app Expo (iOS d'abord). **La disposition** (écrans, sections, parcours) est celle de la
 refonte, direction B ; **l'apparence** reprend les couleurs de la « galerie » (fond blanc,

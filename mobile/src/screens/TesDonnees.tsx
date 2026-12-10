@@ -1,5 +1,5 @@
 /**
- * Tes données (09/10, RGPD) : ce que Dresskode garde, tes accords, et tes
+ * Tes données (09/10, RGPD) : ce que Kwamet garde, tes accords, et tes
  * droits en un geste (télécharger, corriger, effacer ta silhouette,
  * supprimer ton compte). Ouvert depuis Réglages. Sans compte, tout est sur
  * le téléphone : l'écran le dit, et « Effacer ce téléphone » remplace la
@@ -81,7 +81,7 @@ export function TesDonnees() {
             .
           </T>
           <T v="body" tone="ink2">
-            Ce que Dresskode garde, pourquoi, et comment tout reprendre. Rien n’est vendu, rien ne sert à de la publicité.
+            Ce que Kwamet garde, pourquoi, et comment tout reprendre. Rien n’est vendu, rien ne sert à de la publicité.
           </T>
         </View>
 

@@ -16,7 +16,7 @@ export function env(name: string): string | undefined {
 }
 
 /** L'identité envoyée aux sources. Changeable sans toucher au code : secret DATA_USER_AGENT. */
-export const userAgent = () => env('DATA_USER_AGENT') ?? 'Dresskode/0.1 (designbymylan@gmail.com)';
+export const userAgent = () => env('DATA_USER_AGENT') ?? 'Kwamet/0.1 (designbymylan@gmail.com)';
 
 export class ErreurSource extends Error {
   status: number | null;

@@ -15,7 +15,7 @@ export const INTRO_SCRIPT = `try{if(sessionStorage.getItem('${SEEN}')==='1')docu
 
 /**
  * L'intro (25/10), une fois par visite : l'orbe apparaît et se met à tourner
- * (son reflet fait le tour de la sphère), DRESSKODE se resserre dessous, puis
+ * (son reflet fait le tour de la sphère), KWAMET se resserre dessous, puis
  * la caméra plonge dans l'orbe et l'app apparaît derrière. Noir sur blanc
  * en clair, blanc sur noir en sombre (le fond suit le thème). Un toucher ou
  * Échap la passe ; « Réduire les animations » la réduit à un fondu
@@ -73,7 +73,7 @@ export function Intro() {
           </g>
         </svg>
         </div>
-        <span className="brand intro-word">Dresskode</span>
+        <span className="brand intro-word">Kwamet</span>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Dresskode",
+    "name": "Kwamet",
     "slug": "dresskode",
     "version": "1.0.0",
     "runtimeVersion": {
@@ -30,8 +30,8 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "lang": "fr",
-      "name": "Dresskode",
-      "description": "Aperçu interactif de Dresskode",
+      "name": "Kwamet",
+      "description": "Aperçu interactif de Kwamet",
       "themeColor": "#F1ECE3",
       "output": "single"
     },
@@ -40,8 +40,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Dresskode utilise les photos que tu choisis pour dessiner tes vêtements et, si tu le veux, pour ta photo de profil. Les photos de vêtements sont effacées de nos serveurs 30 jours après l’envoi.",
-          "cameraPermission": "Dresskode utilise l’appareil photo pour photographier tes vêtements et, si tu le veux, ta photo de profil.",
+          "photosPermission": "Kwamet utilise les photos que tu choisis pour dessiner tes vêtements et, si tu le veux, pour ta photo de profil. Les photos de vêtements sont effacées de nos serveurs 30 jours après l’envoi.",
+          "cameraPermission": "Kwamet utilise l’appareil photo pour photographier tes vêtements et, si tu le veux, ta photo de profil.",
           "microphonePermission": false
         }
       ],

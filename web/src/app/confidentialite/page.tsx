@@ -5,7 +5,7 @@ import { Card } from '@/components/ui';
 import { EDITEUR, POLITIQUE, POLITIQUE_VERSION } from '@/lib/politique';
 import { SOURCES } from '@/lib/sources';
 
-export const metadata: Metadata = { title: 'Politique de confidentialité · Dresskode' };
+export const metadata: Metadata = { title: 'Politique de confidentialité · Kwamet' };
 
 /**
  * La politique de confidentialité (09/10), publique, sans compte. Même texte

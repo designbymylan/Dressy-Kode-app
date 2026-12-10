@@ -65,11 +65,11 @@ export function Welcome() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Animated.View entering={FadeInDown.delay(250).duration(600)} style={{ backgroundColor: c.paper, borderTopLeftRadius: 32, borderTopRightRadius: 32 }}>
           <ScrollView keyboardShouldPersistTaps="handled" bounces={false} style={{ maxHeight: height * 0.82 }} contentContainerStyle={{ paddingTop: 22, paddingHorizontal: space.gutter, paddingBottom: insets.bottom + 14, gap: 8 }}>
-            <View accessible accessibilityRole="header" accessibilityLabel="Dresskode" style={{ alignItems: 'center', gap: 6, paddingBottom: 10 }}>
+            <View accessible accessibilityRole="header" accessibilityLabel="Kwamet" style={{ alignItems: 'center', gap: 6, paddingBottom: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Monogram size={30} />
                 <T v="brand" numberOfLines={1} style={{ fontSize: 26, lineHeight: 32 }}>
-                  DRESSKODE
+                  KWAMET
                 </T>
               </View>
               <T v="body" tone="ink2">

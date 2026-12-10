@@ -46,7 +46,7 @@ const mentions = [
 ];
 
 const cg = [
-  '# Conditions générales de Dresskode',
+  '# Conditions générales de Kwamet',
   '',
   `_${CONDITIONS_VERSION}. Texte tiré de \`mobile/src/data/legal.ts\` par \`tools/politique.mjs\` : ne pas modifier ici. Rédigé pendant l'audit du 07/11 : à faire relire par un professionnel du droit avant la sortie._`,
   '',
@@ -55,7 +55,7 @@ const cg = [
 ].join('\n');
 
 const md = [
-  '# Politique de confidentialité de Dresskode',
+  '# Politique de confidentialité de Kwamet',
   '',
   `_${POLITIQUE_VERSION}. Texte tiré de \`mobile/src/data/legal.ts\` par \`tools/politique.mjs\` : ne pas modifier ici._`,
   '',

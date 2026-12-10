@@ -1,6 +1,6 @@
 /**
  * Les pièces des pages Offres et Boutique (09/10), copiées sur la maquette
- * validée (canevas « Dresskode, nouvelle base »), elle-même tirée de la page
+ * validée (canevas « Kwamet, nouvelle base »), elle-même tirée de la page
  * d'abonnement envoyée par l'utilisatrice : le bouton de fermeture rond, le
  * trait chromé en haut, la promesse en grand, les cartes de ce qui est
  * inclus, les lignes à cocher, les cartes de réassurance et le bouton noir

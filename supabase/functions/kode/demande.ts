@@ -89,7 +89,7 @@ export function demandeReponse(d: Dossier, question: string, jour: Jour, souveni
     profileText(d.style, d.corps),
     `Accord pour retenir ce qu'elle te dit de ses goûts : ${d.retenir ? 'donné' : 'pas donné, a_retenir reste vide'}.`,
     coeursTexte(d.coeurs, refsById),
-    `Agenda Dresskode des deux prochaines semaines :\n${agendaText(d.agenda)}`,
+    `Agenda Kwamet des deux prochaines semaines :\n${agendaText(d.agenda)}`,
     dressingTexte(refs, d),
     porteesTexte(d.portees ?? [], refsById),
     ecartsText(d.ecarts, refsById),

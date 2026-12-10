@@ -1,4 +1,4 @@
-# Analyse d'impact (AIPD) de Dresskode
+# Analyse d'impact (AIPD) de Kwamet
 
 Analyse d'impact relative à la protection des données (art. 35 du RGPD),
 selon la méthode de la CNIL (contexte, principes, risques). Version du
@@ -8,7 +8,7 @@ touche aux données sensibles, aux prestataires d'IA ou aux durées.
 ## 1. Pourquoi une analyse d'impact
 
 La CNIL recommande une analyse quand un traitement remplit au moins deux
-de ses neuf critères. Dresskode en remplit trois :
+de ses neuf critères. Kwamet en remplit trois :
 
 - **Données sensibles ou très personnelles** : photos de vêtements portés
   (corps, parfois visage, lieu de vie), silhouette, taille et mesures,

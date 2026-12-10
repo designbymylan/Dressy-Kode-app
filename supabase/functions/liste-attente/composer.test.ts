@@ -21,7 +21,7 @@ check('origine bizarre : site', origine('<script>'), 'site');
 check('origine absente : site', origine(undefined), 'site');
 
 const m = bienvenue({ site: 'https://dresskode.online', desinscrire: 'https://x.supabase.co/functions/v1/liste-attente?desinscrire=abc&x="1"' });
-check('sujet', m.subject, 'Tu es sur la liste de Dresskode');
+check('sujet', m.subject, 'Tu es sur la liste de Kwamet');
 check('lien de désinscription échappé dans le HTML', m.html.includes('desinscrire=abc&amp;x=&quot;1&quot;'), true);
 check('lien de désinscription dans le texte', m.text.includes('desinscrire=abc'), true);
 check('aucun tiret cadratin', /\u2014/.test(m.html + m.text), false);

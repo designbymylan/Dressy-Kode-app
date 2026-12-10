@@ -1,5 +1,5 @@
 /**
- * Les icônes de Dresskode, grille de 24.
+ * Les icônes de Kwamet, grille de 24.
  *
  * Depuis la refonte du 21/10, une icône se montre **pleine** dès qu'elle a sa
  * version pleine (`iconsSolid.ts`, la planche « Micro icons (solid) » du

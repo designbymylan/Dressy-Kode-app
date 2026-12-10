@@ -28,7 +28,7 @@ export function useChoisirNotifs() {
     const r = await autoriser();
     if (r === 'refusee') {
       a.setNotifs('non');
-      a.toast('Notifications coupées pour Dresskode : tu peux les rallumer dans les Réglages de l’iPhone.');
+      a.toast('Notifications coupées pour Kwamet : tu peux les rallumer dans les Réglages de l’iPhone.');
       return;
     }
     a.setNotifs(choix);

@@ -28,7 +28,7 @@ export function TabHeader({ title, brand, meta, actions = [], lead, extra }: { t
         {brand ? (
           <span className="tabhead__brand">
             <Monogram size={24} />
-            <span className="brand" style={{ fontSize: 13 }}>Dresskode</span>
+            <span className="brand" style={{ fontSize: 13 }}>Kwamet</span>
             <h1 className="sr-only">Accueil</h1>
           </span>
         ) : (
