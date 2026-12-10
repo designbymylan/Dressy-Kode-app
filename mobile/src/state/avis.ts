@@ -13,7 +13,7 @@ import { avisAMontrer, type Avis } from '../data/legal';
 import { avisDuCompte, marquerAvisLus, online } from './remote';
 import { useStore } from './store';
 
-const KEY = 'dresskode:avis-lus';
+const KEY = 'kwamet:avis-lus';
 
 const lire = async (): Promise<string[]> => {
   try {

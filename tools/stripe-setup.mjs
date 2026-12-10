@@ -25,7 +25,7 @@ import { PLANS, PLACE_PACKS, lookupKey, placesLookupKey } from '../web/src/lib/p
 const API = process.env.STRIPE_API_BASE ?? 'https://api.stripe.com';
 const API_VERSION = '2026-08-26.dahlia'; // la même que les Edge Functions
 const KEY = process.env.STRIPE_SECRET_KEY?.trim();
-const APP_URL = (process.env.APP_URL ?? 'https://dresskode-app.vercel.app').replace(/\/+$/, '');
+const APP_URL = (process.env.APP_URL ?? 'https://app.kwamet.store').replace(/\/+$/, '');
 const SUPABASE_URL = (process.env.SUPABASE_URL ?? 'https://pxjlbtevrexlckhxskdn.supabase.co').replace(/\/+$/, '');
 const WEBHOOK_URL = `${SUPABASE_URL}/functions/v1/stripe-webhook`;
 const EVENTS = [

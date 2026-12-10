@@ -261,7 +261,7 @@ export const POLITIQUE: Section[] = [
 export const CONDITIONS_VERSION = 'Version 1.3 du 14 novembre 2026';
 
 /** Les conditions se lisent sur le site (publiques, sans compte) ; l'app y renvoie. */
-export const CONDITIONS_URL = 'https://dresskode-app.vercel.app/conditions';
+export const CONDITIONS_URL = 'https://app.kwamet.store/conditions';
 
 /**
  * Les conditions générales d'utilisation et de vente, fidèles à ce que fait

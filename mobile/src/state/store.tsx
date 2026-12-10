@@ -602,7 +602,7 @@ function reducer(s: State, a: Action): State {
 
 /* ---- Ce qui est gardé sur le téléphone ---- */
 
-const SAVED = 'dresskode:etat:v1';
+const SAVED = 'kwamet:etat:v1';
 /**
  * Une démo sauvegardée sur le téléphone avant le 07/10 reprend les photos et
  * les noms des pièces de démonstration ; ses ports et ses dates restent.

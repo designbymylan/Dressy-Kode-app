@@ -46,7 +46,7 @@ Puis http://localhost:3000/apercu (`?onglet=/kodi` pour changer l'onglet actif).
 
 ## Déployer sur Vercel
 
-Le projet Vercel `dresskode-app` est relié à ce dépôt : chaque push sur
+Le projet Vercel `kwamet-app` est relié à ce dépôt : chaque push sur
 `main` part en production, chaque autre branche en preview.
 
 - **Root Directory** : `web` (l'application n'est pas à la racine du dépôt).

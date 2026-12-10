@@ -27,5 +27,5 @@ export function secret(name: string): string | undefined {
  * ordinateur après avoir payé.
  */
 export function appUrl(): string {
-  return (secret('APP_URL') ?? 'https://dresskode-app.vercel.app').replace(/\/+$/, '');
+  return (secret('APP_URL') ?? 'https://app.kwamet.store').replace(/\/+$/, '');
 }

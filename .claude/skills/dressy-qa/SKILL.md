@@ -1,9 +1,9 @@
 ---
 name: dressy-qa
-description: Recette de Dresskode (site web et app mobile) - lance les vérifications du projet, parcourt les écrans dans un vrai navigateur en clair et en sombre, relit le code changé, puis écrit un rapport des bugs classés par gravité avec la cause et la solution de chacun. À utiliser pour « teste l'app », « trouve les bugs », « fais une recette », « vérifie avant la mise en ligne », ou après une grosse série de changements. Invocation directe : /dressy-qa [web | mobile | <écran> | <branche>].
+description: Recette de Kwamet (site web et app mobile) - lance les vérifications du projet, parcourt les écrans dans un vrai navigateur en clair et en sombre, relit le code changé, puis écrit un rapport des bugs classés par gravité avec la cause et la solution de chacun. À utiliser pour « teste l'app », « trouve les bugs », « fais une recette », « vérifie avant la mise en ligne », ou après une grosse série de changements. Invocation directe : /dressy-qa [web | mobile | <écran> | <branche>].
 ---
 
-# Dresskode, recette et rapport de bugs
+# Kwamet, recette et rapport de bugs
 
 But : **trouver, prouver et classer** les bugs, puis proposer une solution
 pour chacun. On ne corrige pas pendant la recette, sauf si la personne l'a
