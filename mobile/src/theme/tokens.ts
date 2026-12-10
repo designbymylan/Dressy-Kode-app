@@ -45,8 +45,8 @@ const tab = { fontVariant: ['tabular-nums' as const] };
  * capitales seulement sur deux ou trois mots.
  */
 export const type = {
-  // La marque, KWAMET : Inter Tight en capitales, interlettrage 0,3 em.
-  brand: { ...F.displayStrong, fontSize: 13, lineHeight: 16, textTransform: 'uppercase' as const, letterSpacing: 3.9 },
+  // La marque, Kwamet : Gambarino en casse normale, resserré de 0,03 em (logo du 10/12).
+  brand: { ...F.brand, fontSize: 21, lineHeight: 24, letterSpacing: -0.63 },
   // Le mot de la page, en capitales espacées.
   masthead: { ...F.s500, fontSize: 11, letterSpacing: 0.9, lineHeight: 14, textTransform: 'uppercase' as const },
   // Étiquette de carte ou de section (« TENUE DU JOUR », « TOUT VOIR ») : capitales espacées.

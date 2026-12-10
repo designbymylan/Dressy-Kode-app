@@ -152,7 +152,7 @@ export function Me() {
         {showOffer && (
         <Tap testID="me-offer" onPress={() => nav.navigate('Offers')} scaleTo={0.99} accessibilityLabel={`Ton offre ${plan.name}. Voir les offres`} style={{ borderRadius: 28, padding: 18, gap: 14, backgroundColor: c.panel }}>
           <View className="flex-row items-center justify-between">
-            <BrandMark tone="on-panel" size={18} textStyle={{ fontSize: 11, letterSpacing: 3.3 }} />
+            <BrandMark tone="on-panel" size={18} textStyle={{ fontSize: 18, lineHeight: 22, letterSpacing: -0.54 }} />
             <T v="label" tone="on-panel" style={{ opacity: 0.75 }}>
               Carte de membre
             </T>

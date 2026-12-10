@@ -311,6 +311,16 @@ dans `mobile/assets/`. Le dégradé de l'orbe est permis dans le logo (il
 déroge à « ni dégradé » de `design/logo/README.md`). Le mot DRESSKODE reste
 en Inter Tight.
 
+**Logo Kwamet (10/12), demandé par l'utilisateur** : l'orbe ne change pas ;
+le nom s'écrit **Kwamet en Gambarino** (casse normale, interlettrage −0,03 em,
+comme le site vitrine), partout où la marque apparaît : `.brand` du web
+(`globals.css`), `type.brand` et `F.brand` du mobile, intro, bannière e-mail,
+image de partage. Il remplace KWAMET en Inter Tight capitales. Gambarino ne
+sert qu'au nom, jamais à du texte. Variantes vectorisées et script :
+`design/logo/` (`source/make.py`). Licence ITF FFL (`FFL-Gambarino.txt`) :
+logo et marque permis, police intégrée dans l'app permise, mais ni
+modification, ni conversion de format, ni redistribution du fichier.
+
 **Intro (25/10)**, demandée par l'utilisateur : à l'arrivée, une fois par
 visite (web, `sessionStorage`) ou par lancement (mobile), l'orbe apparaît,
 son reflet fait le tour de la sphère, DRESSKODE se resserre, puis la caméra
@@ -1373,8 +1383,8 @@ Ordre de priorité, du plus fort au plus faible :
   discret.
 - Typographie (charte v2, 09/10) : **Inter Tight** 300 pour les titres
   d'écran (casse normale, légèrement resserrés), les grands chiffres et la
-  promesse des offres, 400 pour la marque (DRESSKODE, capitales espacées de
-  0,3 em) et les titres de carte ; **Inter** 500 pour le texte (15 px), 600
+  promesse des offres, 400 pour les titres de carte (la marque est en Gambarino
+  depuis le 10/12, voir « Logo Kwamet ») ; **Inter** 500 pour le texte (15 px), 600
   pour l'insistance et les boutons (15 px) ; **étiquettes** en Inter 500,
   11 px, capitales espacées de 0,08 em (deux ou trois mots, jamais du texte
   lu). Polices appelées par rôle : `F.s400`… `F.display`, `F.mono`, et les

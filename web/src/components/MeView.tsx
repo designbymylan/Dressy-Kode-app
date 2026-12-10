@@ -77,7 +77,7 @@ export function MeView({ d, alert, notice, reglages = '/moi/reglages' }: { d: Me
       {d.member ? (
         <Link href="/offres" className="me-member rise" aria-label={`Ton offre ${d.member.plan}. Voir les offres`}>
           <span className="row-between">
-            <span className="brand-lockup"><Monogram size={18} /><span className="brand" style={{ fontSize: 11 }}>Kwamet</span></span>
+            <span className="brand-lockup"><Monogram size={18} /><span className="brand" style={{ fontSize: 18 }}>Kwamet</span></span>
             <span className="me-label" style={{ opacity: 0.75 }}>Carte de membre</span>
           </span>
           <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>

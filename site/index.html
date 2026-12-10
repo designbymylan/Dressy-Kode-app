@@ -110,8 +110,8 @@ section[id]{scroll-margin-top:96px}
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 8px 8px 22px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--hair);transition:box-shadow .4s var(--ease)}
 .nav.stuck .nav-in{box-shadow:var(--shadow-card)}
 .logo{display:inline-flex;align-items:center;gap:9px;font-family:var(--display);font-size:24px;letter-spacing:-.03em;line-height:1}
-.logo svg{display:block;height:28px;width:auto;transition:transform .6s var(--ease)}
-.logo:hover svg{transform:scale(1.04);transform-origin:left center}
+.logo .mark{width:24px;height:24px;border-radius:999px;background:radial-gradient(circle at 32% 28%,#b9adff,#9fd0ff 85%);position:relative;flex:none;transition:transform .6s var(--ease)} .logo .mark::after{content:"";position:absolute;left:22%;top:8%;width:40%;height:26%;border-radius:999px;background:rgba(255,255,255,.7)}
+.logo:hover .mark{transform:scale(1.12)}
 .nav-links{display:flex;gap:4px} .nav-links a{padding:10px 14px;border-radius:999px;font-size:14px;font-weight:500;color:var(--muted);transition:color .2s,background .2s}
 .nav-links a:hover{color:var(--ink);background:var(--tile)}
 @media (max-width:900px){.nav-links{display:none}}
@@ -527,7 +527,7 @@ footer{padding-block:44px 34px}
 <div class="sheet">
   <header class="nav wrap" id="top">
     <div class="nav-in">
-      <a class="logo" href="#top" aria-label="Kwamet, retour en haut"><svg width="128" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 28" aria-hidden="true" focusable="false"><defs><radialGradient id="kw-orbe-nav" cx="32%" cy="28%" r="85%"><stop offset="0%" stop-color="#b9adff"/><stop offset="100%" stop-color="#9fd0ff"/></radialGradient></defs><g transform="translate(0.00 0.00) scale(0.28000)"><circle cx="50" cy="50" r="50" fill="url(#kw-orbe-nav)"/><ellipse cx="42" cy="21" rx="20" ry="13" fill="#ffffff" fill-opacity="0.7"/></g><g transform="translate(38.98 19.75) scale(0.00772)" fill="currentColor"><path d="M132 0V-1490H312V-750H330L1000 -1490H1234L610 -818L1234 0H1016L498 -692L312 -482V0Z M2263.4 0 1857.4 -1490H2039.4L2351.4 -276H2365.4L2683.4 -1490H2887.4L3203.4 -276H3219.4L3529.4 -1490H3713.4L3305.4 0H3119.4L2791.4 -1186H2779.4L2451.4 0Z M4524.8 0H4334.8L4882.8 -1490H5068.8L5614.8 0H5426.8L4980.8 -1254H4968.8ZM4594.8 -582H5356.8V-422H4594.8Z M6365.200000000001 -1490H6581.200000000001L7087.200000000001 -254H7105.200000000001L7611.200000000001 -1490H7834.200000000001V0H7657.200000000001V-1132H7643.200000000001L7174.200000000001 0H7012.200000000001L6549.200000000001 -1132H6535.200000000001V0H6365.200000000001Z M8712.6 0V-1490H9612.6V-1330H8892.6V-832H9564.6V-672H8892.6V-160H9622.6V0Z M10373.0 -1330V-1490H11491.0V-1330H11023.0V0H10843.0V-1330Z"/></g></svg></a>
+      <a class="logo" href="#top" aria-label="Kwamet, retour en haut"><span class="mark" aria-hidden="true"></span>Kwamet</a>
       <nav class="nav-links" aria-label="Sections">
         <a href="#fonctionnalites">Fonctionnalités</a><a href="#kodi">Kodi</a><a href="#etapes">Comment ça marche</a><a href="#offres">Offres</a><a href="#questions">Questions</a>
       </nav>
@@ -920,7 +920,7 @@ footer{padding-block:44px 34px}
 
   <footer class="wrap">
     <div class="foot">
-      <a class="logo" href="#top" aria-label="Kwamet"><svg width="128" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 28" aria-hidden="true" focusable="false"><defs><radialGradient id="kw-orbe-pied" cx="32%" cy="28%" r="85%"><stop offset="0%" stop-color="#b9adff"/><stop offset="100%" stop-color="#9fd0ff"/></radialGradient></defs><g transform="translate(0.00 0.00) scale(0.28000)"><circle cx="50" cy="50" r="50" fill="url(#kw-orbe-pied)"/><ellipse cx="42" cy="21" rx="20" ry="13" fill="#ffffff" fill-opacity="0.7"/></g><g transform="translate(38.98 19.75) scale(0.00772)" fill="currentColor"><path d="M132 0V-1490H312V-750H330L1000 -1490H1234L610 -818L1234 0H1016L498 -692L312 -482V0Z M2263.4 0 1857.4 -1490H2039.4L2351.4 -276H2365.4L2683.4 -1490H2887.4L3203.4 -276H3219.4L3529.4 -1490H3713.4L3305.4 0H3119.4L2791.4 -1186H2779.4L2451.4 0Z M4524.8 0H4334.8L4882.8 -1490H5068.8L5614.8 0H5426.8L4980.8 -1254H4968.8ZM4594.8 -582H5356.8V-422H4594.8Z M6365.200000000001 -1490H6581.200000000001L7087.200000000001 -254H7105.200000000001L7611.200000000001 -1490H7834.200000000001V0H7657.200000000001V-1132H7643.200000000001L7174.200000000001 0H7012.200000000001L6549.200000000001 -1132H6535.200000000001V0H6365.200000000001Z M8712.6 0V-1490H9612.6V-1330H8892.6V-832H9564.6V-672H8892.6V-160H9622.6V0Z M10373.0 -1330V-1490H11491.0V-1330H11023.0V0H10843.0V-1330Z"/></g></svg></a>
+      <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span>Kwamet</a>
       <nav aria-label="Pied de page"><a href="#fonctionnalites">Fonctionnalités</a><a href="#kodi">Kodi</a><a href="#etapes">Comment ça marche</a><a href="#offres">Offres</a><a href="#confiance">Confiance</a><a href="#questions">Questions</a></nav>
       <a class="btn sm" href="#liste">Rejoindre la liste</a>
     </div>
