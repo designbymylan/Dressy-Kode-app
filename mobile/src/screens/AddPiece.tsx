@@ -273,6 +273,9 @@ export function AddPiece() {
               </T>
             </View>
 
+            {/* Le suivi de ce que Kodi prépare vit ici, pas dans le dressing (11/12). */}
+            {live && <EnPreparation />}
+
             {/* Une débutante voit le chemin vers sa première tenue, pas un quota (09/10). */}
             {s.pieces.length < 3 ? (
               <View style={{ gap: 8 }} testID="add-first">
@@ -788,6 +791,40 @@ function LiveTracking({ sent, hint, onAgain }: { sent: Sent[]; hint: string; onA
         </View>
       )}
     </Animated.View>
+  );
+}
+
+/**
+ * Ce que Kodi prépare encore, ou ce qui n'a pas abouti, quand on revient sur
+ * l'ajout après l'avoir quitté (11/12) : une ligne par pièce, sans la grande
+ * photo. Les pièces rangées n'y restent pas.
+ */
+function EnPreparation() {
+  const { s } = useStore();
+  const list = s.jobs.filter((j) => isActive(j) || j.status === 'failed');
+  const rows = list.filter((j) => isPiece(j) || (j.status === 'failed' && !list.some((k) => k.parent_id === j.id)) || (isActive(j) && !j.parent_id && !s.jobs.some((k) => k.parent_id === j.id)));
+  if (!rows.length) return null;
+  const working = rows.some(isActive);
+  return (
+    <View style={{ gap: 12 }} testID="add-suivi" accessibilityLiveRegion="polite">
+      <T v="kicker" tone="ink2">
+        {working ? 'En préparation' : 'À reprendre'}
+      </T>
+      {rows.map((j) =>
+        isPiece(j) ? (
+          <PieceRow key={j.id} job={j} onRevealed={() => undefined} />
+        ) : j.status === 'failed' ? (
+          <View key={j.id} style={{ gap: 8 }}>
+            <T v="body" tone="ink2">
+              {j.error ?? 'Kodi n’a pas pu lire cette photo.'}
+            </T>
+            <JobActions job={j} />
+          </View>
+        ) : (
+          <KodeThinking key={j.id} phrases={jobPhrases(j)} step={jobStep(j)} size={18} every={2600} style={{ minHeight: 24, gap: 8 }} />
+        ),
+      )}
+    </View>
   );
 }
 

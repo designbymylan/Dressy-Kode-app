@@ -2784,3 +2784,32 @@ body:has(.tabhead) .dk-notch { display: none; }
 /* Étiquettes et puces sans point (09/12) : l'app n'en met plus (`Tag`, `DotChip`, ui/bits.tsx). */
 .home-tag::before { content: none; }
 .dot-chip i { display: none; }
+
+/* Dressing (11/12) : une ligne discrète pendant que Kodi prépare des pièces ; le suivi est dans l'ajout. */
+.jobs-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.jobs-notice[data-tone='quiet'] {
+  background: var(--tile);
+  color: var(--ink);
+}
+.jobs-notice-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+}
+.jobs-notice:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

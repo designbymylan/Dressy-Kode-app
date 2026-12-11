@@ -156,12 +156,17 @@ export function JobList({ initial }: { initial: JobView[] }) {
           if (!pieces.some((q) => q.name === p.name)) pieces.push({ key: `inv${i}`, name: p.name, box: p.box ?? null, state: 'done' });
         });
 
-        const note = parent ? jobNote(parent) : null;
-        const hint = g.jobs[0].user_input;
+        const finished = g.jobs.every((j) => j.status === 'done') && !g.jobs.some((j) => reveals[j.id]);
+        const note = parent && !finished ? jobNote(parent) : null;
+        const hint = finished ? '' : g.jobs[0].user_input;
 
         return (
           <section key={g.key} className="pop" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <PhotoScan photo={g.jobs[0].photo} pieces={pieces} scanning={scanning} dim={failedPhoto.length === g.jobs.length} />
+            {/* La grande photo ne sert que tant que Kodi travaille ou qu'une pièce a échoué : une fois tout
+                rangé (ou sans photo lisible), il ne reste que les lignes des pièces, sans bloc vide (11/12). */}
+            {g.jobs[0].photo && (!finished || failedPhoto.length) ? (
+              <PhotoScan photo={g.jobs[0].photo} pieces={pieces} scanning={scanning} dim={failedPhoto.length === g.jobs.length} />
+            ) : null}
 
             {scanning && parent ? (
               <KodeThinking phrases={jobPhrases(parent)} step={jobStep(parent)} center every={2400} />

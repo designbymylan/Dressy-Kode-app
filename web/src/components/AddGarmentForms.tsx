@@ -303,7 +303,14 @@ export function AddPiece({ spaceId }: { spaceId: string }) {
       }
 
       items.forEach((i) => URL.revokeObjectURL(i.preview));
-      router.push(`/dressing?demande=${paths.length}`);
+      // Le suivi de la génération est sur cet écran, au-dessus de l'ajout (11/12) : la préparation
+      // se vide, la page se relit avec les nouvelles tâches, et l'on peut confier une autre photo.
+      setItems([]);
+      setHint('');
+      setDetails(NO_DETAILS);
+      setProgress(null);
+      router.refresh();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       // Rien n'est confié à l'agent : les photos déposées ne servent plus, la préparation reste telle quelle.
       await supabase.storage.from('uploads').remove(paths);

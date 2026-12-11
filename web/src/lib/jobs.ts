@@ -11,13 +11,23 @@ export const JOB_SELECT = 'id, status, attempts, error, retries, user_input, sou
 /** Une photo reste affichée ce temps après que toutes ses pièces sont rangées. */
 export const RECENT_MS = 10 * 60 * 1000;
 
+/** Une pièce en échec reste proposée (Réessayer, Retirer) une semaine, puis on ne la montre plus. */
+export const FAILED_MS = 7 * 24 * 60 * 60 * 1000;
+
 /**
- * Filtre PostgREST des tâches à montrer : en cours, en échec, ou rangées
- * depuis peu (pour que la photo garde ses pièces cochées).
+ * Filtre PostgREST des tâches à montrer dans le suivi de l'écran d'ajout :
+ * en cours, en échec depuis moins d'une semaine, ou rangées depuis peu
+ * (pour que la photo garde ses pièces cochées).
  */
 export function jobsFilter(now = Date.now()): string {
   const since = new Date(now - RECENT_MS).toISOString();
-  return `status.in.(${[...ACTIVE_STATUSES, 'failed'].join(',')}),updated_at.gt."${since}"`;
+  const failedSince = new Date(now - FAILED_MS).toISOString();
+  return `status.in.(${ACTIVE_STATUSES.join(',')}),and(status.eq.failed,updated_at.gt."${failedSince}"),updated_at.gt."${since}"`;
+}
+
+/** Une tâche qui porte une pièce (et non la photo entière). */
+export function isPieceJob(j: Pick<JobRow, 'target' | 'analysis'>): boolean {
+  return Boolean(j.target || j.analysis?.name);
 }
 
 /** Cadre d'une pièce sur la photo, en fractions : [x, y, largeur, hauteur]. */

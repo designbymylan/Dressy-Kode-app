@@ -574,6 +574,7 @@ export async function retryAiJob(jobId: string): Promise<FormResult> {
   const { error } = await supabase.rpc('retry_ai_job', { target: jobId });
   if (error) return { error: lisible(error, 'La relance n’a pas pu partir. Réessaie dans un instant.') };
   revalidatePath('/dressing');
+  revalidatePath('/dressing/ajouter');
   return undefined;
 }
 
@@ -599,6 +600,7 @@ export async function dismissAiJob(jobId: string): Promise<FormResult> {
   }
 
   revalidatePath('/dressing');
+  revalidatePath('/dressing/ajouter');
   return undefined;
 }
 

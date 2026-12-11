@@ -156,17 +156,27 @@ export function Dressing() {
           <UsagePanel pieces={s.pieces} />
         </View>
       )}
+      {/* Une ligne discrète (11/12) : le suivi détaillé de la génération vit dans l'écran d'ajout. */}
       {!searching && working.length > 0 && (
-        <Animated.View testID="dressing-drawing" entering={FadeIn.duration(240)} accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: c.butter }}>
-          <LightScope style={{ flex: 1 }}>
-            <KodeThinking
-              phrases={drawing ? [drawing > 1 ? `Kodi dessine ${drawing} pièces` : 'Kodi dessine une pièce', drawing > 1 ? 'Elles arrivent ici, sans fond' : 'Elle arrive ici, sans fond'] : ['Kodi repère tes pièces', 'Elles arrivent ici, sans fond']}
-              step={jobStep(working[0])}
-              size={20}
-              every={2600}
-              style={{ minHeight: 28, gap: 10 }}
-            />
-          </LightScope>
+        <Animated.View testID="dressing-drawing" entering={FadeIn.duration(240)} accessibilityLiveRegion="polite">
+          <Tap
+            onPress={() => nav.navigate('AddPiece')}
+            accessibilityLabel={`${drawing ? `Kodi prépare ${drawing} pièce${drawing > 1 ? 's' : ''}` : 'Kodi regarde ta photo'}. Suivre`}
+            style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: c.butter, gap: 8 }}
+          >
+            <LightScope style={{ flex: 1 }}>
+              <KodeThinking
+                phrases={[drawing ? (drawing > 1 ? `Kodi prépare ${drawing} pièces` : 'Kodi prépare une pièce') : 'Kodi regarde ta photo']}
+                step={jobStep(working[0])}
+                size={20}
+                every={2600}
+                style={{ minHeight: 28, gap: 10 }}
+              />
+            </LightScope>
+            <LightScope>
+              <T v="bodyStrong">Suivre</T>
+            </LightScope>
+          </Tap>
         </Animated.View>
       )}
       <Circles value={category} onChange={(v) => { setFavs(false); setCategory(v); }} favoris={favs} onFavoris={() => { setCategory(null); setFavs(true); }} />
