@@ -16,7 +16,7 @@
  */
 import type { Raster } from './cutout.ts';
 import { cleanSpecks, components } from './segment.ts';
-import { deltaE2000, toHex } from './color.ts';
+import { deltaE2000, dominantColour, toHex } from './color.ts';
 import { lab } from './prompts.ts';
 
 /** ΔE2000 au-delà duquel un morceau détaché n'a pas la couleur de la pièce. */
@@ -89,5 +89,25 @@ export function retirerResidus(cut: Raster, teintes: readonly (readonly number[]
 /** Le nettoyage complet d'une découpe : résidus d'une autre couleur, puis poussière et petits trous (cleanSpecks). */
 export function nettoyer(cut: Raster, teintes: readonly (readonly number[])[] = []): { cut: Raster; oneShare: number; retires: Residu[] } {
   const r = retirerResidus(cut, teintes);
-  return { ...cleanSpecks(r.cut), retires: r.retires };
+  // Un trou enfermé n'est rebouché que s'il a la couleur de la pièce (11/12) :
+  // sinon c'est du fond (vert entre un bras et le corps).
+  const dominante = dominantColour(r.cut)?.rgb;
+  const refs = [...teintes, ...(dominante ? [dominante] : [])].map((t) => lab(t));
+  const remplir = (rgb: number[]) => !refs.length || refs.some((t) => deltaE2000(lab(rgb), t) <= RESIDU_DELTA_E);
+  return { ...cleanSpecks(r.cut, remplir), retires: r.retires };
+}
+
+/**
+ * Le fond resté opaque dans une pièce déjà rangée (11/12) : part des pixels
+ * opaques à moins de 12 ΔE de la couleur du fond du dessin.
+ */
+export function partDuFond(cut: Raster, fond: readonly number[]): number {
+  const f = lab(fond);
+  let n = 0, opaques = 0;
+  for (let i = 0; i < cut.data.length; i += 16) {
+    if (cut.data[i + 3] < 128) continue;
+    opaques++;
+    if (deltaE2000(lab([cut.data[i], cut.data[i + 1], cut.data[i + 2]]), f) < 12) n++;
+  }
+  return opaques ? n / opaques : 0;
 }

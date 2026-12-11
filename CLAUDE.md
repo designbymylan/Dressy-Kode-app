@@ -1054,7 +1054,10 @@ dessin gardait un bout de décor d'une autre couleur que le fond uni, et
 `nettoyer` (`residus.ts`) efface d'abord tout morceau détaché dont la couleur
 moyenne s'écarte de plus de 25 ΔE2000 du morceau principal ET de chaque teinte
 attendue (une paire, ou un morceau d'une teinte de la pièce, reste), puis
-`cleanSpecks`. Appliqué au dessin et aux trois découpes. Pièces déjà rangées :
+`cleanSpecks`. Appliqué au dessin et aux trois découpes. Même jour : `cleanSpecks`
+rebouchait les trous de moins de 1 % avec la couleur qu'ils avaient, donc le
+fond vert entre un bras et le corps (blazer, blouses) ; un trou n'est plus
+rebouché que s'il a la couleur de la pièce (`remplir`). Pièces déjà rangées :
 mode `decoupe` du banc avec `retouche: true` (`retouche.ts`, aucune IA ; `pieces` : dix au plus par ligne) : aperçus, puis
 `appliquer` (ancienne image copiée dans `<espace>/sauvegarde/`, nouvelle image
 sous un nouveau nom) ou `sauvegarder` (copie seule, avant un nouveau dessin).
