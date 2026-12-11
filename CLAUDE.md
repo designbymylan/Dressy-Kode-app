@@ -1305,6 +1305,15 @@ typecheck`, `npm run build`), puis on contrôle que la production sert la
 nouvelle version. Une branche `claude/…` seule n'est qu'une Preview :
 c'est ainsi que la version Kwamet est restée hors ligne jusqu'au 18/10.
 
+**Process de mise à jour (11/12), demandé par l'utilisateur** (le compte de
+Laurette n'avait pas les nouveautés, pour la deuxième fois : la correction du
+28/11, `MiseAJour`, était restée sur une branche jamais fusionnée). Règle :
+**une demande n'est finie que fusionnée sur `main`** ; le workflow
+`.github/workflows/publier.yml` applique alors migrations, fonctions et
+EAS Update, et Vercel le site. Détail et préparation App Store :
+`docs/mettre-a-jour.md`. Toute nouveauté qui dépend de données se livre avec
+une migration qui remplit aussi les comptes existants.
+
 ## Commandes
 
 ```bash
