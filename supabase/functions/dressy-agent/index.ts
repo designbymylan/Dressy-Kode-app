@@ -668,7 +668,12 @@ Deno.serve(async (req) => {
 
   // Un essai du banc (13/11) : seulement avec le jeton d'une ligne de banc_ia.
   const input = await req.json().catch(() => null) as { banc?: Record<string, unknown> } | null;
-  if (input?.banc) return lancerBanc(db, input.banc, { ...MODES_AGENT, retouche: (b, p) => retoucher(db, b, p) }, (p) => EdgeRuntime.waitUntil(p));
+// La retouche des pièces rangées (11/12) passe par le mode `decoupe` avec
+  // `retouche: true` : la table banc_ia n'accepte que ses modes connus.
+  if (input?.banc) {
+    const modes = { ...MODES_AGENT, decoupe: (b: Parameters<typeof retoucher>[1], p: Record<string, unknown>) => (p.retouche === true ? retoucher(db, b, p) : MODES_AGENT.decoupe(b, p)) };
+    return lancerBanc(db, input.banc, modes, (p) => EdgeRuntime.waitUntil(p));
+  }
 
   EdgeRuntime.waitUntil(
     runOnce()
