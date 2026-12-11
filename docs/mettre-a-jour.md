@@ -25,7 +25,7 @@ Pour forcer une remise à niveau complète : Actions > Publier > Run workflow.
 Une nouveauté qui a besoin de données (nouvelle colonne, nouveau réglage,
 quota…) se livre avec une **migration qui remplit aussi les comptes
 existants**, jamais seulement les nouveaux. Sinon les anciens comptes
-(Laurette, Audrey…) ne la voient pas.
+(Laurette, Audrey…) ne la voient pas. Le workflow le vérifie à chaque publication (`supabase/tests/comptes-complets.sql`) et échoue si un compte est incomplet : la vérification de chaque nouvelle donnée s'y ajoute.
 
 ## Ce qu'il faut faire une seule fois (Mylan)
 
