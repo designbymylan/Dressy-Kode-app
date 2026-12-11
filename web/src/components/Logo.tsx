@@ -42,12 +42,12 @@ export function Monogram({
   );
 }
 
-/** La marque écrite, KWAMET en capitales espacées ; `mark` pose le monogramme devant. */
-export function Wordmark({ mark = false, size = 13 }: { mark?: boolean; size?: number }) {
+/** La marque écrite, Kwamet en Gambarino ; `mark` pose le monogramme devant. */
+export function Wordmark({ mark = false, size = 21 }: { mark?: boolean; size?: number }) {
   if (!mark) return <span className="brand" style={{ fontSize: size }}>Kwamet</span>;
   return (
     <span className="brand-lockup">
-      <Monogram size={Math.round(size * 1.9)} />
+      <Monogram size={Math.round(size * 1.05)} />
       <span className="brand" style={{ fontSize: size }}>Kwamet</span>
     </span>
   );

@@ -4,6 +4,8 @@
 @font-face { font-family: 'Inter Tight'; src: url('/fonts/InterTight-Light.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Inter Tight'; src: url('/fonts/InterTight-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Inter Tight'; src: url('/fonts/InterTight-Medium.woff2') format('woff2'); font-weight: 500 700; font-style: normal; font-display: swap; }
+/* Gambarino (Indian Type Foundry, licence ITF FFL à côté) : le nom Kwamet seulement, jamais du texte. */
+@font-face { font-family: 'Gambarino'; src: url('/fonts/Gambarino-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Inter'; src: url('/fonts/Inter-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Inter'; src: url('/fonts/Inter-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Inter'; src: url('/fonts/Inter-SemiBold.woff2') format('woff2'); font-weight: 600 700; font-style: normal; font-display: swap; }
@@ -242,13 +244,13 @@ h1, h2, h3 {
 }
 /* Grands chiffres (prix, compteurs) : Inter Tight fin, chiffres de même largeur. */
 .stat { font-family: var(--font-display); font-weight: 300; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-/* La marque : KWAMET en Inter Tight, capitales espacées de 0,3 em. */
+/* La marque : Kwamet en Gambarino, casse normale, resserré de 0,03 em (logo du 10/12). */
 .brand {
-  font-family: var(--font-display);
+  font-family: 'Gambarino', Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  font-size: 13px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 /* Le monogramme (l'orbe) devant la marque. */
@@ -1461,9 +1463,9 @@ textarea.input { border-radius: 22px; padding: 14px 18px; }
 
 /* ============================================================
    L'intro (25/10, components/Intro.tsx), une fois par visite : l'orbe
-   apparaît, son reflet fait le tour de la sphère, KWAMET se resserre,
+   apparaît, son reflet fait le tour de la sphère, Kwamet se resserre,
    puis la caméra plonge dans l'orbe et le rideau s'efface.
-   0,1 s l'orbe apparaît · 0,6 s son reflet tourne · 1,1 s KWAMET se
+   0,1 s l'orbe apparaît · 0,6 s son reflet tourne · 1,1 s Kwamet se
    resserre · 1,95 s la caméra plonge · 2,25 s le rideau s'efface.
    ============================================================ */
 .intro {
@@ -1503,8 +1505,7 @@ textarea.input { border-radius: 22px; padding: 14px 18px; }
   animation: intro-spin 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both;
 }
 .intro-word {
-  font-size: 15px;
-  margin-right: -0.3em; /* l'interlettrage final ne décentre pas le mot */
+  font-size: 30px;
   animation: intro-word 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both, intro-fade 0.2s ease 1.95s forwards;
 }
 @keyframes intro-orb-in {
@@ -1517,7 +1518,7 @@ textarea.input { border-radius: 22px; padding: 14px 18px; }
   to { transform: rotate(360deg); }
 }
 @keyframes intro-word {
-  from { letter-spacing: 0.9em; margin-right: -0.9em; opacity: 0; filter: blur(6px); }
+  from { letter-spacing: 0.5em; margin-right: -0.5em; opacity: 0; filter: blur(6px); }
 }
 @keyframes intro-fade { to { opacity: 0; } }
 @keyframes intro-zoom { to { transform: scale(42); } }

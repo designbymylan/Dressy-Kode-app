@@ -22,6 +22,8 @@ export const FONT_FILES = {
   'Inter-Regular': require('../../assets/fonts/Inter-Regular.ttf'),
   'Inter-Medium': require('../../assets/fonts/Inter-Medium.ttf'),
   'Inter-SemiBold': require('../../assets/fonts/Inter-SemiBold.ttf'),
+  // Le nom Kwamet seulement (logo du 10/12), jamais du texte. Licence ITF FFL à côté.
+  'Gambarino-Regular': require('../../assets/fonts/Gambarino-Regular.ttf'),
 };
 
 type Family = keyof typeof FONT_FILES;
@@ -38,4 +40,5 @@ export const F = {
   // L'ancien mot en accent, glissé dans un titre : un cran plus appuyé que le titre.
   accent: f('InterTight-Medium'),
   mono: f('Inter-Medium'),
+  brand: f('Gambarino-Regular'),
 } as const;

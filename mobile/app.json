@@ -32,7 +32,7 @@
       "lang": "fr",
       "name": "Kwamet",
       "description": "Aperçu interactif de Kwamet",
-      "themeColor": "#F1ECE3",
+      "themeColor": "#ffffff",
       "output": "single"
     },
     "plugins": [
@@ -48,7 +48,7 @@
       "expo-notifications",
       "expo-status-bar"
     ],
-    "backgroundColor": "#F1ECE3",
+    "backgroundColor": "#ffffff",
     "extra": {
       "eas": {
         "projectId": "7d598be6-b07e-4f0d-b7b0-2623fa014d12"

@@ -13,7 +13,7 @@ export default function Bienvenue() {
       <PhotoBackdrop />
       <div className="photo-card">
         <div className="photo-card__brand">
-          <Wordmark mark size={20} />
+          <Wordmark mark size={32} />
           <p className="lead">Porte mieux ce que tu as.</p>
         </div>
         <Link href="/inscription" className="btn btn-primary btn-block">

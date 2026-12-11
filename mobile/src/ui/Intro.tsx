@@ -15,13 +15,15 @@ import { type } from '../theme/tokens';
 /**
  * L'intro (25/10), une fois par lancement, la même que sur le web
  * (`web/src/components/Intro.tsx`) : l'orbe apparaît, son reflet fait le tour
- * de la sphère, KWAMET se resserre, puis la caméra plonge dans l'orbe et
+ * de la sphère, Kwamet se resserre, puis la caméra plonge dans l'orbe et
  * l'app apparaît derrière. Le fond suit le thème. Un toucher la passe ;
  * « Réduire les animations » la réduit à un fondu.
  */
 const SIZE = 128;
 const END = 2900;
-const BRAND_SPACING = type.brand.letterSpacing;
+// Le mot de l'intro, plus grand que dans les en-têtes (30 px, comme le site).
+const INTRO_SIZE = 30;
+const BRAND_SPACING = -0.03 * INTRO_SIZE;
 const ORBE = { from: '#b9adff', to: '#9fd0ff' };
 
 const out = Easing.bezier(0.33, 1, 0.68, 1);
@@ -82,9 +84,9 @@ function Curtain({ onDone }: { onDone: () => void }) {
   const orbStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, orb.value * 1.6), transform: [{ scale: orb.value }] }));
   const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value * 360}deg` }] }));
   const wordStyle = useAnimatedStyle(() => {
-    const spacing = BRAND_SPACING + (1 - word.value) * BRAND_SPACING * 2;
+    const spacing = BRAND_SPACING + (1 - word.value) * INTRO_SIZE * 0.5;
     // L'espace après la dernière lettre est compensé à gauche : le mot reste centré.
-    return { opacity: word.value * (1 - tail.value), letterSpacing: spacing, paddingLeft: spacing };
+    return { opacity: word.value * (1 - tail.value), letterSpacing: spacing, paddingLeft: Math.max(0, spacing) };
   });
 
   return (
@@ -113,7 +115,7 @@ function Curtain({ onDone }: { onDone: () => void }) {
             </Animated.View>
           </Animated.View>
 
-          <Animated.Text style={[type.brand, { color: c.ink }, wordStyle]}>KWAMET</Animated.Text>
+          <Animated.Text style={[type.brand, { fontSize: INTRO_SIZE, lineHeight: 36, color: c.ink }, wordStyle]}>Kwamet</Animated.Text>
         </Animated.View>
       </Pressable>
     </Animated.View>

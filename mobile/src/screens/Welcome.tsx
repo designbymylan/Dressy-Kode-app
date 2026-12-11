@@ -68,8 +68,8 @@ export function Welcome() {
             <View accessible accessibilityRole="header" accessibilityLabel="Kwamet" style={{ alignItems: 'center', gap: 6, paddingBottom: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Monogram size={30} />
-                <T v="brand" numberOfLines={1} style={{ fontSize: 26, lineHeight: 32 }}>
-                  KWAMET
+                <T v="brand" numberOfLines={1} style={{ fontSize: 36, lineHeight: 40, letterSpacing: -1.08 }}>
+                  Kwamet
                 </T>
               </View>
               <T v="body" tone="ink2">

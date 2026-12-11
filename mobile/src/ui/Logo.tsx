@@ -32,7 +32,7 @@ export function Monogram({ size = 22 }: { size?: number }) {
 
 type LogoTone = 'ink' | 'primary-fg' | 'on-panel';
 
-/** La marque : le monogramme devant KWAMET, lue « Kwamet » par les lecteurs d'écran. */
+/** La marque : le monogramme devant Kwamet (Gambarino), lue « Kwamet » par les lecteurs d'écran. */
 export function BrandMark({
   tone = 'ink',
   size = 22,
@@ -48,7 +48,7 @@ export function BrandMark({
     <View accessible accessibilityRole="header" accessibilityLabel="Kwamet" style={[{ flexDirection: 'row', alignItems: 'center', gap: 8 }, style]}>
       <Monogram size={size} />
       <T v="brand" tone={tone} numberOfLines={1} style={textStyle}>
-        KWAMET
+        Kwamet
       </T>
     </View>
   );
