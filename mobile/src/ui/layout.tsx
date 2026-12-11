@@ -21,7 +21,7 @@ export function Masthead({ kicker, meta, right }: { kicker: string; meta?: strin
   return (
     <View style={{ gap: 10, paddingBottom: 2 }}>
       <View className="flex-row items-center justify-between" style={{ minHeight: 20, gap: 12 }}>
-        {kicker === 'KWAMET' ? (
+        {kicker === 'Kwamet' ? (
           <BrandMark size={20} />
         ) : (
           <T v="masthead" accessibilityRole="header">

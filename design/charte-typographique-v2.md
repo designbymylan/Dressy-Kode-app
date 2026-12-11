@@ -41,7 +41,7 @@ texte de 11 px. Rien sous 11 px.
 - **Rayons du dressing en texte** (TOUT · MANTEAUX · HAUTS · BAS…), le rayon
   actif souligné.
 - **Titres en casse normale**, fins, alignés à gauche, sur trois lignes au plus.
-- La marque, **DRESSKODE**, en Inter Tight 400 capitales espacées de 0,3 em.
+- La marque, **Kwamet**, en Gambarino (casse normale, −0,03 em), seulement pour le nom (voir `design/logo/README.md`).
 
 ## Icônes
 Au trait (jeu maison de `mobile/src/ui/Icon.tsx`), avec un **reflet chromé** :

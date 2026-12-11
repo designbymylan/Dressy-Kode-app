@@ -39,8 +39,7 @@ export function bienvenue(liens: { site: string; desinscrire: string }): { subje
 <body style="margin:0;padding:0;background:#f3f3f3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#000">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f3f3;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:28px;padding:36px 32px">
-<tr><td style="font-size:13px;letter-spacing:.3em;text-transform:uppercase;padding-bottom:28px">
-<span style="display:inline-block;width:14px;height:14px;border-radius:7px;background:#b9adff;background:radial-gradient(circle at 32% 28%,#b9adff,#9fd0ff 85%);vertical-align:-2px;margin-right:8px"></span>Kwamet</td></tr>
+<tr><td style="padding-bottom:20px"><img src="https://app.kwamet.store/email/banner-kwamet.png" width="220" alt="Kwamet" style="display:block;border:0;height:auto;max-width:220px;font-size:22px;color:#000"></td></tr>
 <tr><td style="font-size:30px;line-height:1.1;font-weight:300;letter-spacing:-.02em;padding-bottom:18px">Tu es sur la liste.</td></tr>
 <tr><td style="font-size:16px;line-height:1.6;color:#5e5e5e;padding-bottom:16px">Merci pour ton inscription à la liste d'attente de Kwamet. On ouvre l'app iPhone par petits groupes&nbsp;: on t'écrit dès que ta place est prête.</td></tr>
 <tr><td style="font-size:16px;line-height:1.6;color:#5e5e5e;padding-bottom:28px">D'ici là, tu recevras peu d'e-mails&nbsp;: l'ouverture de ta place, et les grandes nouveautés. Jamais de publicité, et ton adresse n'est ni vendue ni partagée.</td></tr>
