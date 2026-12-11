@@ -47,7 +47,7 @@ jobs:
       fonctions: ${{ steps.c.outputs.fonctions }}
       mobile: ${{ steps.c.outputs.mobile }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - id: c
@@ -84,7 +84,7 @@ jobs:
     if: needs.changements.outputs.migrations == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Le secret est présent
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
@@ -119,7 +119,7 @@ jobs:
     if: always() && needs.changements.outputs.fonctions != '' && needs.migrations.result != 'failure'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Le secret est présent
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -151,13 +151,13 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Le secret est présent
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           [ -n "$EXPO_TOKEN" ] || { echo "::error::Secret EXPO_TOKEN absent (voir l'en-tête du workflow)."; exit 1; }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
