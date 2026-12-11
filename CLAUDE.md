@@ -1242,6 +1242,8 @@ fixé en bas au-dessus de la barre. Rien ne part avant ; un échec garde photos 
 textes (chaque essai prend des noms de fichier neufs). Retirer la dernière photo
 ramène aux deux cases. Planche : `/apercu/ajouter`.
 
+**Mises à jour pour tous les comptes (28/11), demandé par l'utilisateur** : « quand je demande une mise à jour, c'est partout, pour tous les comptes » (le compte de Laurette n'avait pas l'ajout en deux temps ni les rangées fixées). Cause : l'app ne cherchait jamais ses mises à jour elle-même, `ON_LOAD` avec `fallbackToCacheTimeout: 0` ne les appliquait qu'au lancement suivant. `MiseAJour` (`state/miseAJour.ts`, `expo-updates`) cherche, télécharge et recharge au lancement et au retour après 5 minutes d'absence, sans message. **Toute demande de mise à jour de l'utilisateur veut dire les quatre : `main` poussé (le site, Vercel), migrations appliquées, fonctions Supabase redéployées, et `npm run apercu` (l'app, canal `apercu`), puis contrôle de chaque publication.** Une version d'app sans `MiseAJour` ne se met à jour qu'au lancement suivant : la première fois, il faut ouvrir l'app deux fois.
+
 **Audit du 07/11, demandé par l'utilisateur** (rapport complet dans la
 conversation) :
 
@@ -1302,6 +1304,15 @@ demandée sur l'app finit donc sur `main` une fois vérifiée (`npm run
 typecheck`, `npm run build`), puis on contrôle que la production sert la
 nouvelle version. Une branche `claude/…` seule n'est qu'une Preview :
 c'est ainsi que la version Kwamet est restée hors ligne jusqu'au 18/10.
+
+**Process de mise à jour (11/12), demandé par l'utilisateur** (le compte de
+Laurette n'avait pas les nouveautés, pour la deuxième fois : la correction du
+28/11, `MiseAJour`, était restée sur une branche jamais fusionnée). Règle :
+**une demande n'est finie que fusionnée sur `main`** ; le workflow
+`.github/workflows/publier.yml` applique alors migrations, fonctions et
+EAS Update, et Vercel le site. Détail et préparation App Store :
+`docs/mettre-a-jour.md`. Toute nouveauté qui dépend de données se livre avec
+une migration qui remplit aussi les comptes existants.
 
 ## Commandes
 

@@ -1,0 +1,168 @@
+# Publie TOUT ce qui arrive sur `main`, pour tous les comptes (11/12, demandé
+# par l'utilisateur : « tout, absolument tout, doit être à jour »).
+#
+#   tous les comptes        → vérifiés après les migrations (supabase/tests/comptes-complets.sql).
+#   web/                    → rien à faire ici : Vercel déploie `main` tout seul.
+#   supabase/migrations/    → appliquées à la base de production (db push).
+#   supabase/functions/     → les fonctions touchées sont redéployées
+#                             (toutes si `_shared` change).
+#   mobile/                 → l'app est publiée par EAS Update (canal `apercu`) :
+#                             chaque téléphone la reçoit à l'ouverture (MiseAJour).
+#
+# Secrets à créer une fois (GitHub > Settings > Secrets and variables > Actions) :
+#   SUPABASE_ACCESS_TOKEN   https://supabase.com/dashboard/account/tokens
+#   SUPABASE_DB_URL         Supabase > Connect > « Session pooler » (URI avec le mot de passe)
+#   EXPO_TOKEN              https://expo.dev > Account settings > Access tokens
+#
+# À la main : onglet Actions > « Publier » > Run workflow republie tout
+# (utile après avoir ajouté les secrets, ou pour forcer une remise à niveau).
+name: Publier
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - 'mobile/**'
+      - '.github/workflows/publier.yml'
+  workflow_dispatch:
+    inputs:
+      tout:
+        description: 'Tout republier (migrations, toutes les fonctions, app)'
+        type: boolean
+        default: true
+
+concurrency:
+  group: publier
+  cancel-in-progress: false
+
+env:
+  PROJET: pxjlbtevrexlckhxskdn
+
+jobs:
+  changements:
+    runs-on: ubuntu-latest
+    outputs:
+      migrations: ${{ steps.c.outputs.migrations }}
+      fonctions: ${{ steps.c.outputs.fonctions }}
+      mobile: ${{ steps.c.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: c
+        env:
+          AVANT: ${{ github.event.before }}
+          TOUT: ${{ github.event_name == 'workflow_dispatch' && inputs.tout }}
+        run: |
+          toutes=$(ls -d supabase/functions/*/ | xargs -n1 basename | grep -v '^_' | grep -v '^banc-' | tr '\n' ' ')
+          if [ "$TOUT" = "true" ] || [ -z "$AVANT" ] || [ "$AVANT" = "0000000000000000000000000000000000000000" ]; then
+            echo "migrations=true" >> "$GITHUB_OUTPUT"
+            echo "mobile=true" >> "$GITHUB_OUTPUT"
+            echo "fonctions=$toutes" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          fichiers=$(git diff --name-only "$AVANT" "$GITHUB_SHA")
+          echo "$fichiers" | grep -q '^supabase/migrations/' && echo "migrations=true" >> "$GITHUB_OUTPUT" || echo "migrations=false" >> "$GITHUB_OUTPUT"
+          echo "$fichiers" | grep -q '^mobile/' && echo "mobile=true" >> "$GITHUB_OUTPUT" || echo "mobile=false" >> "$GITHUB_OUTPUT"
+          if echo "$fichiers" | grep -q '^supabase/functions/_shared/'; then
+            echo "fonctions=$toutes" >> "$GITHUB_OUTPUT"
+          else
+            f=$(echo "$fichiers" | grep '^supabase/functions/' | cut -d/ -f3 | sort -u | grep -v '^_' | grep -v '^banc-' | while read n; do [ -d "supabase/functions/$n" ] && echo "$n"; done | tr '\n' ' ')
+            echo "fonctions=$f" >> "$GITHUB_OUTPUT"
+          fi
+
+  migrations:
+    needs: changements
+    if: needs.changements.outputs.migrations == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Le secret est présent
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          [ -n "$SUPABASE_DB_URL" ] || { echo "::error::Secret SUPABASE_DB_URL absent (voir l'en-tête du workflow)."; exit 1; }
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Appliquer les migrations
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          [ -f supabase/config.toml ] || supabase init --force >/dev/null
+          supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
+          supabase db push --db-url "$SUPABASE_DB_URL" --yes
+          echo "Migrations à jour (commit $GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Tous les comptes sont complets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          incomplets=$(psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -At -F ' : ' -f supabase/tests/comptes-complets.sql)
+          if [ -n "$incomplets" ]; then
+            echo "::error::Comptes incomplets après les migrations (une migration doit remplir les anciens comptes) :"
+            echo "$incomplets"
+            exit 1
+          fi
+          echo "Tous les comptes ont ce que l'app attend." >> "$GITHUB_STEP_SUMMARY"
+
+  fonctions:
+    needs: [changements, migrations]
+    # Les fonctions partent après les migrations (elles peuvent en dépendre), même si aucune migration n'a changé.
+    if: always() && needs.changements.outputs.fonctions != '' && needs.migrations.result != 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Le secret est présent
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Secret SUPABASE_ACCESS_TOKEN absent (voir l'en-tête du workflow)."; exit 1; }
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Déployer
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          FONCTIONS: ${{ needs.changements.outputs.fonctions }}
+        run: |
+          for f in $FONCTIONS; do
+            # Avec vérification du JWT : celles que l'app appelle connectée.
+            case "$f" in
+              kode|billing|donnees|compte) JWT="" ;;
+              *) JWT="--no-verify-jwt" ;;
+            esac
+            supabase functions deploy "$f" --use-api --yes $JWT --project-ref "$PROJET"
+            echo "Fonction déployée : $f" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  app-mobile:
+    needs: [changements, migrations]
+    if: always() && needs.changements.outputs.mobile == 'true' && needs.migrations.result != 'failure'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Le secret est présent
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          [ -n "$EXPO_TOKEN" ] || { echo "::error::Secret EXPO_TOKEN absent (voir l'en-tête du workflow)."; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Publier sur le canal apercu (Expo Go)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_NO_VCS: '1'
+        run: |
+          message=$(git log -1 --pretty=%s | cut -c1-200)
+          npx --yes eas-cli@latest update --channel apercu --environment preview --platform ios \
+            --message "$message" --non-interactive
+          echo "App publiée sur le canal apercu : $message" >> "$GITHUB_STEP_SUMMARY"

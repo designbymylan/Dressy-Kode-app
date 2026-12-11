@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { getTheme, getThemeShortcut } from '@/lib/space';
 import { Intro, INTRO_SCRIPT } from '@/components/Intro';
 import { ThemeNotch } from '@/components/ThemeNotch';
+import { MiseAJourWeb } from '@/components/MiseAJourWeb';
 import './globals.css';
 
 /**
@@ -59,6 +60,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* L'encoche clair / sombre, en haut à droite (21/10), masquable dans Mon compte. */}
         {shortcut ? <ThemeNotch key={theme} theme={theme} /> : null}
         <Intro />
+        {/* Recharge la page quand la production sert une version plus récente (11/12). */}
+        <MiseAJourWeb version={process.env.VERCEL_GIT_COMMIT_SHA ?? 'local'} />
       </body>
     </html>
   );
