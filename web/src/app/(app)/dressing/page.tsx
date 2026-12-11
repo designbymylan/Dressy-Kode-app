@@ -3,14 +3,14 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { getViewer } from '@/lib/space';
-import { ACTIVE_STATUSES, JOB_SELECT, jobsFilter, type JobRow } from '@/lib/jobs';
+import { JOB_SELECT, jobsFilter, type JobRow } from '@/lib/jobs';
 import { loadPieces, signAll } from '@/lib/garments';
 import { isCreator, loadGeneration } from '@/lib/generations';
 import type { NoteDessin } from '@/lib/notes';
 import { CATEGORIES } from '@/lib/wardrobe';
 import { parisDay } from '@/lib/dates';
 import { usageOf, WINDOW_DAYS } from '@/lib/usage';
-import { JobList } from '@/components/JobList';
+import { JobsNotice } from '@/components/JobsNotice';
 import type { WearStat } from '@/components/DressingRails';
 import { DressingBrowser } from '@/components/DressingBrowser';
 import { Screen, Card, Icon, ICON } from '@/components/ui';
@@ -24,9 +24,9 @@ const TAB_LABEL: Record<string, string> = { vestes: 'Manteaux' };
 export default async function Dressing({
   searchParams,
 }: {
-  searchParams: Promise<{ demande?: string; cat?: string; vue?: string }>;
+  searchParams: Promise<{ cat?: string; vue?: string }>;
 }) {
-  const { demande, cat, vue } = await searchParams;
+  const { cat, vue } = await searchParams;
   const viewer = await getViewer();
   if (!viewer) redirect('/connexion');
   const supabase = await createClient();
@@ -36,7 +36,7 @@ export default async function Dressing({
     supabase
       .from('ai_jobs')
       .select(JOB_SELECT)
-      // En cours, en échec, ou rangées depuis peu : la photo garde ses pièces cochées.
+      // Seulement pour la ligne « Kodi prépare N pièces » : le suivi détaillé est dans l'écran d'ajout (11/12).
       .or(jobsFilter())
       .order('created_at'),
     supabase.from('garment_stats').select('garment_id, wear_count, last_worn_on').eq('space_id', viewer.spaceId),
@@ -56,21 +56,9 @@ export default async function Dressing({
   );
 
   const jobs = (jobRows ?? []) as unknown as JobRow[];
-  const active = new Set<string>(ACTIVE_STATUSES);
-  const working = jobs.some((j) => active.has(j.status));
-  const sources = await signAll(supabase, 'uploads', [...new Set(jobs.map((j) => j.source_paths[0]).filter(Boolean))]);
-
-  // Les pièces déjà rangées montrent leur version détourée.
-  const doneIds = jobs.filter((j) => j.status === 'done' && j.garment_id).map((j) => j.garment_id!);
-  const { data: doneGarments } = doneIds.length
-    ? await supabase.from('garments').select('id, thumb_path, image_path').in('id', doneIds)
-    : { data: [] as { id: string; thumb_path: string | null; image_path: string | null }[] };
-  const thumbOf = new Map((doneGarments ?? []).map((g) => [g.id, g.thumb_path ?? g.image_path]));
-  const cutouts = await signAll(supabase, 'garments', [...thumbOf.values()].filter(Boolean) as string[]);
 
   // Un portant par catégorie, bijoux et accessoires compris.
   const rails = CATEGORIES.map((c) => ({ id: c.id, label: c.label, icon: c.icon, pieces: items.filter((g) => g.category_id === c.id) }));
-  const sent = Number(demande) || 0;
 
   // La grille d'abord, comme sur l'app mobile ; les portants un toucher plus loin. Onglets : une catégorie, ou tout.
   const layout = vue === 'portants' ? 'portants' : 'grille';
@@ -97,30 +85,8 @@ export default async function Dressing({
 
       <UsagePanel usage={usage} pieces={[...items].sort((a, b) => (order.get(a.category_id) ?? 99) - (order.get(b.category_id) ?? 99))} worn={worn} />
 
-      {sent && working ? (
-        <Card strong i={1}>
-          <p role="status" className="small center">
-            {sent > 1 ? `${sent} photos confiées à Kodi.` : 'Photo confiée à Kodi.'} Il repère chaque pièce
-            et les découpe en même temps. Tu peux quitter cet écran : elles arriveront dans ton dressing,
-            détourées et centrées.
-          </p>
-        </Card>
-      ) : null}
-
-      {jobs.length ? (
-        <Card i={1}>
-          <h2 className="section-title">{working ? 'Kodi s’occupe de tes photos' : 'Tout juste rangé'}</h2>
-          {/* La clé change quand une pièce part, arrive ou est relancée : la liste repart de l'état serveur. */}
-          <JobList
-            key={jobs.map((j) => `${j.id}:${j.status}`).join('|')}
-            initial={jobs.map((j) => ({
-              ...j,
-              photo: sources.get(j.source_paths[0]) ?? null,
-              cutout: j.garment_id ? cutouts.get(thumbOf.get(j.garment_id) ?? '') ?? null : null,
-            }))}
-          />
-        </Card>
-      ) : null}
+      {/* Pas de suivi détaillé ici (11/12) : une ligne discrète mène à l'écran d'ajout, où il vit. */}
+      <JobsNotice initial={jobs} />
 
       {items.length === 0 ? (
         <Card center i={2}>
