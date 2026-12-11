@@ -25,6 +25,8 @@ export type KodeMessage = {
   /** Ce qui manque au dressing pour bien répondre (un type de pièce, jamais une marque). */
   manque?: string;
   variante?: KodeVariante;
+  /** Le jour où le message a été écrit (AAAA-MM-JJ, heure locale) : la série de jours actifs compte les questions (09/12). */
+  day?: string;
 };
 
 /** Le nom d'une direction de variante, celui de sa puce (le même que DIRECTION_LIBELLES, supabase/functions/kode/prompt.ts). */

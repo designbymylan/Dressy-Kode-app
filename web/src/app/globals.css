@@ -1989,26 +1989,52 @@ details[open] > .dk-row .dk-ico[data-anim='nudge'] { transform: rotate(90deg); }
 .home-link::after { content: '\2192'; margin-left: 6px; }
 .credit { font-size: 11px; line-height: 1.4; color: var(--muted); padding: 0 4px; }
 
-/* Le salut. */
-.home-hello { display: flex; flex-direction: column; gap: 8px; padding: 8px 4px 0; margin-bottom: -12px; }
-.home-hero { font-size: 30px; line-height: 34px; letter-spacing: -0.3px; }
-.home-hero b { font-weight: 600; }
-.home-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-.home-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+/* Le titre (09/12, variante B) : la date du jour en grand, sans salut. */
+.home-hello { display: flex; flex-direction: column; padding: 8px 4px 0; margin-bottom: -14px; }
+.home-hero { font-size: 30px; line-height: 34px; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Les tuiles du jour (09/12, variante B) : la météo en grande tuile, le rendez-vous en tuile pleine, la série. */
+.home-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.home-tiles-col { display: grid; grid-template-rows: 88px 88px; gap: 10px; min-width: 0; }
+.home-tiles-col-one { grid-template-rows: 186px; }
+/* Sans météo, les tuiles de droite se rangent côte à côte, sur une ligne. */
+.home-tiles-flat { grid-template-columns: 1fr; }
+.home-tiles-flat .home-tiles-col { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 88px; }
+.home-tiles-flat .home-tiles-col-one { grid-template-columns: 1fr; }
+.home-tile {
+  min-width: 0;
+  border-radius: 28px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   gap: 6px;
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: 16px;
-  background: var(--glass-strong);
-  border: 1px solid var(--glass-edge);
-  font-size: 12px;
-  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.15s ease;
 }
-/* Une puce qui se touche garde une cible de 44 px, sans grossir. */
-a.home-chip::after { content: ''; position: absolute; inset: -6px 0; }
+.home-tile:active { transform: scale(0.98); }
+.home-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.home-tile-meteo { padding: 16px; }
+.home-tile-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.home-tile-head .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tile-head > svg { flex: none; color: var(--muted); }
+.home-tile-meteo .home-tile-head > svg { color: var(--ink); }
+.home-tile-meteo-body { display: flex; flex-direction: column; gap: 2px; }
+.home-tile-temp { font-family: var(--font-display); font-weight: 200; font-size: 64px; line-height: 64px; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.home-tile-sky { font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tile-sub { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); }
+.home-tile-title { font-size: 13px; line-height: 18px; font-weight: 500; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.home-tile.glass .home-tile-title { color: var(--muted); }
+.home-tile-stat { display: flex; align-items: baseline; gap: 6px; }
+.home-tile-big { font-family: var(--font-display); font-weight: 300; font-size: 26px; line-height: 30px; white-space: nowrap; }
+.home-tile-head > svg.home-tile-flame { color: var(--blue-ink); }
+.home-tile-head > svg.home-tile-ok { color: var(--ink); }
+/* Le rendez-vous en tuile pleine : noire en clair, blanche en sombre. */
+.home-tile-rdv { background: var(--ink); color: var(--bg); }
+.home-tile-rdv .eyebrow, .home-tile-rdv .home-tile-head > svg { color: inherit; opacity: 0.72; }
+/* « 14 h » s'écrit en minuscules, même en étiquette. */
+.home-tile-rdv .eyebrow { text-transform: none; letter-spacing: 0.02em; }
 
 /* Petit bouton rond (« Une autre tenue »). */
 .icon-btn {

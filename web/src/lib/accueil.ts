@@ -18,6 +18,7 @@ import { cleTenue, evite, suggestOutfits, type HomePiece, type Outfit } from '@/
 import { loadGeneration } from '@/lib/generations';
 import type { NoteDessin } from '@/lib/notes';
 import type { FicheData } from '@/components/HomePieces';
+import { parisDayOf, serieActive } from '@/lib/serie';
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -46,12 +47,16 @@ export type Home = {
   worn: boolean;
   /** Jours de suite, jusqu'à hier compris, où un port a été noté (la série, 10/11). */
   streak: number;
+  /** La série de jours actifs (09/12) : port, pièce ajoutée ou question à Kodi, pour la tuile « Série ». */
+  actifs: { jours: number; today: boolean };
   weather: Weather | null;
   now: ReturnType<typeof maintenant>;
   city: string | null;
   /** Une ville est donnée dans les réglages (même si la météo n'a pas encore répondu). */
   hasCity: boolean;
   eventsToday: number;
+  /** Le premier rendez-vous d'aujourd'hui (heure « 14:00 » ou null pour « dans la journée »), pour « Ta journée » (09/12). */
+  nextEvent: { title: string; time: string | null } | null;
   /** Ce que la personne a dit vivre : « travail », « sorties »… (questionnaire). */
   /** Aujourd'hui puis les six jours suivants (index 0 : aujourd'hui). */
   week: WeekDay[];
@@ -68,7 +73,7 @@ export async function loadHome(supabase: Db, viewer: Viewer): Promise<Home> {
   const today = parisDay(0);
   const since = new Date(Date.now() - 92 * DAY_MS).toISOString();
 
-  const [garments, stats, planned, events, trips, feedback, contexte, wornDays, generation, notes] = await Promise.all([
+  const [garments, stats, planned, events, trips, feedback, contexte, wornDays, generation, notes, added, asked] = await Promise.all([
     loadPieces(supabase),
     supabase.from('garment_stats').select('garment_id, wear_count, last_worn_on').eq('space_id', viewer.spaceId),
     supabase
@@ -100,10 +105,13 @@ export async function loadHome(supabase: Db, viewer: Viewer): Promise<Home> {
       .limit(20),
     loadContexte(supabase),
     // Les jours où un port a été noté, sur deux mois : de quoi compter la série.
-    supabase.from('wears').select('worn_on, garments!inner(space_id)').eq('garments.space_id', viewer.spaceId).gte('worn_on', parisDay(-62)).lt('worn_on', today),
+    supabase.from('wears').select('worn_on, garments!inner(space_id)').eq('garments.space_id', viewer.spaceId).gte('worn_on', parisDay(-62)).lte('worn_on', today),
     // Pour la fiche d'une pièce ouverte depuis l'accueil : « Image propre » et « Noter le dessin ».
     loadGeneration(supabase, viewer.spaceId),
     supabase.from('piece_ratings').select('garment_id, speed, quality, result').eq('space_id', viewer.spaceId),
+    // La série de jours actifs (09/12) : les pièces ajoutées et les questions à Kodi des deux derniers mois (conversations archivées comprises).
+    supabase.from('garments').select('created_at').eq('space_id', viewer.spaceId).gte('created_at', since),
+    supabase.from('kode_messages').select('created_at').eq('space_id', viewer.spaceId).eq('author', 'user').gte('created_at', since),
   ]);
 
   const statOf = new Map(
@@ -178,17 +186,25 @@ export async function loadHome(supabase: Db, viewer: Viewer): Promise<Home> {
   const days = new Set(((wornDays.data ?? []) as { worn_on: string }[]).map((w) => w.worn_on));
   let streak = 0;
   while (streak < 62 && days.has(parisDay(-1 - streak))) streak++;
+  // Les jours actifs : un port, une pièce ajoutée ou une question à Kodi.
+  const actifs = new Set(days);
+  for (const r of [...((added.data ?? []) as { created_at: string }[]), ...((asked.data ?? []) as { created_at: string }[])]) actifs.add(parisDayOf(r.created_at));
 
   return {
     pieces,
     outfits,
     worn: Boolean(plan?.worn) && Boolean(planned0),
     streak,
+    actifs: serieActive(actifs, today),
     weather,
     now: maintenant(contexte),
     city: contexte?.ville.valeur?.nom ?? null,
     hasCity: Boolean(viewer.settings.city),
     eventsToday: eventList.filter((e) => e.day === today).length,
+    nextEvent: (() => {
+      const e = eventList.filter((x) => x.day === today).sort((x, z) => (x.time ?? '99').localeCompare(z.time ?? '99'))[0];
+      return e ? { title: e.title, time: e.time } : null;
+    })(),
     week,
     trip: ((trips.data ?? []) as HomeTrip[])[0] ?? null,
     contexte,

@@ -123,3 +123,36 @@ export function motDuPort(journal: Record<string, string[]>): string {
   const n = serie(journal, 1) + 1;
   return n >= 2 ? `${n}e jour de suite, c’est noté` : 'Notée dans ton journal';
 }
+
+/**
+ * Les jours actifs (09/12), pour la tuile « Série » de l'accueil : un jour
+ * compte quand une tenue y a été portée, une pièce ajoutée ou une question
+ * posée à Kodi. C'est la définition du « retour » de la mesure d'usage
+ * (`usage_funnel`) : un acte, jamais une simple ouverture de l'app. Rien de
+ * nouveau n'est collecté, tout est déjà dans le journal, le dressing et la
+ * conversation.
+ */
+export function joursActifs(
+  journal: Record<string, string[]>,
+  pieces: Pick<Piece, 'addedDaysAgo'>[],
+  messages: { from: string; day?: Iso }[],
+): Set<Iso> {
+  const out = new Set<Iso>();
+  for (const [day, ids] of Object.entries(journal)) if (ids.length) out.add(day);
+  for (const p of pieces) out.add(isoOf(-p.addedDaysAgo));
+  for (const m of messages) if (m.from === 'me' && m.day) out.add(m.day);
+  return out;
+}
+
+/**
+ * La série de jours actifs : jours de suite jusqu'à aujourd'hui s'il compte
+ * déjà, sinon jusqu'à hier (la journée n'est pas finie, la série non plus).
+ * `aujourdhui` dit si le jour en cours en fait partie.
+ */
+export function serieActive(actifs: Set<Iso>): { jours: number; aujourdhui: boolean } {
+  const aujourdhui = actifs.has(isoOf(0));
+  let n = 0;
+  const depuis = aujourdhui ? 0 : 1;
+  while (n < 366 && actifs.has(isoOf(-n - depuis))) n++;
+  return { jours: n, aujourdhui };
+}
