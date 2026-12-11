@@ -12,6 +12,10 @@
  * - au retour dans l'app après 5 minutes ou plus en arrière-plan : pareil.
  *   Jamais en plein usage, pour ne pas faire perdre une photo en préparation.
  *
+ * Dans Expo Go, l'API expo-updates est éteinte (`isEnabled` faux) : c'est Expo Go
+ * qui prend la mise à jour à l'ouverture et l'applique à l'ouverture suivante.
+ * Ce composant agit dans une vraie build (TestFlight, App Store).
+ *
  * Silencieux : aucun message, aucune fenêtre. Sans effet dans le navigateur et
  * en développement. Le canal est celui du build (`apercu` pour Expo Go).
  */

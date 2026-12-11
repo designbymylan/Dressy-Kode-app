@@ -37,6 +37,21 @@ existants**, jamais seulement les nouveaux. Sinon les anciens comptes
   version qu'au lancement suivant. Dire aux testeurs de fermer complètement
   l'app (glisser vers le haut) et de la rouvrir deux fois.
 
+## Testeurs sur Expo Go (avant TestFlight)
+
+- Expo Go n'ouvre pas « la dernière version » tout seul : il ouvre **l'adresse
+  qu'on lui a donnée**. Seul le lien du canal suit les mises à jour :
+  `exp://u.expo.dev/7d598be6-b07e-4f0d-b7b0-2623fa014d12?runtime-version=exposdk%3A58.0.0&channel-name=apercu`.
+  Un lien de mise à jour précise (`?update-id=` ou `group=`), un lien SDK 57 ou
+  un serveur de développement restent figés pour toujours.
+- Dans Expo Go, `MiseAJour` ne fait rien (l'API `expo-updates` y est éteinte) :
+  c'est Expo Go qui télécharge la nouvelle version à l'ouverture et l'applique
+  à l'ouverture **suivante**. D'où « fermer complètement, rouvrir deux fois ».
+- Vérifier : Réglages, tout en bas, « Version jj/mm hh:mm · commit ». Elle
+  doit être la même que dans le dernier run vert d'Actions > Publier.
+- Avec une vraie build (TestFlight puis App Store), `MiseAJour` prend le
+  relais : mise à jour à l'ouverture et au retour, sans geste.
+
 ## Le jour de l'App Store (Apple)
 
 EAS Update ne change que le JavaScript. Tout ce qui est natif (nouveau module,
