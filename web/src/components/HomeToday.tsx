@@ -23,7 +23,7 @@ import { parisDay } from '@/lib/dates';
  */
 
 /** Hauteur de chaque rangée, et largeur du dessin (px). */
-const ROW_H: Record<RowId, number> = { tete: 62, veste: 126, haut: 126, bas: 148, pieds: 86, main: 82 };
+const ROW_H: Record<RowId, number> = { tete: 76, veste: 126, haut: 126, bas: 148, pieds: 86, main: 82 };
 const ROW_ART: Record<RowId, number> = { tete: 88, veste: 100, haut: 100, bas: 116, pieds: 116, main: 100 };
 
 /** Rotation : d'abord ce qui dort le plus longtemps. */
@@ -375,7 +375,7 @@ export function HomeToday({
               aria-label={ROW_NAME[r]}
               className="dress-row"
               data-pinned={keep || undefined}
-              style={{ '--h': `${ROW_H[r]}px`, '--art': `${art}px`, '--side': `${side}px`, '--i': i } as CSSProperties}
+              style={{ '--h': `${ROW_H[r]}px`, '--art': `${art}px`, '--side': `${side}px`, '--group': `${items.length * art + (items.length - 1) * 8}px`, '--i': i } as CSSProperties}
               {...swipeHandlers(r, alts)}
             >
               {alts[0] ? (

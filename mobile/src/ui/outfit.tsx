@@ -160,7 +160,7 @@ export function Legend({ pieces, onPiece }: { pieces: Piece[]; onPiece?: (p: Pie
 
 export type RowId = 'tete' | 'veste' | 'haut' | 'bas' | 'pieds' | 'main';
 export const ROW_ORDER: RowId[] = ['tete', 'veste', 'haut', 'bas', 'pieds', 'main'];
-const ROW_H: Record<RowId, number> = { tete: 62, veste: 126, haut: 126, bas: 148, pieds: 86, main: 82 };
+const ROW_H: Record<RowId, number> = { tete: 76, veste: 126, haut: 126, bas: 148, pieds: 86, main: 82 };
 /** Largeur du dessin par rangée : les chaussures et les sacs sont dessinés dans le bas de leur cadre, on les agrandit et on les recentre. */
 const ROW_ART: Record<RowId, number> = { tete: 88, veste: 100, haut: 100, bas: 116, pieds: 116, main: 100 };
 /** Où se trouve le dessin dans son cadre (0 en haut, 1 en bas), pour le centrer dans sa rangée. */
@@ -207,7 +207,7 @@ type DressProps = {
 /**
  * La tenue du jour en rangées (06/10, sur le modèle « Dress me » des apps de
  * garde-robe) : une rangée par niveau, de la tête aux pieds, la pièce au
- * centre et ses voisines coupées par le bord. Toucher une voisine la prend ;
+ * centre et ses voisines entières sur les côtés (11/12). Toucher une voisine la prend ;
  * le cadenas fixe la rangée (22/11) : elle ne se glisse plus et garde sa
  * pièce quand Kodi propose une autre tenue ; la croix la retire de la tenue.
  */
@@ -306,23 +306,36 @@ function DressRow({ r, i, items, alts, width, keep, editable, canHide, onToggleP
   }, [keep]); // eslint-disable-line react-hooks/exhaustive-deps
   const lock = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
 
-  /** Une pièce cadrée dans sa rangée : on n'en garde que la hauteur de la rangée, dessin au centre. */
-  const framed = (p: Piece, fw: number) => {
+  /**
+   * Une pièce cadrée dans sa rangée (11/12 : rien n'est plus rogné). Une photo
+   * tient entière dans la hauteur de la rangée ; une illustration garde son
+   * cadrage, son dessin occupant le centre de son cadre.
+   */
+  const framed = (p: Piece, fw: number, fh = h) => {
+    if (p.image) {
+      return (
+        <View style={{ width: fw, height: h, alignItems: 'center', justifyContent: 'center' }}>
+          <Garment kind={p.kind} tint={p.tint} image={p.image} size={fw} boxH={fh} dark={scheme === 'dark'} label={p.name} />
+        </View>
+      );
+    }
     const artH = fw * 1.25;
-    const at = p.image ? 0.5 : DRAWN_AT[p.kind] ?? 0.5;
+    const at = DRAWN_AT[p.kind] ?? 0.5;
     return (
       <View style={{ width: fw, height: h, overflow: 'hidden', alignItems: 'center' }}>
         <View style={{ marginTop: h / 2 - at * artH }}>
-          <Garment kind={p.kind} tint={p.tint} image={p.image} size={fw} dark={scheme === 'dark'} label={p.name} />
+          <Garment kind={p.kind} tint={p.tint} size={fw} dark={scheme === 'dark'} label={p.name} />
         </View>
       </View>
     );
   };
+  // Les voisines restent entières, entre le bord de la scène et les boutons de la rangée.
+  const nearW = Math.min(side, Math.floor(width / 2 - groupW / 2 - 38 - 10));
   const neighbour = (p: Piece | undefined, edge: 'left' | 'right') =>
-    p ? (
-      <View key={edge} style={{ position: 'absolute', top: 0, [edge]: -Math.round(side * 0.38), opacity: 0.38 }}>
+    p && nearW >= 32 ? (
+      <View key={edge} style={{ position: 'absolute', top: 0, [edge]: 4, opacity: 0.38 }}>
         <Tap testID={`row-${r}-${edge}`} onPress={() => take(edge)} scaleTo={0.95} accessibilityLabel={`${ROW_NAME[r]} : prendre ${p.name}`}>
-          {framed(p, side)}
+          {framed(p, nearW, h - 12)}
         </Tap>
       </View>
     ) : null;
