@@ -96,6 +96,11 @@ export async function retoucher(db: SupabaseClient, b: Banc, p: Record<string, u
       const aFond = (fondHex === '#00B140' || fondHex === '#FF00FF') && part >= 0.001;
       const source = aFond ? cutoutBackground(surFond(img, fondHex), { garment: teintes }) : img;
       const r = nettoyer(source, teintes);
+      if (aFond && fondHex === '#00B140' && !teintes.some((t) => t[1] - Math.max(t[0], t[2]) > 25)) {
+        // Les restes vert vif au bord d'un écart (reflets du fond) : effacés, la pièce n'est pas verte.
+        const d = r.cut.data;
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] && d[i + 1] - Math.max(d[i], d[i + 2]) > 40) d[i + 3] = 0;
+      }
       ligne.residus = r.retires;
       if (!r.retires.length && !aFond) continue;
       ligne.refait = aFond;
