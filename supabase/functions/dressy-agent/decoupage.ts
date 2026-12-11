@@ -15,7 +15,8 @@ import { segment, AgentError, SAY, type Img, type Reflexion, type Usage } from '
 import { cutoutBackground, crop, downscale, type Raster } from './cutout.ts';
 import { decode, encodeJpeg, sniffMime } from './codec.ts';
 import { exifOrientation, orient } from './normalize.ts';
-import { cleanSpecks, cutFromMask, pickSegment, pixelBox } from './segment.ts';
+import { cutFromMask, pickSegment, pixelBox } from './segment.ts';
+import { nettoyer } from './residus.ts';
 import { BLOCKING, runChecks, type Checks } from './checks.ts';
 import { accesGoogle, GEMINI_OFFICIEL, lireCle } from '../_shared/fournisseurs.ts';
 import { FalError, octetsDuMasque, segmenterSam, SAM_MODELE } from './fal.ts';
@@ -87,7 +88,7 @@ async function parSam(raster: Raster, target: Target, strong: boolean, cle: stri
   const cands: Cand[] = [];
   for (const c of choix) {
     const masque = reunir(await Promise.all(c.map(carte)));
-    const { cut, oneShare } = cleanSpecks(cutFromMask(region, masque, [0, 0, 1, 1], { x: 0, y: 0, w: region.width, h: region.height }));
+    const { cut, oneShare } = nettoyer(cutFromMask(region, masque, [0, 0, 1, 1], { x: 0, y: 0, w: region.width, h: region.height }), garmentRgbs(target.colors, target.hex));
     const cand: Cand = { method: 'sam', cut, checks: runChecks(cut, oneShare, expected, target.kind) };
     cands.push(cand);
     if (!bloque(cand)) {
@@ -188,7 +189,7 @@ export async function decouper(
       const maskBytes = bytesOf(chosen.mask);
       const mask = decode(maskBytes, sniffMime(maskBytes) ?? 'image/png');
       const region = pixelBox(chosen.box, raster.width, raster.height);
-      const { cut, oneShare } = cleanSpecks(cutFromMask(raster, mask, chosen.box, region));
+      const { cut, oneShare } = nettoyer(cutFromMask(raster, mask, chosen.box, region), garmentRgbs(target.colors, target.hex));
       cands.push({ method: 'masque', cut, checks: runChecks(cut, oneShare, expected, target.kind) });
       ms.masque = Date.now() - t;
       log(`segmentation (${seg.model}) : ${ms.segmentation} ms, contrôles ${cands[0].checks.ok ? 'ok' : cands[0].checks.failed.join(', ')}`);
@@ -202,7 +203,7 @@ export async function decouper(
     const t = Date.now();
     const region = target.box ? pixelBox(target.box, raster.width, raster.height, 0.08) : { x: 0, y: 0, w: raster.width, h: raster.height };
     const lit = cutoutBackground(crop(raster, region), { garment: garmentRgbs(target.colors, target.hex) });
-    const { cut, oneShare } = cleanSpecks(lit);
+    const { cut, oneShare } = nettoyer(lit, garmentRgbs(target.colors, target.hex));
     cands.push({ method: 'contraste', cut, checks: runChecks(cut, oneShare, expected, target.kind) });
     ms.contraste = Date.now() - t;
     log(`détourage par contraste : contrôles ${cands.at(-1)!.checks.ok ? 'ok' : cands.at(-1)!.checks.failed.join(', ')}`);
