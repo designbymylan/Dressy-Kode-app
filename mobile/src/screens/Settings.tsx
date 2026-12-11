@@ -169,6 +169,10 @@ export function Settings() {
         <T v="kicker" tone="ink2" style={{ textAlign: 'center', paddingTop: 6 }}>
           {`Kwamet · membre depuis ${p.since}`}
         </T>
+        {/* La version chargée sur ce téléphone (11/12) : écrite par le workflow Publier, elle dit si l'app est à jour. */}
+        <T v="kicker" tone="ink2" style={{ textAlign: 'center' }} testID="settings-version">
+          {`Version ${process.env.EXPO_PUBLIC_VERSION ?? 'de développement'}`}
+        </T>
       </Animated.ScrollView>
 
       <AccountSheet visible={account} onClose={() => setAccount(false)} onDone={() => setAccount(false)} initial={s.pendingEmail ? 'login' : 'signup'} />

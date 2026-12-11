@@ -170,6 +170,8 @@ jobs:
           EAS_NO_VCS: '1'
         run: |
           message=$(git log -1 --pretty=%s | cut -c1-200)
+          # Affichée en bas de Réglages : permet de vérifier sur chaque téléphone qu'il a la dernière version.
+          export EXPO_PUBLIC_VERSION="$(TZ=Europe/Paris date '+%d/%m %H:%M') · ${GITHUB_SHA::7}"
           npx --yes eas-cli@latest update --channel apercu --environment preview --platform ios \
             --message "$message" --non-interactive
           echo "App publiée sur le canal apercu : $message" >> "$GITHUB_STEP_SUMMARY"
