@@ -63,6 +63,13 @@ jobs:
             exit 0
           fi
           fichiers=$(git diff --name-only "$AVANT" "$GITHUB_SHA")
+          # Le workflow lui-même a changé : on republie tout (aussi le moyen de forcer une remise à niveau par un commit).
+          if echo "$fichiers" | grep -q '^.github/workflows/publier.yml$'; then
+            echo "migrations=true" >> "$GITHUB_OUTPUT"
+            echo "mobile=true" >> "$GITHUB_OUTPUT"
+            echo "fonctions=$toutes" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           echo "$fichiers" | grep -q '^supabase/migrations/' && echo "migrations=true" >> "$GITHUB_OUTPUT" || echo "migrations=false" >> "$GITHUB_OUTPUT"
           echo "$fichiers" | grep -q '^mobile/' && echo "mobile=true" >> "$GITHUB_OUTPUT" || echo "mobile=false" >> "$GITHUB_OUTPUT"
           if echo "$fichiers" | grep -q '^supabase/functions/_shared/'; then
