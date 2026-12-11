@@ -13,7 +13,9 @@
  *   pièce reçoit son image nettoyée sous un nouveau nom ; l'aperçu « après »
  *   est rendu ;
  * - `sauvegarder` : copie seulement l'image actuelle dans la sauvegarde (avant
- *   un nouveau dessin, qui efface l'ancienne image).
+ *   un nouveau dessin, qui efface l'ancienne image) ;
+ * - `versUploads` : sauvegarde, puis copie l'image dans `uploads` pour servir
+ *   de photo à un nouveau dessin (pièce dont la photo d'origine est perdue).
  *
  * Aucune IA n'est appelée : coût nul. Jamais d'autre champ de la pièce touché
  * que l'image, la vignette et la teinte mesurée.
@@ -64,6 +66,18 @@ export async function retoucher(db: SupabaseClient, b: Banc, p: Record<string, u
         return faits;
       };
       if (sauvegarder) { ligne.sauvegarde = await sauvegarde(); continue; }
+      if (p.versUploads === true) {
+        // Une pièce sans photo d'origine (tâche effacée) mais dont l'image est
+        // une photo non détourée : l'image sert de photo pour un nouveau dessin.
+        ligne.sauvegarde = await sauvegarde();
+        const { data: f, error } = await db.storage.from('garments').download(g.image_path);
+        if (error || !f) throw new Error(`lecture : ${error?.message ?? 'vide'}`);
+        const vers = `${g.space_id}/retouche-${id}.png`;
+        const up = await db.storage.from('uploads').upload(vers, new Uint8Array(await f.arrayBuffer()), { contentType: 'image/png', upsert: true });
+        if (up.error) throw new Error(`envoi : ${up.error.message}`);
+        ligne.source = vers;
+        continue;
+      }
 
       const { data: f, error } = await db.storage.from('garments').download(g.image_path);
       if (error || !f) { ligne.erreur = `lecture : ${error?.message ?? 'vide'}`; continue; }
