@@ -12,7 +12,8 @@ import { deltaE2000, dominantColour } from './color.ts';
 import { exifOrientation, fitOnCanvas, orient } from './normalize.ts';
 import { cleanSpecks, cutFromMask, overlap, parseSegments, pickSegment, pixelBox } from './segment.ts';
 import { runChecks } from './checks.ts';
-import { nettoyer, retirerResidus } from './residus.ts';
+import { nettoyer, partDuFond, retirerResidus } from './residus.ts';
+import { cutoutBackground, surFond } from './cutout.ts';
 import { lab } from './prompts.ts';
 
 let fails = 0;
@@ -149,6 +150,26 @@ paint(bicolore, 90, 10, 110, 30, vert);
 check('morceau d’une teinte attendue gardé', alphaAt(retirerResidus(bicolore, [[213, 194, 173], [90, 140, 80]]).cut, 100, 20), 255);
 // Sans résidu, rien ne change.
 check('pièce seule inchangée', retirerResidus(paire, [[10, 10, 10]]).retires.length, 0);
+
+
+// Le fond vert enfermé entre un bras et le corps (blazer de Laurette, 11/12) :
+// cleanSpecks le rebouchait (trou de moins de 1 %) avec sa couleur verte.
+const violet = [89, 76, 123, 255], fondVert = [0, 177, 64, 255];
+const blazer = solid(200, 200, fondVert);
+paint(blazer, 50, 20, 150, 190, violet);             // le corps
+paint(blazer, 60, 60, 64, 90, fondVert);             // l'écart entre le bras et le corps
+const detoure = cutoutBackground(blazer, { garment: [[89, 76, 123]] });
+check('l’écart vert est détouré', alphaAt(detoure, 62, 75), 0);
+const nv = nettoyer(detoure, [[89, 76, 123]]);
+check('l’écart vert n’est pas rebouché', alphaAt(nv.cut, 62, 75), 0);
+check('un reflet de la couleur de la pièce est rebouché', alphaAt(cleanSpecks((() => { const r = solid(100, 100, [200, 50, 50, 0]); paint(r, 20, 20, 80, 80, [200, 50, 50, 255]); paint(r, 45, 45, 49, 49, [200, 50, 50, 0]); return r; })(), () => true).cut, 46, 46), 255);
+// Pièce déjà rangée avec l'écart rebouché : repérée, puis reposée sur le fond et détourée à nouveau.
+const rangee = cutoutBackground(blazer, { garment: [[89, 76, 123]] });
+paint(rangee, 60, 60, 64, 90, fondVert);
+check('fond resté opaque repéré', partDuFond(rangee, [0, 177, 64]) > 0.001, true);
+const refait = nettoyer(cutoutBackground(surFond(rangee, '#00B140'), { garment: [[89, 76, 123]] }), [[89, 76, 123]]);
+check('retouche : l’écart redevient transparent', alphaAt(refait.cut, 62, 75), 0);
+check('retouche : la pièce reste', alphaAt(refait.cut, 100, 100), 255);
 
 // ---------------------------------------------------------------- contrôles automatiques
 

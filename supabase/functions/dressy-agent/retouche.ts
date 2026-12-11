@@ -21,11 +21,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Banc, Rendu } from '../_shared/banc.ts';
 import { decode, encodeJpeg, encodePng, sniffMime } from './codec.ts';
-import { downscale, surFond, type Raster } from './cutout.ts';
+import { cutoutBackground, downscale, surFond, type Raster } from './cutout.ts';
 import { fitOnCanvas } from './normalize.ts';
 import { dominantColour } from './color.ts';
-import { garmentRgbs } from './prompts.ts';
-import { retirerResidus } from './residus.ts';
+import { backdropFor, garmentRgbs, hexRgb } from './prompts.ts';
+import { nettoyer, partDuFond } from './residus.ts';
 import { CUTOUT } from './config.ts';
 
 const b64 = (bytes: Uint8Array) => {
@@ -72,9 +72,19 @@ export async function retoucher(db: SupabaseClient, b: Banc, p: Record<string, u
       ligne.taille = `${img.width}×${img.height}`;
       ligne.avant = apercu(img, cote);
 
-      const r = retirerResidus(img, garmentRgbs(g.colors ?? [], hex));
+      const teintes = garmentRgbs(g.colors ?? [], hex);
+      // Le fond du dessin resté opaque (rebouché entre un bras et le corps) :
+      // la pièce est reposée sur ce fond puis détourée à nouveau.
+      const fondHex = backdropFor(g.colors ?? [], hex);
+      const fond = hexRgb(fondHex)!;
+      const part = partDuFond(img, fond);
+      ligne.fond = { couleur: fondHex, part: Math.round(part * 10000) / 10000 };
+      const aFond = (fondHex === '#00B140' || fondHex === '#FF00FF') && part >= 0.001;
+      const source = aFond ? cutoutBackground(surFond(img, fondHex), { garment: teintes }) : img;
+      const r = nettoyer(source, teintes);
       ligne.residus = r.retires;
-      if (!r.retires.length) continue;
+      if (!r.retires.length && !aFond) continue;
+      ligne.refait = aFond;
       const full = fitOnCanvas(r.cut);
       ligne.apres = apercu(full, cote);
       if (!appliquer) continue;
@@ -93,7 +103,7 @@ export async function retoucher(db: SupabaseClient, b: Banc, p: Record<string, u
       if (e2) throw new Error(`mise à jour : ${e2.message}`);
       ligne.ancien = { image: g.image_path, vignette: g.thumb_path };
       ligne.nouveau = { image, vignette };
-      b.log(`${id.slice(0, 8)} nettoyée (${r.retires.map((x) => x.couleur).join(', ')})`);
+      b.log(`${id.slice(0, 8)} nettoyée (${aFond ? 'fond, ' : ''}${r.retires.map((x) => x.couleur).join(', ')})`);
     } catch (err) {
       ligne.erreur = err instanceof Error ? err.message : String(err);
     }

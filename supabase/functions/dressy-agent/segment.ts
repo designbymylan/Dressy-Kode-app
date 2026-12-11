@@ -147,7 +147,7 @@ export function components(w: number, h: number, on: (i: number) => boolean) {
  * (reflet, pli), mais pas une anse ou un col. `oneShare` : la part de la
  * surface tenue par les morceaux gardés, avant ce nettoyage.
  */
-export function cleanSpecks(cut: Raster): { cut: Raster; oneShare: number } {
+export function cleanSpecks(cut: Raster, remplir: (rgb: number[]) => boolean = () => true): { cut: Raster; oneShare: number } {
   const { width: w, height: h } = cut;
   const data = new Uint8Array(cut.data);
   const solid = (i: number) => data[i * 4 + 3] >= 128;
@@ -170,9 +170,19 @@ export function cleanSpecks(cut: Raster): { cut: Raster; oneShare: number } {
   for (let x = 0; x < w; x++) { edge.add(bg.label[x]); edge.add(bg.label[(h - 1) * w + x]); }
   for (let y = 0; y < h; y++) { edge.add(bg.label[y * w]); edge.add(bg.label[y * w + w - 1]); }
   const limit = kept * CUTOUT.hole;
+  // 11/12 : un trou rebouché reprend la couleur qu'avaient ses pixels. Entre un
+  // bras et le corps, c'était le fond vert du dessin (blazer, blouses de
+  // Laurette) : un trou n'est rebouché que si sa couleur est celle de la pièce.
+  const sum = new Float64Array(bg.sizes.length * 3);
   for (let i = 0; i < w * h; i++) {
     const id = bg.label[i];
-    if (id && !edge.has(id) && bg.sizes[id] <= limit) data[i * 4 + 3] = 255;
+    if (!id) continue;
+    sum[id * 3] += data[i * 4]; sum[id * 3 + 1] += data[i * 4 + 1]; sum[id * 3 + 2] += data[i * 4 + 2];
+  }
+  const ok = bg.sizes.map((n, id) => id > 0 && !edge.has(id) && n <= limit && remplir([sum[id * 3] / n, sum[id * 3 + 1] / n, sum[id * 3 + 2] / n]));
+  for (let i = 0; i < w * h; i++) {
+    const id = bg.label[i];
+    if (id && ok[id]) data[i * 4 + 3] = 255;
   }
 
   return { cut: { width: w, height: h, data }, oneShare: kept / total };
