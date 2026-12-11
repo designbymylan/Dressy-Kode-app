@@ -1,7 +1,7 @@
 /**
  * Retouche des pièces déjà rangées (11/12), demandée par l'utilisateur sur le
- * compte de Laurette (« corrige toutes les pièces mal générées »). Un mode du
- * banc (`retouche`), donc lancé seulement par l'éditeur : une ligne de
+ * compte de Laurette (« corrige toutes les pièces mal générées »). Le mode
+ * `decoupe` du banc avec `retouche: true`, donc lancé seulement par l'éditeur : une ligne de
  * `banc_ia` écrite à la main, avec l'empreinte d'un jeton à usage unique.
  *
  * Params : { pieces: [id de garments], appliquer?: boolean, sauvegarder?: boolean, apercu?: number }

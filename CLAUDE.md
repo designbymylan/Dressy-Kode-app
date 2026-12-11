@@ -1055,7 +1055,7 @@ dessin gardait un bout de décor d'une autre couleur que le fond uni, et
 moyenne s'écarte de plus de 25 ΔE2000 du morceau principal ET de chaque teinte
 attendue (une paire, ou un morceau d'une teinte de la pièce, reste), puis
 `cleanSpecks`. Appliqué au dessin et aux trois découpes. Pièces déjà rangées :
-mode `retouche` du banc (`retouche.ts`, aucune IA) : aperçus, puis
+mode `decoupe` du banc avec `retouche: true` (`retouche.ts`, aucune IA ; `pieces` : dix au plus par ligne) : aperçus, puis
 `appliquer` (ancienne image copiée dans `<espace>/sauvegarde/`, nouvelle image
 sous un nouveau nom) ou `sauvegarder` (copie seule, avant un nouveau dessin).
 
