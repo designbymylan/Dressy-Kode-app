@@ -223,6 +223,8 @@ type Props = {
   label?: string;
   /** La vignette détourée dessinée par Kodi, ou une photo rangée avec l'app (`photo:<clé>`) : elle remplace l'illustration, le cintre reste. */
   image?: string;
+  /** Hauteur du cadre d'une vignette (par défaut largeur × 1,25) : la photo y tient entière, sans être rognée. */
+  boxH?: number;
 };
 
 type Drawn = { d: string; fill: string; stroke: string; sw: number };
@@ -302,13 +304,13 @@ function ombreDouce(size: number, dark: boolean): ViewStyle {
   return {};
 }
 
-function GarmentBase({ kind, size = 120, tint, hanger = false, hangerColor = '#9C7A48', dark = false, label, image }: Props) {
+function GarmentBase({ kind, size = 120, tint, hanger = false, hangerColor = '#9C7A48', dark = false, label, image, boxH }: Props) {
   const paths = useMemo(() => build(kind, tint, hanger, hangerColor, dark), [kind, tint, hanger, hangerColor, dark]);
   // Vignette expirée ou hors connexion : l'illustration prend le relais, sans trou.
   const [broken, setBroken] = useState<string | null>(null);
   if (image && broken !== image) {
     const mode = hanger ? KINDS[kind].hang : 'none';
-    const h = Math.round(size * 1.25);
+    const h = boxH ?? Math.round(size * 1.25);
     const top = mode === 'hook' ? h * 0.19 : mode === 'clip' ? h * 0.1 : 0;
     const drawn = mode === 'clip' ? [...hangerOf(mode, hangerColor), CLIP_JAWS(hangerColor)] : hangerOf(mode, hangerColor);
     return (

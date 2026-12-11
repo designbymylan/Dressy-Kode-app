@@ -2084,24 +2084,24 @@ details[open] > .dk-row .dk-ico[data-anim='nudge'] { transform: rotate(90deg); }
 .dress-art { width: var(--art); height: 100%; display: flex; align-items: center; justify-content: center; }
 .dress-art img, .dress-near img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; filter: var(--piece-shadow); }
 .dress-art svg, .dress-near svg { max-width: 100%; max-height: 100%; }
-/* Les voisines : pâles, coupées par le bord ; les toucher les prend. */
+/* Les voisines : pâles, entières entre le bord et les boutons (11/12) ; les toucher les prend. */
 .dress-near {
   position: absolute;
   top: 0;
-  width: var(--side);
+  width: clamp(0px, calc(50% - var(--group) / 2 - 48px), var(--side));
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  padding: 6px 0;
   border: 0;
   background: none;
   opacity: 0.38;
   cursor: pointer;
   transition: opacity 200ms var(--ease);
 }
-.dress-near--l { left: calc(var(--side) * -0.38); }
-.dress-near--r { right: calc(var(--side) * -0.38); }
+.dress-near--l { left: 4px; }
+.dress-near--r { right: 4px; }
 .dress-near:hover, .dress-near:focus-visible { opacity: 0.62; }
 /* Le cadenas fixe la rangée (22/11) ; la croix, de l'autre côté, la retire de la tenue. */
 .dress-lock, .dress-hide { position: absolute; top: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
