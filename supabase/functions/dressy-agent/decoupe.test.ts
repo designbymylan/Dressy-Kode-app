@@ -12,6 +12,7 @@ import { deltaE2000, dominantColour } from './color.ts';
 import { exifOrientation, fitOnCanvas, orient } from './normalize.ts';
 import { cleanSpecks, cutFromMask, overlap, parseSegments, pickSegment, pixelBox } from './segment.ts';
 import { runChecks } from './checks.ts';
+import { nettoyer, retirerResidus } from './residus.ts';
 import { lab } from './prompts.ts';
 
 let fails = 0;
@@ -125,6 +126,29 @@ paint(paire, 60, 5, 95, 35, [10, 10, 10, 255]);
 const p = cleanSpecks(paire);
 check('paire : les deux pièces gardées', [alphaAt(p.cut, 20, 20), alphaAt(p.cut, 80, 20)], [255, 255]);
 check('paire : une seule pièce au sens du contrôle', p.oneShare, 1);
+
+
+// ---------------------------------------------------------------- résidus d'une autre couleur (11/12)
+// Les bottines beiges de Laurette : un lambeau vert flottait au-dessus.
+
+const beige = [213, 194, 173, 255], vert = [90, 140, 80, 255];
+const bottines = solid(120, 100, [0, 0, 0, 0]);
+paint(bottines, 10, 50, 55, 95, beige);              // bottine gauche
+paint(bottines, 65, 50, 110, 95, beige);             // bottine droite
+paint(bottines, 30, 15, 90, 28, vert);               // le lambeau
+const nb = nettoyer(bottines, [[213, 194, 173]]);
+check('résidu vert effacé', alphaAt(nb.cut, 60, 20), 0);
+check('les deux bottines gardées', [alphaAt(nb.cut, 30, 70), alphaAt(nb.cut, 90, 70)], [255, 255]);
+check('un seul résidu noté', nb.retires.length, 1);
+check('une seule pièce au sens du contrôle', nb.oneShare, 1);
+
+// Un morceau détaché d'une teinte attendue de la pièce reste (pièce bicolore).
+const bicolore = solid(120, 100, [0, 0, 0, 0]);
+paint(bicolore, 10, 40, 80, 95, beige);
+paint(bicolore, 90, 10, 110, 30, vert);
+check('morceau d’une teinte attendue gardé', alphaAt(retirerResidus(bicolore, [[213, 194, 173], [90, 140, 80]]).cut, 100, 20), 255);
+// Sans résidu, rien ne change.
+check('pièce seule inchangée', retirerResidus(paire, [[10, 10, 10]]).retires.length, 0);
 
 // ---------------------------------------------------------------- contrôles automatiques
 

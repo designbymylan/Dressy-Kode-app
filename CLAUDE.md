@@ -1047,6 +1047,18 @@ le repli. Le diagnostic `?verifier` ne regardait pas fal : rien ne l'a signalé.
   `index.ts`). Ne jamais remettre plusieurs tâches en file en espérant
   qu'elles passent ensemble.
 
+**Résidus détachés (11/12), signalés par l'utilisateur sur le compte de
+Laurette** (bottines beiges avec un lambeau vert flottant au-dessus) : le
+dessin gardait un bout de décor d'une autre couleur que le fond uni, et
+`cleanSpecks` ne retire que la poussière (moins de 5 % du plus grand morceau).
+`nettoyer` (`residus.ts`) efface d'abord tout morceau détaché dont la couleur
+moyenne s'écarte de plus de 25 ΔE2000 du morceau principal ET de chaque teinte
+attendue (une paire, ou un morceau d'une teinte de la pièce, reste), puis
+`cleanSpecks`. Appliqué au dessin et aux trois découpes. Pièces déjà rangées :
+mode `retouche` du banc (`retouche.ts`, aucune IA) : aperçus, puis
+`appliquer` (ancienne image copiée dans `<espace>/sauvegarde/`, nouvelle image
+sous un nouveau nom) ou `sauvegarder` (copie seule, avant un nouveau dessin).
+
 **Panne des e-mails d'inscription (09/12), signalée par l'utilisateur** : une
 personne n'a pas pu créer son compte (deux essais, Auth répond 500, rien n'est
 créé). Cause, lue dans les journaux d'Auth : Resend refuse l'envoi (« The

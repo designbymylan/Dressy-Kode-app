@@ -44,6 +44,7 @@ import { survey, dessiner, checkSetup, passager, AgentError, SAY, MODELS, EFFORT
 import { cleFal, decouper, fatal, ouvrir } from './decoupage.ts';
 import { SAM_MODELE, SAM_PRIX } from './fal.ts';
 import { MODES_AGENT } from './banc.ts';
+import { retoucher } from './retouche.ts';
 import { lancerBanc } from '../_shared/banc.ts';
 import { cacheKey, drawWithQuota, imageSettings, price, tokenCost, type Ports } from './quota.ts';
 import { cutoutBackground, downscale, surFond, type Raster } from './cutout.ts';
@@ -51,7 +52,7 @@ import { decode, encodePng, sniffMime } from './codec.ts';
 import { CUTOUT } from './config.ts';
 import { dominantColour } from './color.ts';
 import { fitOnCanvas } from './normalize.ts';
-import { cleanSpecks } from './segment.ts';
+import { nettoyer } from './residus.ts';
 import { BLOCKING, runChecks, type Checks } from './checks.ts';
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
@@ -412,7 +413,9 @@ async function redraw(job: Job, target: Target, sources: Img[], log: (m: string)
   const raw = decode(img.bytes, img.mime);
   const sized = Math.max(raw.width, raw.height) > 2000 ? downscale(raw, 1800) : raw;
   const lit = cutoutBackground(sized, { garment: garmentRgbs(target.colors, target.hex) });
-  const { cut, oneShare } = cleanSpecks(lit);
+  // 11/12 : un lambeau du décor resté à côté de la pièce (bottines de Laurette) est effacé.
+  const { cut, oneShare, retires } = nettoyer(lit, garmentRgbs(target.colors, target.hex));
+  if (retires.length) log(`résidus effacés : ${retires.map((r) => `${r.couleur} (${Math.round(r.part * 100)} %)`).join(', ')}`);
   const checks = runChecks(cut, oneShare, target.hex?.[0] ?? null, target.kind);
   j.ms.detourage = Date.now() - t;
   j.methode = 'generation';
@@ -665,7 +668,7 @@ Deno.serve(async (req) => {
 
   // Un essai du banc (13/11) : seulement avec le jeton d'une ligne de banc_ia.
   const input = await req.json().catch(() => null) as { banc?: Record<string, unknown> } | null;
-  if (input?.banc) return lancerBanc(db, input.banc, MODES_AGENT, (p) => EdgeRuntime.waitUntil(p));
+  if (input?.banc) return lancerBanc(db, input.banc, { ...MODES_AGENT, retouche: (b, p) => retoucher(db, b, p) }, (p) => EdgeRuntime.waitUntil(p));
 
   EdgeRuntime.waitUntil(
     runOnce()

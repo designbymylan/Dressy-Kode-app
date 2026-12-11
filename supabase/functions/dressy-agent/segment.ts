@@ -117,7 +117,7 @@ export function cutFromMask(
 // ---------------------------------------------------------------- morceaux
 
 /** Étiquette les morceaux connexes (4 voisins) des pixels pour lesquels `on` est vrai. */
-function components(w: number, h: number, on: (i: number) => boolean) {
+export function components(w: number, h: number, on: (i: number) => boolean) {
   const label = new Int32Array(w * h);
   const sizes: number[] = [0];
   const stack = new Int32Array(w * h);
